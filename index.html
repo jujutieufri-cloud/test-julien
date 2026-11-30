@@ -3972,6 +3972,7 @@ const ClientsManager = {
           localStorage.setItem("cs4-clients", JSON.stringify(this.data));
           state.clients = this.data;
           this.data.forEach(c => { if (c.signatureRelais) finaliserSignatureRelais(c); });
+          this.data.forEach(c => { if ((c.questionnaireAccueil || c.rpbdAccueil) && typeof appliquerQuestionnaireAFiche === "function") appliquerQuestionnaireAFiche(c); });
           if (cb) cb();
           render();
           reconcilierRendezVousClients();
@@ -5422,6 +5423,7 @@ function creerOuMajClientDepuisRdv(req) {
     save();
     ClientsManager.saveClient(nouveauClient.id, nouveauClient); // 🔄 Sync Firestore
     ajouterRdvAgenda({ clientId: nouveauClient.id, clientName: nom, date: req.date, heure: req.heure, motif: req.motif, notes: req.message, source: "site", reqId: req.id });
+    try { setTimeout(() => proposerInvitationAccueil(nouveauClient, req), 400); } catch (e) { console.error(e); }
     notifCoach("✅ Nouvelle fiche client créée : " + nom);
   }
 }
@@ -6310,6 +6312,385 @@ function renderConformiteTab() {
   c3.appendChild(b1); c3.appendChild(b2); wrap.appendChild(c3); return wrap;
 }
 // ===== FIN CADRE =====
+
+// ===== PARCOURS SIMPLIFIÉ : accueil automatisé, séance guidée, programme → contrat, « Aujourd'hui » =====
+const SEANCE_CLE = "cs4-seance-en-cours";
+const PARCOURS_RYTHMES = [["hebdo", "Toutes les semaines"], ["quinzaine", "Tous les 15 jours"], ["mensuel", "Tous les mois"]];
+
+const PARCOURS_DRIVERS = ["Sois parfait(e)", "Fais plaisir", "Fais des efforts", "Sois fort(e)", "Dépêche-toi"];
+const PARCOURS_POSITIONS = [["", "— à repérer —"], ["++", "Je suis OK, tu es OK (+ / +)"], ["+-", "Je suis OK, tu n'es pas OK (+ / −)"], ["-+", "Je ne suis pas OK, tu es OK (− / +)"], ["--", "Je ne suis pas OK, tu n'es pas OK (− / −)"]];
+const PARCOURS_KARPMAN = [["", "— à repérer —"], ["persecuteur", "Persécuteur"], ["sauveur", "Sauveur"], ["victime", "Victime"], ["aucun", "Aucun rôle observé"]];
+function parcoursDiltsSynthese(d) {
+  const n = (d && d.niveaux) || {}, g = (k, f) => String((n[k] || {})[f] || "").trim(), j = (...x) => x.filter(Boolean).join(" · ");
+  const l = [["Sens et mission", g(6, "contribution")], ["Identité", j(g(5, "alignee"), g(5, "actuelle") && "(avant : " + g(5, "actuelle") + ")")], ["Croyances et valeurs", j(g(4, "valeurs") && "Valeurs : " + g(4, "valeurs"), g(4, "limitante") && "Croyance limitante : " + g(4, "limitante"), g(4, "ressource") && "Croyance ressource : " + g(4, "ressource"))],
+    ["Capacités", j(g(3, "ressources") && "Ressources : " + g(3, "ressources"), g(3, "acquerir") && "À acquérir : " + g(3, "acquerir"))], ["Comportements", j(g(2, "reactions") && "Actuel : " + g(2, "reactions"), g(2, "desire") && "Visé : " + g(2, "desire"))], ["Environnement", g(1, "contexte")]];
+  return l.filter(x => x[1]).map(x => x[0] + " : " + x[1]).join("\n");
+}
+const PARCOURS_MODALITES = ["Présentiel", "Visio", "Mixte (présentiel et visio)"];
+const PARCOURS_EXTRA = {
+  dilts: { label: "Niveaux logiques de Dilts (de l'environnement au sens, puis alignement)", sections: [
+    { titre: "Niveau 1 : Environnement (Où ? Quand ? Avec qui ?)", special: "dilts", niveau: 1, duree: 5, archive: ["Ancrage factuel"], question: "Dans quel contexte précis cette situation ou ce blocage se manifeste-t-il (lieux, moments, interlocuteurs, contraintes matérielles) ?", champs: [["contexte", "Contexte déclencheur", "Faits observables uniquement"]] },
+    { titre: "Niveau 2 : Comportements (Quoi ?)", special: "dilts", niveau: 2, duree: 5, archive: ["Actions observables"], question: "Concrètement, que fais-tu (ou qu'évites-tu de faire) dans ce contexte ? Si je te filmais, qu'est-ce que je verrais ?", champs: [["reactions", "Réactions et habitudes actuelles", "Une action observable par ligne"], ["desire", "Comportement désiré", "L'action alternative visée"]] },
+    { titre: "Niveau 3 : Capacités (Comment ?)", special: "dilts", niveau: 3, duree: 7, archive: ["Compétences et stratégies"], question: "De quelles compétences, méthodes ou ressources disposes-tu déjà pour réussir, et lesquelles te manquent aujourd'hui ?", champs: [["ressources", "Ressources mobilisables", "Savoir-faire et stratégies déjà éprouvées"], ["acquerir", "Compétences à acquérir ou à activer", "Leviers techniques ou organisationnels"]] },
+    { titre: "Niveau 4 : Croyances et valeurs (Pourquoi ?)", special: "dilts", niveau: 4, duree: 10, archive: ["Moteurs et freins profonds"], question: "Qu'est-ce qui est vraiment important pour toi dans ce projet (valeurs), et qu'est-ce que tu te dis sur toi-même ou sur la situation qui te freine ou te pousse (croyances) ?", champs: [["valeurs", "Valeurs nourries", "Les moteurs essentiels"], ["limitante", "Croyance limitante identifiée", "La phrase-frein détectée (ex. : « Je dois tout maîtriser »)"], ["ressource", "Croyance ressource / permission", "Une nouvelle formulation aidante, co-construite"]] },
+    { titre: "Niveau 5 : Identité (Qui suis-je ?)", special: "dilts", niveau: 5, duree: 8, archive: ["Posture et rôle"], question: "Quel rôle incarnes-tu quand tu agis ainsi, et quel type de professionnel ou de personne choisis-tu d'être face à cet enjeu ?", champs: [["actuelle", "Posture / identité actuelle", "L'image de soi ou le rôle joué"], ["alignee", "Posture / identité alignée", "Une métaphore ou une définition de soi choisie"]] },
+    { titre: "Niveau 6 : Sens et mission (Pour quoi ? Pour qui d'autre ?)", special: "dilts", niveau: 6, duree: 5, archive: ["Vision globale"], question: "Au-delà de toi-même, à quoi ou à qui ce changement contribue-t-il ? Quel sens profond cela donne-t-il à ton parcours ?", champs: [["contribution", "Contribution et vision", "L'impact recherché sur son écosystème (équipe, famille, clients)"]] },
+    { titre: "Descente d'alignement et clôture", special: "dilts-descente", duree: 5, archive: ["Validation et passage à l'action"], questions: [] }] },
+  cadrage: { label: "Cadrage RPBD + SMART + contrat (séance 1)", sections: [
+    { titre: "Ouverture et cadre", special: "ouverture", duree: 5, archive: ["Présenter le cadre : confidentialité, posture du coach, co-responsabilité", "Rappeler que le coaching n'est ni un soin ni un diagnostic", "Vérifier l'accord sur les données"], questions: [] },
+    { titre: "R — Réel", duree: 10, archive: ["La situation actuelle, factuelle", "Les blocages concrets"], questions: ["Quelle est la situation actuelle, concrètement ?", "Qu'est-ce qui bloque aujourd'hui, et depuis quand ?", "Qu'as-tu déjà essayé ?"] },
+    { titre: "P — Projet", duree: 10, archive: ["L'intention profonde", "La direction souhaitée"], questions: ["Qu'est-ce que tu voudrais vivre à la place ?", "Qu'est-ce qui compte vraiment pour toi derrière ce projet ?", "Dans six mois, à quoi verrais-tu que c'est réussi ?"] },
+    { titre: "B — Besoin", duree: 10, archive: ["Les leviers, ressources et compétences nécessaires"], questions: ["De quoi aurais-tu besoin pour avancer (ressources, compétences, soutien) ?", "Qu'est-ce qui t'aide déjà ?", "Qu'est-ce qui pourrait te freiner ?"] },
+    { titre: "D — Demande : objectif SMART", special: "smart", duree: 15, archive: ["Passer de la demande à un objectif Spécifique, Mesurable, Atteignable, Réaliste, Temporellement défini"], questions: [] },
+    { titre: "Contrat : programme et modalités", special: "programme", duree: 10, archive: ["Fixer le nombre de séances et le rythme", "Confirmer les modalités, l'annulation et le tarif"], questions: [] }] },
+  score: { label: "Modèle SCORE (Symptômes · Causes · Objectifs · Ressources · Effets)", sections: [
+    { titre: "S — Symptômes", archive: ["Ce qui est observable aujourd'hui", "Ce qui gêne, concrètement"], questions: ["Qu'est-ce qui se passe exactement ? Comment le remarques-tu ?", "Quand, où et avec qui cela se produit-il ?"] },
+    { titre: "C — Causes", archive: ["Ce qui entretient la situation", "Ce qui a changé quand cela a commencé"], questions: ["À ton avis, qu'est-ce qui entretient cette situation ?", "Qu'est-ce qui était différent avant ?"] },
+    { titre: "O — Objectifs", archive: ["Ce qu'il ou elle veut à la place", "Comment le mesurer"], questions: ["Que veux-tu à la place ?", "À quoi verras-tu que c'est atteint ?"] },
+    { titre: "R — Ressources", archive: ["Ce qui aide déjà", "Les réussites passées mobilisables"], questions: ["Qu'est-ce qui t'aide déjà ? Quelles réussites passées peux-tu mobiliser ?", "De quoi aurais-tu encore besoin ?"] },
+    { titre: "E — Effets", archive: ["Les conséquences de l'atteinte de l'objectif", "Ce que cela change, et ce que cela coûte"], questions: ["Que se passera-t-il quand tu auras atteint cet objectif ?", "Quels effets pour toi et pour les autres ? Qu'est-ce que tu pourrais perdre ?"] }] },
+  grilles: { label: "Grilles de diagnostic (drivers, positions de vie, Karpman)", sections: [
+    { titre: "Drivers (messages contraignants)", special: "grille-drivers", archive: ["Repérer le ou les drivers qui reviennent dans son discours et ses comportements"], questions: [] },
+    { titre: "Positions de vie", special: "grille-position", archive: ["Repérer la position de vie dominante dans la situation évoquée"], questions: [] },
+    { titre: "Triangle de Karpman", special: "grille-karpman", archive: ["Repérer le rôle joué dans la situation : persécuteur, sauveur ou victime"], questions: [] }] },
+  "bilan-final": { label: "Bilan final (objectif SMART, acquis, alliance)", sections: [
+    { titre: "Atteinte de l'objectif SMART", special: "atteinte", archive: ["Mesurer l'atteinte de l'objectif contractuel", "S'appuyer sur des faits observables"], questions: [] },
+    { titre: "Acquis à ancrer", archive: ["Nommer ce qui a changé", "Les ressources à garder"], questions: ["Qu'est-ce qui a changé pour toi depuis le début ?", "Qu'est-ce que tu veux garder, quoi qu'il arrive ?"] },
+    { titre: "Alliance de coaching", special: "alliance", archive: ["Recueillir son appréciation sur notre travail ensemble", "Noter ses réponses de 0 à 10"], questions: [] },
+    { titre: "Suite et clôture", archive: ["Décider de la suite", "Prévoir un point de suivi à 3 mois"], questions: ["Qu'est-ce que tu vas faire pour entretenir tes acquis ?", "Veux-tu un point de suivi dans quelques mois ?"] }] }
+};
+function parcoursTypes() { const t = Object.assign({}, ENTRETIEN_TYPES, PARCOURS_EXTRA); t["cadrage-mhd"] = { label: "Cadrage complet MHD (9 sections) + SMART + contrat", sections: ENTRETIEN_TYPES.cadrage.sections }; return t; }
+const parcoursEstCadrage = ty => ty === "cadrage" || ty === "cadrage-mhd";
+function parcoursSmartTexte(sm) { sm = sm || {}; const p = [sm.s && String(sm.s).trim(), sm.m && "Mesure : " + String(sm.m).trim(), sm.a && "Atteignable : " + String(sm.a).trim(), sm.r && "Réaliste : " + String(sm.r).trim(), sm.t && "Échéance : " + String(sm.t).trim()].filter(Boolean); return p.join(" · "); }
+function parcoursRepartir(etapes, totalMin) {
+  const somme = etapes.reduce((t, e) => t + e.dureeMin, 0); if (!somme || !etapes.length) return etapes;
+  etapes.forEach(e => { e.dureeMin = Math.max(3, Math.round(e.dureeMin * totalMin / somme)); });
+  let ecart = totalMin - etapes.reduce((t, e) => t + e.dureeMin, 0), i = 0, plus = etapes.slice().sort((a, b) => b.dureeMin - a.dureeMin);
+  while (ecart !== 0 && i < 200) { const e = plus[i % plus.length]; if (ecart > 0) { e.dureeMin++; ecart--; } else if (e.dureeMin > 3) { e.dureeMin--; ecart++; } i++; }
+  return etapes;
+}
+function parcoursMinutes(txt) { const n = String(txt || "").match(/\d+/g); return n ? Math.max.apply(null, n.map(Number)) : 15; }
+function parcoursDureeSection(sec) { const q = (sec.questions || []).length; return q ? Math.min(15, Math.max(4, 3 + 2 * q)) : 8; }
+function parcoursPlan(typeId, prefs, exoMin) {
+  const t = parcoursTypes()[typeId]; if (!t) return null; const d = (prefs && prefs.dureesSections) || {};
+  const etapes = t.sections.map((s, i) => ({ idx: i, titre: s.titre, dureeMin: Number(d[typeId + ":" + i]) > 0 ? Number(d[typeId + ":" + i]) : (s.duree || (s.special ? 8 : parcoursDureeSection(s))), questions: s.questions || [], archive: s.archive || [], aide: s.aide || null, special: s.special || null, niveau: s.niveau || 0, champs: s.champs || null, question: s.question || "" }));
+  if (typeId === "cadrage-mhd") {
+    let i = etapes.length; etapes.push({ idx: i, titre: "Objectif SMART", dureeMin: Number(d[typeId + ":" + i]) > 0 ? Number(d[typeId + ":" + i]) : 12, questions: [], archive: ["Passer de la demande à un objectif Spécifique, Mesurable, Atteignable, Réaliste, Temporellement défini"], aide: null, special: "smart" });
+    i = etapes.length; etapes.push({ idx: i, titre: "Contrat : programme et modalités", dureeMin: Number(d[typeId + ":" + i]) > 0 ? Number(d[typeId + ":" + i]) : 10, questions: [], archive: ["Fixer le nombre de séances et le rythme", "Confirmer les modalités, l'annulation et le tarif"], aide: null, special: "programme" });
+  }
+  const total = etapes.reduce((t2, e) => t2 + e.dureeMin, 0);
+  return { typeId, label: t.label, etapes, totalMin: total, exoMin: exoMin || 0, totalAvecExo: total + (exoMin || 0) };
+}
+function parcoursModele(c) {
+  const types = parcoursTypes(); if (!c.cadrageFaitLe && !(c.entretiens || []).length) return "cadrage";
+  if (c.prochaineTrame && types[c.prochaineTrame]) return c.prochaineTrame;
+  const nb = Number(c.programme && c.programme.nbSeances) || 0, n = (c.seancesGuidees || []).length;
+  if (nb && n + 1 >= nb) return "bilan-final";
+  const rot = ["score", "objectif", "resolution", "dilts", "grilles", "motivation"]; return rot[(Math.max(1, n) - 1) % rot.length];
+}
+function parcoursFmt(sec) { sec = Math.max(0, Math.round(sec)); return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0"); }
+function parcoursJours(r) { return r === "mensuel" ? 30 : r === "quinzaine" ? 14 : 7; }
+function parcoursFin(debut, nb, rythme) { const [y, m, d] = String(debut).slice(0, 10).split("-").map(Number); return isoDate(new Date(y, m - 1, d + Math.max(0, (Number(nb) || 1) - 1) * parcoursJours(rythme))); }
+function parcoursProchainRdv(c, prog, maintenant) {
+  maintenant = maintenant || new Date(); const j = parcoursJours(prog && prog.rythme), date = isoDate(new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + j));
+  const dern = (state.appointments || []).filter(r => r && r.clientId === c.id && r.heure).sort((a, b) => String(a.date) < String(b.date) ? 1 : -1)[0];
+  return { date, heure: (dern && dern.heure) || "" };
+}
+function parcoursLireSeance() { try { const v = JSON.parse(localStorage.getItem(SEANCE_CLE) || "null"); return v && v.clientId ? v : null; } catch (e) { return null; } }
+function parcoursEcrireSeance(e) { try { if (e) localStorage.setItem(SEANCE_CLE, JSON.stringify(e)); else localStorage.removeItem(SEANCE_CLE); } catch (x) {} }
+
+// ── Prochaine action d'un client : le cœur du parcours ──
+function prochaineAction(c, ctx) {
+  ctx = ctx || {}; const maintenant = ctx.maintenant || new Date(), auj = isoDate(maintenant), rdvs = (ctx.rdvs || []).filter(r => r && r.clientId === c.id && r.date);
+  if (c.status === "terminé") return { id: "rien", emoji: "✅", titre: "Accompagnement terminé", detail: "", bouton: "" };
+  const jr = r => String(r.date).slice(0, 10), hh = String(maintenant.getHours()).padStart(2, "0") + ":" + String(maintenant.getMinutes()).padStart(2, "0");
+  const aujourdhui = rdvs.filter(r => jr(r) === auj).sort((a, b) => String(a.heure || "") < String(b.heure || "") ? -1 : 1)[0];
+  const avenir = rdvs.filter(r => jr(r) > auj).sort((a, b) => jr(a) < jr(b) ? -1 : 1)[0];
+  const premiere = !c.cadrageFaitLe && !(c.entretiens || []).length, qa = c.questionnaireAccueil || c.rpbdAccueil;
+  if (aujourdhui) return { id: "seance", emoji: "▶️", titre: (premiere ? "Séance de cadrage" : "Séance") + " aujourd'hui" + (aujourdhui.heure ? " à " + aujourdhui.heure : ""), detail: qa ? "Questionnaire d'accueil reçu ✓" : "", bouton: "▶ Commencer la séance" };
+  if (!qa && !c.accueilEnvoyeLe && !c.cadrageFaitLe) return { id: "inviter", emoji: "📨", titre: "Envoyer le lien d'accueil", detail: "Il contient l'accord sur les données et le questionnaire.", bouton: "Envoyer le lien" };
+  if (c.accueilEnvoyeLe && !qa && !c.cadrageFaitLe) return { id: "attente", emoji: "⏳", titre: "Questionnaire en attente", detail: "Lien envoyé le " + bilanDateFr(c.accueilEnvoyeLe) + ".", bouton: "Relancer" };
+  if (!c.cadrageFaitLe && avenir) return { id: "preparer", emoji: "🗓️", titre: "Premier rendez-vous le " + bilanDateFr(jr(avenir) + "T12:00:00"), detail: qa ? "Questionnaire d'accueil reçu ✓" : "", bouton: "Préparer la séance" };
+  if (c.cadrageFaitLe && c.contractStatus !== "signed") return { id: "contrat", emoji: "📄", titre: "Contrat à envoyer ou à faire signer", detail: c.programme ? c.programme.nbSeances + " séances prévues." : "", bouton: "Ouvrir le contrat" };
+  const nb = c.programme && Number(c.programme.nbSeances), faites = (c.seancesGuidees || []).length, bil = (c.bilans || []).map(b => b.type);
+  if (nb && faites >= nb && !bil.includes("final")) return { id: "bilan-final", emoji: "📈", titre: "Dernière séance faite : bilan final", detail: "", bouton: "Faire le bilan" };
+  if (nb && faites >= Math.ceil(nb / 2) && faites < nb && !bil.includes("mi-parcours") && !bil.includes("final")) return { id: "bilan-mi", emoji: "📈", titre: "Mi-parcours : bilan à faire", detail: faites + " séances sur " + nb + ".", bouton: "Faire le bilan" };
+  if (!avenir) return { id: "prochain-rdv", emoji: "🗓️", titre: "Pas de prochain rendez-vous", detail: "", bouton: "Ajouter un rendez-vous" };
+  return { id: "rien", emoji: "✅", titre: "Tout est à jour", detail: "Prochain rendez-vous le " + bilanDateFr(jr(avenir) + "T12:00:00") + ".", bouton: "" };
+}
+function executerAction(c, a) {
+  if (a.id === "seance" || a.id === "preparer") return ouvrirSeanceGuidee(c);
+  if (a.id === "inviter" || a.id === "attente") return proposerInvitationAccueil(c);
+  if (a.id === "contrat") return ouvrirContratV2(c);
+  if (a.id === "prochain-rdv") return setState({ tab: "agenda" });
+  if (a.id === "bilan-mi" || a.id === "bilan-final") return setState({ tab: "clients", selClientId: c.id, subTab: "bilan" });
+}
+
+// ── Accueil : invitation et questionnaire → fiche ──
+function invitationAccueilTexte(c, lien, req) {
+  const prenom = String(c.name || "").trim().split(/\s+/)[0] || "", quand = req && req.date ? " pour le " + rdvFrDateLong(req.date, req.heure) : "";
+  return ("Bonjour" + (prenom ? " " + prenom : "") + ", merci pour ta demande" + quand + ". Pour préparer notre premier rendez-vous, voici ton espace personnel : " + lien + "\nTu y confirmeras l'utilisation de tes données puis répondras à quelques questions (5 minutes). À très vite !").trim();
+}
+async function proposerInvitationAccueil(c, req) {
+  if (!c.portalToken) { try { await creerLienPermanent(c); } catch (e) { console.error("lien d'accueil:", e); } }
+  const lien = lienPortailDe(c); if (!lien) { alert("Le lien n'a pas pu être créé. Réessaie depuis l'onglet « Séance » de la fiche."); return null; }
+  const texte = invitationAccueilTexte(c, lien, req), fond = h("div", { id: "accueilOverlay", role: "dialog", "aria-modal": "true", style: "position:fixed;inset:0;z-index:9998;background:#2E2A2099;display:flex;align-items:center;justify-content:center;padding:16px" });
+  const carte = h("div", { class: "card", style: "max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:20px" });
+  carte.appendChild(h("div", { style: "font-size:18px;font-weight:700;color:#2E2A20" }, "✅ Demande validée : envoie le lien d'accueil à " + c.name));
+  carte.appendChild(h("div", { style: "font-size:13px;color:#6B6355;margin:4px 0 10px" }, "Un seul message : il contient son espace, l'accord sur les données et le questionnaire. Sa fiche se remplira toute seule."));
+  carte.appendChild(h("div", { style: "font-size:13.5px;white-space:pre-wrap;padding:10px 12px;border:1px dashed #D8CBA8;border-radius:10px;color:#2E2A20" }, texte));
+  carte.appendChild(boutonsEnvoi(c, texte, "Pour préparer notre premier rendez-vous"));
+  const fait = h("button", { class: "btn", style: "margin-top:14px" }, "✓ C'est envoyé"); fait.addEventListener("click", () => { sauverChamps(c, { accueilEnvoyeLe: new Date().toISOString() }); fond.remove(); render(); });
+  const plus = h("button", { class: "btn-g", style: "margin-top:14px;margin-left:8px" }, "Plus tard"); plus.addEventListener("click", () => { fond.remove(); });
+  carte.appendChild(h("div", {}, fait, plus)); fond.appendChild(carte); document.body.appendChild(fond); return fond;
+}
+function appliquerQuestionnaireAFiche(c) {
+  const rb = c && c.rpbdAccueil, qa = c && c.questionnaireAccueil; if (!rb && !qa) return false;
+  const cle = String((rb && (rb.modifieLe || rb.envoyeLe)) || (qa && (qa.modifieLe || qa.envoyeLe)) || "recu"); if (c.accueilAppliqueLe === cle) return false;
+  const patch = {}, vide = !String(c.objective || "").trim() || /^(s[ée]ance )?d[ée]couverte/i.test(String(c.objective));
+  if (rb) {
+    const g = k => String(rb[k] || "").trim();
+    if (vide) { const o = g("demande") || g("projet"); if (o) patch.objective = o.slice(0, 280); }
+    const notes = [g("reel") && "Réel : " + g("reel"), g("projet") && "Projet : " + g("projet"), g("besoin") && "Besoin : " + g("besoin"), g("demande") && "Demande : " + g("demande")].filter(Boolean).join("\n");
+    if (notes) patch.notes = (c.notes ? c.notes + "\n\n" : "") + "— Questionnaire préparatoire RPBD —\n" + notes;
+  } else {
+    const rep = qa.reponses || qa.r || qa, g = k => String(rep[k] || "").trim();
+    if (vide) { const o = g("q3") || g("q1"); if (o) patch.objective = o.slice(0, 280); }
+    const notes = [g("q1") && "Ce qui l'amène : " + g("q1"), g("q2") && "Important pour lui/elle : " + g("q2"), g("q4") && "À savoir avant le 1er rendez-vous : " + g("q4")].filter(Boolean).join("\n");
+    if (notes) patch.notes = (c.notes ? c.notes + "\n\n" : "") + "— Questionnaire d'accueil —\n" + notes;
+    const q5 = g("q5"); if (q5) { const k = c.cadre || {}, me = k.modeEmploi || {}; if (!me.aide) patch.cadre = Object.assign({}, k, { modeEmploi: Object.assign({}, me, { aide: "Préfère un accompagnement : " + q5 }) }); }
+  }
+  patch.accueilAppliqueLe = cle; sauverChamps(c, patch); notifCoach("📋 " + c.name + " a rempli son questionnaire : sa fiche est à jour."); return true;
+}
+
+// ── Séance guidée ──
+function ouvrirSeanceGuidee(c, opts) {
+  opts = opts || {}; const ancien = document.getElementById("seanceOverlay"); if (ancien) ancien.remove();
+  let etat = opts.reprise || null, timer = null, verrou = null, plan = null, cible = "auto"; const types = parcoursTypes();
+  const ov = h("div", { id: "seanceOverlay", role: "dialog", "aria-modal": "true", style: "position:fixed;inset:0;z-index:9999;background:#FBF7EC;overflow:auto;-webkit-overflow-scrolling:touch" });
+  document.body.appendChild(ov);
+  const prenom = String(c.name || "").trim().split(/\s+/)[0] || c.name, rpbd = c.rpbdAccueil || null;
+  const fermer = () => { clearInterval(timer); try { if (verrou && verrou.release) verrou.release(); } catch (e) {} ov.remove(); };
+  const demanderVerrou = () => { try { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request("screen").then(l => { verrou = l; }).catch(() => {}); } catch (e) {} };
+  const cadre = (...enfants) => h("div", { style: "max-width:720px;margin:0 auto;padding:18px 16px 60px" }, ...enfants);
+  const bt = (lib, cls, fn, style) => { const b = h("button", { class: cls, type: "button", style: style || "" }, lib); b.addEventListener("click", fn); return b; };
+  const champ = "width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #E4DAC0;border-radius:10px;font-size:16px;font-family:inherit;background:#fff;margin-top:4px";
+  const ecoule = (e, now) => e.ecoule + (e.demarre ? (now - e.demarre) : 0), aujourdhui = () => isoDate(new Date());
+  const rpbdPour = titre => { if (!rpbd) return ""; const m = String(titre).match(/^(R|P|B|D)\s*[=—–:-]/); const k = m ? { R: "reel", P: "projet", B: "besoin", D: "demande" }[m[1]] : ""; return k ? String(rpbd[k] || "").trim() : ""; };
+  const zoneTxt = (lib, valeur, rows, ph, fn) => { const ta = h("textarea", { rows: String(rows || 2), style: champ, placeholder: ph || "" }); ta.value = valeur || ""; ta.addEventListener("input", () => fn(ta.value)); return h("div", { style: "margin-top:12px" }, lbl(lib), ta); };
+
+  function ecranPrep(typeId, exoId) {
+    typeId = typeId || parcoursModele(c); const cat = exoId ? EXERCICES_CATALOGUE.find(x => x.id === exoId) : null;
+    const prefs = PrefsPrivees.lire(); plan = parcoursPlan(typeId, prefs, cat ? parcoursMinutes(cat.duree) : 0);
+    if (cible !== "auto") parcoursRepartir(plan.etapes, Math.max(plan.etapes.length * 3, Number(cible) - plan.exoMin));
+    ov.innerHTML = ""; const racine = cadre();
+    racine.appendChild(h("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px" }, h("div", { style: "font-size:20px;font-weight:700;color:#2E2A20" }, "Préparer la séance avec " + c.name), bt("✕", "btn-g", fermer)));
+    if (c.questionnaireAccueil || rpbd) racine.appendChild(h("div", { style: "font-size:13px;color:#2F7D3B;margin-top:4px" }, "📋 Questionnaire d'accueil reçu : ses réponses s'afficheront à chaque étape."));
+    const sel = h("select", { style: champ }, ...Object.keys(types).map(k => h("option", { value: k }, types[k].label))); sel.value = typeId; sel.addEventListener("change", () => ecranPrep(sel.value, exoId));
+    racine.appendChild(h("div", { style: "margin-top:14px" }, lbl("MODÈLE DE SÉANCE" + (typeId === parcoursModele(c) ? " (SUGGÉRÉ)" : "")), sel));
+    const exo = h("select", { style: champ }, h("option", { value: "" }, "— aucun exercice —"), ...EXERCICES_CATALOGUE.map(x => h("option", { value: x.id }, x.titre + (x.duree ? " (" + x.duree + ")" : "")))); exo.value = exoId || ""; exo.addEventListener("change", () => ecranPrep(typeId, exo.value));
+    racine.appendChild(h("div", { style: "margin-top:12px" }, lbl("EXERCICE DU JOUR (FACULTATIF)"), exo));
+    const dur = h("select", { style: champ }, h("option", { value: "auto" }, "Selon les étapes (somme)"), h("option", { value: "60" }, "1 h"), h("option", { value: "90" }, "1 h 30"), h("option", { value: "120" }, "2 h")); dur.value = cible; dur.addEventListener("change", () => { cible = dur.value; ecranPrep(typeId, exo.value); });
+    racine.appendChild(h("div", { style: "margin-top:12px" }, lbl("DURÉE TOTALE DE LA SÉANCE (RÉPARTIE ENTRE LES ÉTAPES)"), dur));
+    const total = h("div", { style: "font-size:15px;font-weight:700;color:#7A5C1A;margin:16px 0 6px" });
+    const maj = () => { const t = plan.etapes.reduce((s, e) => s + e.dureeMin, 0); total.textContent = "⏱️ Durée prévue : " + (t + plan.exoMin) + " min" + (plan.exoMin ? " (dont " + plan.exoMin + " min d'exercice)" : ""); };
+    racine.appendChild(total); racine.appendChild(h("div", { style: "font-size:12.5px;color:#6B6355;margin-bottom:6px" }, "Ajuste les durées une fois : elles sont mémorisées. Le chrono est un repère, il ne coupe jamais la séance."));
+    plan.etapes.forEach(e => { const inp = h("input", { type: "number", min: "1", step: "1", value: String(e.dureeMin), style: "width:80px;padding:8px;border:1px solid #E4DAC0;border-radius:8px;font-size:16px" }); inp.addEventListener("input", () => { e.dureeMin = Math.max(1, Number(inp.value) || e.dureeMin); maj(); });
+      racine.appendChild(h("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #EFE7D2;font-size:14px;color:#2E2A20" }, h("span", {}, (e.idx + 1) + ". " + e.titre), h("span", { style: "display:flex;align-items:center;gap:6px" }, inp, "min"))); });
+    maj();
+    racine.appendChild(bt("▶ Démarrer la séance", "btn", () => {
+      if (cible === "auto") { const d = Object.assign({}, prefs.dureesSections); plan.etapes.forEach(e => { d[typeId + ":" + e.idx] = e.dureeMin; }); PrefsPrivees.ecrire({ dureesSections: d }); }
+      const now = Date.now(), pg = c.programme || {};
+      etat = { clientId: c.id, type: typeId, debut: now, index: 0, etapes: plan.etapes.map(e => ({ idx: e.idx, titre: e.titre, dureeMin: e.dureeMin, special: e.special, ecoule: 0, demarre: 0 })), reponses: {}, notes: {}, exoId: exo.value || "",
+        programme: { objectif: pg.objectif || c.objective || "", nbSeances: Number(pg.nbSeances) || Number(c.forfaitTotal) || 6, rythme: pg.rythme || "hebdo", debut: aujourdhui(), montant: "", smart: { s: "", m: "", a: "", r: "", t: "" }, modalites: PARCOURS_MODALITES[0], annulationH: 48 },
+        grille: { drivers: [], position: "", karpman: "", dilts: "" }, dilts: { niveaux: {}, microAction: "", microDate: "" }, atteinte: { score: "", note: "" }, alliance: {}, accordSeance: false };
+      etat.etapes[0].demarre = now; parcoursEcrireSeance(etat); demanderVerrou(); ecranSeance();
+    }, "margin-top:18px;font-size:17px;padding:14px 22px"));
+    ov.appendChild(racine);
+  }
+
+  function ecranSeance() {
+    ov.innerHTML = ""; const e = etat.etapes[etat.index], plan2 = parcoursPlan(etat.type, null, 0), def = plan2.etapes[e.idx] || {}, derniere = etat.index === etat.etapes.length - 1, racine = cadre();
+    const sauve = () => parcoursEcrireSeance(etat), totalPrevu = etat.etapes.reduce((s, x) => s + x.dureeMin, 0) * 60;
+    const elTotal = h("span", { id: "sgTotal" }), elReste = h("div", { id: "sgReste", style: "font-size:34px;font-weight:800;color:#7A5C1A;line-height:1.1" }), elBarre = h("div", { style: "background:#7A5C1A;height:100%;width:0%" });
+    racine.appendChild(h("div", { style: "position:sticky;top:0;background:#FBF7EC;padding:10px 0;border-bottom:1px solid #E4DAC0;z-index:2" },
+      h("div", { style: "display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#5A5648" }, h("span", {}, c.name + " · " + ((parcoursTypes()[etat.type] || {}).label || "")), h("span", {}, "Séance ", elTotal, " / " + Math.round(totalPrevu / 60) + " min")),
+      h("div", { style: "background:#E4DAC0;border-radius:6px;height:7px;overflow:hidden;margin-top:6px" }, elBarre)));
+    racine.appendChild(h("div", { style: "font-size:13px;color:#6B6355;margin-top:12px" }, "Étape " + (etat.index + 1) + " sur " + etat.etapes.length));
+    racine.appendChild(h("div", { style: "font-size:22px;font-weight:700;color:#2E2A20;margin:2px 0 8px" }, e.titre));
+    racine.appendChild(h("div", { style: "display:flex;align-items:center;gap:14px;flex-wrap:wrap" }, elReste, bt("+5 min", "btn-g", () => { e.dureeMin += 5; sauve(); majHorloge(); }), bt("⏸ Pause", "btn-g", function () { if (e.demarre) { e.ecoule += Date.now() - e.demarre; e.demarre = 0; this.textContent = "▶ Reprendre"; } else { e.demarre = Date.now(); this.textContent = "⏸ Pause"; } sauve(); })));
+    if (def.archive && def.archive.length) racine.appendChild(h("ul", { style: "margin:14px 0 4px;padding-left:20px;font-size:15px;line-height:1.55;color:#2E2A20" }, ...def.archive.map(x => h("li", {}, x))));
+    const rp = rpbdPour(e.titre); if (rp) racine.appendChild(h("div", { style: "margin:12px 0;padding:10px 12px;border-radius:10px;background:#2F7D3B12;border:1px solid #2F7D3B44;font-size:14px;color:#2E2A20;white-space:pre-wrap" }, h("b", {}, "📋 Ce que " + prenom + " a écrit : "), rp));
+    if (etat.index === 0 && rpbd && parcoursEstCadrage(etat.type)) racine.appendChild(h("details", { style: "margin:8px 0" }, h("summary", { style: "cursor:pointer;font-size:14px;color:#7A5C1A;font-weight:600" }, "Son questionnaire préparatoire (R · P · B · D)"), ...[["Réel", "reel"], ["Projet", "projet"], ["Besoin", "besoin"], ["Demande", "demande"]].map(([t, k]) => h("div", { style: "margin-top:6px;font-size:13.5px;color:#2E2A20" }, h("b", {}, t + " : "), String(rpbd[k] || "—")))));
+    const p = etat.programme;
+    if (e.special === "smart") {
+      const sm = p.smart, apercu = h("div", { style: "margin-top:12px;padding:10px 12px;border:1px dashed #D8CBA8;border-radius:10px;font-size:14px;color:#2E2A20;white-space:pre-wrap" }), maj = () => { apercu.textContent = parcoursSmartTexte(sm) || "L'objectif SMART apparaîtra ici."; sauve(); };
+      [["s", "SPÉCIFIQUE : QUE VEUT-IL OU ELLE, PRÉCISÉMENT ?"], ["m", "MESURABLE : À QUOI VERRA-T-ON QUE C'EST ATTEINT ?"], ["a", "ATTEIGNABLE : QU'EST-CE QUI LE REND POSSIBLE ?"], ["r", "RÉALISTE : POURQUOI EST-CE RÉALISTE POUR LUI OU ELLE ?"], ["t", "TEMPOREL : POUR QUAND ?"]].forEach(([k, lib]) => racine.appendChild(zoneTxt(lib, sm[k], 2, "", v => { sm[k] = v; maj(); })));
+      racine.appendChild(apercu); racine.appendChild(bt("Utiliser comme objectif du contrat", "btn-g", () => { p.objectif = parcoursSmartTexte(sm); sauve(); apercu.textContent = "✓ Objectif du contrat : " + p.objectif; }, "margin-top:10px")); maj();
+    } else if (e.special === "programme") {
+      const maj = () => { sauve(); fin.textContent = "Fin prévue le " + bilanDateFr(parcoursFin(p.debut, p.nbSeances, p.rythme) + "T12:00:00"); };
+      const f = (lib, el) => h("div", { style: "margin-top:12px" }, lbl(lib), el), ta = h("textarea", { rows: "3", style: champ }); ta.value = p.objectif; ta.addEventListener("input", () => { p.objectif = ta.value; maj(); });
+      const nb = h("input", { type: "number", min: "1", style: champ, value: String(p.nbSeances) }); nb.addEventListener("input", () => { p.nbSeances = Math.max(1, Number(nb.value) || 1); maj(); });
+      const ry = h("select", { style: champ }, ...PARCOURS_RYTHMES.map(r => h("option", { value: r[0] }, r[1]))); ry.value = p.rythme; ry.addEventListener("change", () => { p.rythme = ry.value; maj(); });
+      const db = h("input", { type: "date", style: champ, value: p.debut }); db.addEventListener("input", () => { p.debut = db.value || p.debut; maj(); });
+      const mo = h("input", { type: "number", min: "0", style: champ, value: String(p.montant), placeholder: "Facultatif" }); mo.addEventListener("input", () => { p.montant = mo.value; maj(); });
+      const md = h("select", { style: champ }, ...PARCOURS_MODALITES.map(x => h("option", { value: x }, x))); md.value = p.modalites; md.addEventListener("change", () => { p.modalites = md.value; maj(); });
+      const an = h("input", { type: "number", min: "0", style: champ, value: String(p.annulationH) }); an.addEventListener("input", () => { p.annulationH = Math.max(0, Number(an.value) || 0); maj(); });
+      const fin = h("div", { style: "font-size:14px;font-weight:600;color:#7A5C1A;margin-top:12px" });
+      [f("OBJECTIF DU CONTRAT", ta), f("NOMBRE DE SÉANCES", nb), f("RYTHME", ry), f("DÉBUT", db), f("MODALITÉS", md), f("ANNULATION GRATUITE JUSQU'À (HEURES AVANT)", an), f("MONTANT TOTAL EN € (FACULTATIF)", mo)].forEach(x => racine.appendChild(x)); racine.appendChild(fin); maj();
+    } else if (e.special === "ouverture") {
+      const k = c.consentementPortail, donne = k && !k.retire && Number(k.version) >= 2;
+      if (donne) racine.appendChild(h("div", { style: "margin-top:14px;font-size:14px;color:#2F7D3B" }, "✅ Accord sur les données et le cadre donné par " + prenom + " dans son espace le " + bilanDateFr(k.date) + "."));
+      else { const cb = h("input", { type: "checkbox" }); cb.checked = !!etat.accordSeance; cb.addEventListener("change", () => { etat.accordSeance = cb.checked; sauve(); }); racine.appendChild(h("label", { style: "display:flex;gap:9px;align-items:flex-start;margin-top:14px;font-size:14px;color:#2E2A20;cursor:pointer" }, cb, "L'accord sur le cadre et sur l'utilisation des données n'est pas encore donné dans son espace : je l'ai recueilli en séance.")); }
+    } else if (e.special === "dilts") {
+      const nv = def.niveau, dn = (etat.dilts.niveaux[nv] = etat.dilts.niveaux[nv] || {});
+      racine.appendChild(h("div", { style: "margin:12px 0;padding:11px 13px;border-radius:12px;background:#9C7A2E14;font-size:15px;line-height:1.5;color:#2E2A20" }, h("b", {}, "Question du coach : "), def.question));
+      (def.champs || []).forEach(([k, lib, ph]) => racine.appendChild(zoneTxt(lib.toUpperCase(), dn[k], 2, ph, v => { dn[k] = v; sauve(); })));
+      if (nv === 1) { const cb = h("input", { type: "checkbox" }); cb.checked = !!dn.externe; cb.addEventListener("change", () => { dn.externe = cb.checked; sauve(); }); racine.appendChild(h("label", { style: "display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-size:14px;color:#2E2A20;cursor:pointer" }, cb, "Tout est attribué à un facteur externe incontrôlable : recadrer vers sa zone d'influence.")); }
+      const jg = h("div", { style: "display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap" }, h("span", { style: "font-size:13px;color:#5A5648" }, "Cohérence :"));
+      [["vert", "🟢 Aligné"], ["orange", "🟠 À surveiller"], ["rouge", "🔴 Rupture"]].forEach(([v, lib]) => jg.appendChild(bt(lib, dn.jauge === v ? "btn" : "btn-g", () => { dn.jauge = dn.jauge === v ? "" : v; sauve(); ecranSeance(); }, "font-size:13.5px;padding:7px 12px"))); racine.appendChild(jg);
+      if (nv === 5 && dn.jauge === "rouge") {
+        const cat = EXERCICES_CATALOGUE.find(x => /matrice/i.test(x.titre) && /identit/i.test(x.titre)), pont = h("div", { style: "margin-top:12px;padding:11px 13px;border-radius:12px;border:1px solid #D4885A;background:#D4885A18;font-size:14px;color:#2E2A20" }, "⚠️ Le blocage se confirme au niveau Identité. Deux passerelles :");
+        pont.appendChild(cat ? bt("Proposer l'exercice « " + cat.titre + " »", "btn-g", function () { etat.exoId = cat.id; sauve(); this.textContent = "✓ Exercice ajouté à la clôture"; }, "display:block;margin-top:8px") : h("div", { style: "margin-top:6px;color:#B26A00" }, "L'exercice « Matrice de l'identité » n'est pas dans ton catalogue : à ajouter."));
+        pont.appendChild(bt("Prévoir les Drivers (grilles) à la prochaine séance", "btn-g", function () { sauverChamps(c, { prochaineTrame: "grilles" }); this.textContent = "✓ Prévu pour la prochaine séance"; }, "display:block;margin-top:8px")); racine.appendChild(pont);
+      }
+    } else if (e.special === "dilts-descente") {
+      racine.appendChild(h("div", { style: "margin:12px 0;padding:11px 13px;border-radius:12px;background:#9C7A2E14;font-size:15px;line-height:1.5;color:#2E2A20" }, h("b", {}, "Question du coach : "), "En partant de ce sens (6) et de cette posture (5), quelle permission (4) et quelle capacité (3) actives-tu dès cette semaine pour poser une première action concrète (2) dans ton environnement (1) ?"));
+      const jc = { vert: "🟢", orange: "🟠", rouge: "🔴" }; racine.appendChild(h("div", { style: "font-size:14px;color:#2E2A20;margin-bottom:6px" }, "Cohérence : " + [6, 5, 4, 3, 2, 1].map(n => n + " " + (jc[((etat.dilts.niveaux[n] || {}).jauge)] || "⚪")).join("   ")));
+      racine.appendChild(h("div", { style: "padding:10px 12px;border:1px dashed #D8CBA8;border-radius:10px;font-size:14px;white-space:pre-wrap;color:#2E2A20" }, parcoursDiltsSynthese(etat.dilts) || "Remplis les niveaux précédents : l'alignement 6 → 1 se compose ici."));
+      racine.appendChild(zoneTxt("ENGAGEMENT SMART : UNE MICRO-ACTION DATÉE", etat.dilts.microAction, 2, "Une action simple, à valider avant la prochaine séance", v => { etat.dilts.microAction = v; sauve(); }));
+      const dt = h("input", { type: "date", style: champ, value: etat.dilts.microDate || "" }); dt.addEventListener("input", () => { etat.dilts.microDate = dt.value; sauve(); }); racine.appendChild(h("div", { style: "margin-top:10px" }, lbl("POUR LE"), dt));
+    } else if (e.special === "grille-drivers") {
+      PARCOURS_DRIVERS.forEach(dv => { const cb = h("input", { type: "checkbox" }); cb.checked = etat.grille.drivers.includes(dv); cb.addEventListener("change", () => { etat.grille.drivers = cb.checked ? etat.grille.drivers.concat([dv]) : etat.grille.drivers.filter(x => x !== dv); sauve(); }); racine.appendChild(h("label", { style: "display:flex;gap:9px;align-items:center;margin-top:10px;font-size:15px;color:#2E2A20;cursor:pointer" }, cb, dv)); });
+    } else if (e.special === "grille-position" || e.special === "grille-karpman") {
+      const cle = e.special === "grille-position" ? "position" : "karpman", sel = h("select", { style: champ }, ...(cle === "position" ? PARCOURS_POSITIONS : PARCOURS_KARPMAN).map(o => h("option", { value: o[0] }, o[1]))); sel.value = etat.grille[cle]; sel.addEventListener("change", () => { etat.grille[cle] = sel.value; sauve(); }); racine.appendChild(h("div", { style: "margin-top:12px" }, sel));
+    } else if (e.special === "atteinte") {
+      racine.appendChild(h("div", { style: "margin-top:10px;padding:10px 12px;border:1px dashed #D8CBA8;border-radius:10px;font-size:14px;color:#2E2A20" }, h("b", {}, "Objectif du contrat : "), (c.programme && c.programme.objectif) || c.objective || "non défini"));
+      const sel = h("select", { style: champ }, h("option", { value: "" }, "—"), ...Array.from({ length: 11 }, (_, n) => h("option", { value: String(n) }, String(n)))); sel.value = String(etat.atteinte.score); sel.addEventListener("change", () => { etat.atteinte.score = sel.value; sauve(); });
+      racine.appendChild(h("div", { style: "margin-top:12px" }, lbl("ATTEINTE DE L'OBJECTIF (0 À 10)"), sel)); racine.appendChild(zoneTxt("FAITS OBSERVABLES QUI LE MONTRENT", etat.atteinte.note, 3, "Ce qui a changé concrètement…", v => { etat.atteinte.note = v; sauve(); }));
+    } else if (e.special === "alliance") {
+      ALLIANCE_ITEMS.forEach(([k, lib]) => { const sel = h("select", { style: champ }, h("option", { value: "" }, "—"), ...Array.from({ length: 11 }, (_, n) => h("option", { value: String(n) }, String(n)))); sel.value = etat.alliance[k] === undefined ? "" : String(etat.alliance[k]); sel.addEventListener("change", () => { if (sel.value === "") delete etat.alliance[k]; else etat.alliance[k] = Number(sel.value); sauve(); }); racine.appendChild(h("div", { style: "margin-top:12px" }, h("div", { style: "font-size:14.5px;color:#2E2A20" }, lib.replace(/\(e\)/g, "")), sel)); });
+    } else {
+      (def.questions || []).forEach((qu, qi) => { const cle = "s" + e.idx + "q" + qi, ta = h("textarea", { rows: "2", style: champ, placeholder: "Notes de réponse…" }); ta.value = etat.reponses[cle] || ""; ta.addEventListener("input", () => { etat.reponses[cle] = ta.value; sauve(); }); racine.appendChild(h("div", { style: "margin-top:14px" }, h("div", { style: "font-size:15px;font-weight:600;color:#2E2A20" }, qu), ta)); });
+      if (def.aide && (def.aide.blocs || []).length) racine.appendChild(h("details", { style: "margin-top:14px" }, h("summary", { style: "cursor:pointer;font-size:14px;color:#7A5C1A;font-weight:600" }, "Aide à l'animation"), ...def.aide.blocs.map(b => h("div", { style: "margin-top:8px;font-size:13.5px;color:#2E2A20;line-height:1.5" }, h("b", {}, b.titre || ""), h("div", {}, ([].concat(b.paragraphes || []).join(" ")) + (b.dire ? " — À dire : " + [].concat(b.dire).join(" ") : "") + (b.repere ? " — Repère : " + b.repere : ""))))));
+    }
+    racine.appendChild(zoneTxt("NOTES RAPIDES", etat.notes[e.idx], 3, "Notes rapides sur cette étape (reprises dans le compte rendu)…", v => { etat.notes[e.idx] = v; sauve(); }));
+    const nav = h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;margin-top:20px" }), fige = () => { const now = Date.now(); if (e.demarre) { e.ecoule += now - e.demarre; e.demarre = 0; } return now; };
+    const aller = delta => { const now = fige(); etat.index = Math.max(0, Math.min(etat.etapes.length - 1, etat.index + delta)); etat.etapes[etat.index].demarre = now; sauve(); ecranSeance(); };
+    if (etat.index > 0) nav.appendChild(bt("◀ Précédente", "btn-g", () => aller(-1)));
+    nav.appendChild(derniere ? bt("Conclure la séance ▶", "btn", () => { fige(); sauve(); ecranFin(); }, "font-size:16px;padding:12px 20px") : bt("Étape suivante ▶", "btn", () => aller(1), "font-size:16px;padding:12px 20px"));
+    if (!derniere) nav.appendChild(bt("Passer à la conclusion", "btn-g", () => { fige(); sauve(); ecranFin(); }));
+    racine.appendChild(nav); ov.appendChild(racine);
+    function majHorloge() { const now = Date.now(), g = etat.etapes.reduce((s, x) => s + ecoule(x, now), 0), r = e.dureeMin * 60 - ecoule(e, now) / 1000;
+      elTotal.textContent = parcoursFmt(g / 1000); elReste.textContent = r >= 0 ? parcoursFmt(r) : "+" + parcoursFmt(-r); elReste.style.color = r >= 0 ? "#7A5C1A" : "#B26A00"; elBarre.style.width = Math.min(100, Math.round(g / 10 / Math.max(1, totalPrevu))) + "%"; }
+    ov.addEventListener("cs4-tick", majHorloge); majHorloge(); clearInterval(timer); timer = setInterval(majHorloge, 1000);
+  }
+
+  function ecranFin() {
+    clearInterval(timer); ov.innerHTML = ""; const racine = cadre(), sug = parcoursProchainRdv(c, etat.programme, new Date());
+    racine.appendChild(h("div", { style: "font-size:22px;font-weight:700;color:#2E2A20" }, "À retenir de cette séance"));
+    racine.appendChild(h("div", { style: "font-size:13px;color:#6B6355;margin:2px 0 10px" }, "Trois questions pour clore : elles alimentent le compte rendu, les engagements, la mémoire du dossier et l'agenda."));
+    const retenir = h("textarea", { rows: "3", style: champ, placeholder: "Ce qu'il ou elle en retient, ce qui l'a marqué…" }); racine.appendChild(h("div", { style: "margin-top:10px" }, lbl("1 · CE QUE " + String(prenom).toUpperCase() + " RETIENT"), retenir));
+    const eng = [0, 1, 2].map(i => h("input", { type: "text", style: champ, placeholder: i === 0 ? "Un pas simple avant la prochaine séance…" : "Autre engagement (facultatif)" })); if (etat.dilts && etat.dilts.microAction) eng[0].value = etat.dilts.microAction.trim(); racine.appendChild(h("div", { style: "margin-top:12px" }, lbl("2 · SES ENGAGEMENTS D'ICI LA PROCHAINE SÉANCE"), ...eng));
+    const aide = h("input", { type: "text", style: champ, placeholder: "Ce qui l'a aidé(e), ses ressources (facultatif)" }), frein = h("input", { type: "text", style: champ, placeholder: "Ce qui la ou le freine, point de vigilance (facultatif)" }); racine.appendChild(h("div", { style: "margin-top:12px" }, lbl("3 · CE QUI L'AIDE · CE QUI LE OU LA FREINE"), aide, frein));
+    const ressenti = h("select", { style: champ }, h("option", { value: "" }, "—"), ...[1, 2, 3, 4, 5].map(n => h("option", { value: String(n) }, String(n)))); racine.appendChild(h("div", { style: "margin-top:12px" }, lbl("RESSENTI EN FIN DE SÉANCE (1 À 5, FACULTATIF)"), ressenti));
+    const exo = h("select", { style: champ }, h("option", { value: "" }, "— aucun exercice à envoyer —"), ...EXERCICES_CATALOGUE.map(x => h("option", { value: x.id }, x.titre))); exo.value = etat.exoId || ""; racine.appendChild(h("div", { style: "margin-top:12px" }, lbl("EXERCICE À ENVOYER DANS SON ESPACE"), exo));
+    const dRdv = h("input", { type: "date", style: champ, value: sug.date }), hRdv = h("input", { type: "time", style: champ, value: sug.heure }), cbRdv = h("input", { type: "checkbox" }); cbRdv.checked = true;
+    racine.appendChild(h("div", { style: "margin-top:12px" }, lbl("PROCHAIN RENDEZ-VOUS"), h("div", { style: "display:flex;gap:8px" }, dRdv, hRdv), h("label", { style: "display:flex;gap:8px;margin-top:6px;font-size:14px;cursor:pointer" }, cbRdv, "L'ajouter à l'agenda")));
+    const cbCr = h("input", { type: "checkbox" }); cbCr.checked = true; racine.appendChild(h("label", { style: "display:flex;gap:8px;margin-top:12px;font-size:14px;cursor:pointer" }, cbCr, "Publier le compte rendu dans son espace"));
+    racine.appendChild(bt("✓ Terminer et tout enregistrer", "btn", () => {
+      const date = new Date().toISOString(), now = Date.now(), reelMin = Math.round((now - etat.debut) / 60000), prevuMin = etat.etapes.reduce((s, x) => s + x.dureeMin, 0), patch = {}, ty = etat.type, custom = !!PARCOURS_EXTRA[ty];
+      const aRepondu = Object.keys(etat.reponses).some(k => String(etat.reponses[k]).trim()); if (aRepondu && !custom) patch.entretiens = [{ id: "en_" + now, type: ty === "cadrage-mhd" ? "cadrage" : ty, date, reponses: etat.reponses, guide: true }].concat(c.entretiens || []);
+      const note = i => String(etat.notes[i] || "").trim(), synth = ty === "dilts" ? parcoursDiltsSynthese(etat.dilts) : "", vu = (synth ? "Alignement (6 → 1) :\n" + synth + "\n" : "") + etat.etapes.map(x => note(x.idx) ? "• " + x.titre + " : " + note(x.idx) : "").filter(Boolean).join("\n"), engs = eng.map(x => x.value.trim()).filter(Boolean);
+      const cr = { id: "cr_" + now, date, vu, decisions: retenir.value.trim(), prochain: engs[0] || "", partage: cbCr.checked }; if (cr.vu || cr.decisions || cr.prochain) patch.comptesRendus = (c.comptesRendus || []).concat([cr]);
+      if (engs.length) patch.actions = (c.actions || []).concat(engs.map((t, i) => ({ id: "a_" + now + "_" + i, texte: t, echeance: (i === 0 && etat.dilts && etat.dilts.microDate) || dRdv.value || "", creeLe: date })));
+      const cat = exo.value ? EXERCICES_CATALOGUE.find(x => x.id === exo.value) : null; if (cat) { envoyerExercice(c, cat, false); patch.exercices = c.exercices; }
+      const mem = { pointsForts: ((c.memoire || {}).pointsForts || []).slice(), vigilance: ((c.memoire || {}).vigilance || []).slice() }, ai = aide.value.trim(), fr = frein.value.trim(); if (ai) mem.pointsForts.push({ texte: ai, date }); if (fr) mem.vigilance.push({ texte: fr, date }); if (ai || fr) patch.memoire = mem;
+      const g = etat.grille; if (g.drivers.length || g.position || g.karpman || String(g.dilts).trim()) patch.diagnostics = (c.diagnostics || []).concat([{ date, drivers: g.drivers, position: g.position, karpman: g.karpman, dilts: String(g.dilts).trim() }]);
+      if (Object.keys(etat.alliance).length === ALLIANCE_ITEMS.length) patch.alliance = Object.assign({}, c.alliance, { [date.slice(0, 10)]: Object.assign({ date, par: "coach" }, etat.alliance) });
+      if (parcoursEstCadrage(ty)) { const p = etat.programme; patch.programme = { objectif: String(p.objectif).trim(), smart: p.smart, nbSeances: Number(p.nbSeances) || 1, rythme: p.rythme, debut: p.debut, fin: parcoursFin(p.debut, p.nbSeances, p.rythme), modalites: p.modalites, annulationH: p.annulationH, montant: p.montant === "" ? "" : Number(p.montant) || 0 }; patch.cadrageFaitLe = date; if (!String(c.objective || "").trim() && patch.programme.objectif) patch.objective = patch.programme.objectif; if (etat.accordSeance) patch.consentementSeance = { date, par: "coach" }; }
+      if (ty === "bilan-final") { const at = etat.atteinte, mesures = bilanMesures(c, state.appointments, new Date()); patch.bilans = (c.bilans || []).concat([{ id: "b_" + now, type: "final", date, constats: [(at.score !== "" ? "Atteinte de l'objectif : " + at.score + "/10. " : "") + String(at.note || "").trim(), note(1)].filter(Boolean).join("\n"), pointsForts: ai, axes: note(3), recommandation: "cloturer", citation: "", citationAutorisee: false, partage: false, mesures }]); }
+      const entree = { date, type: ty, prevuMin, reelMin, ressenti: ressenti.value ? Number(ressenti.value) : null }; if (custom) { entree.reponses = etat.reponses; if (ty === "dilts") entree.dilts = etat.dilts; if (ty === "bilan-final") entree.atteinte = etat.atteinte; }
+      patch.seancesGuidees = (c.seancesGuidees || []).concat([entree]); patch.allianceDemande = { date: date.slice(0, 10), creeLe: date }; if (c.prochaineTrame) patch.prochaineTrame = "";
+      if (cbRdv.checked && dRdv.value) ajouterRdvAgenda({ clientId: c.id, clientName: c.name, date: dRdv.value, heure: hRdv.value || "", motif: "Séance de suivi", notes: "", source: "seance" });
+      sauverChamps(c, patch); parcoursEcrireSeance(null); ecranTermine({ cr: patch.comptesRendus ? cr : null, engs: patch.actions || [], type: ty, cadrage: parcoursEstCadrage(ty), prevuMin, reelMin });
+    }, "margin-top:18px;font-size:17px;padding:14px 22px"));
+    ov.appendChild(racine);
+  }
+  function ecranTermine(res) {
+    ov.innerHTML = ""; const racine = cadre(); racine.appendChild(h("div", { style: "font-size:22px;font-weight:700;color:#2F7D3B" }, "✅ Séance enregistrée"));
+    racine.appendChild(h("div", { style: "font-size:14px;color:#5A5648;margin:6px 0 14px" }, "Durée réelle " + res.reelMin + " min (prévu " + res.prevuMin + " min). Fiche, mémoire du dossier, compte rendu, engagements et agenda sont à jour."));
+    const zone = h("div", {}); 
+    if (res.cr && res.cr.partage) { racine.appendChild(h("div", { style: "font-size:14px;color:#2F7D3B;margin-bottom:8px" }, "✅ Compte rendu publié dans son espace : rien à envoyer en pièce jointe.")); racine.appendChild(bt("🔔 Prévenir " + prenom + " (message court avec le lien)", "btn-g", () => { zone.innerHTML = ""; const t = "Bonjour " + prenom + ", ton compte rendu de séance est disponible dans ton espace : " + (lienPortailDe(c) || ""); zone.appendChild(h("div", { style: "font-size:13px;white-space:pre-wrap;padding:10px 12px;border:1px dashed #D8CBA8;border-radius:10px;margin:8px 0 6px" }, t)); zone.appendChild(boutonsEnvoi(c, t, "Ton compte rendu est disponible")); }, "margin-right:8px")); }
+    else if (res.cr) racine.appendChild(h("div", { style: "font-size:14px;color:#6B6355;margin-bottom:8px" }, "Compte rendu enregistré, pas encore visible par " + prenom + " : tu peux le partager depuis l'onglet « Séance » de la fiche."));
+    racine.appendChild(zone);
+    if (res.cadrage) racine.appendChild(bt("📄 Générer le contrat", "btn", () => { fermer(); render(); ouvrirContratV2(c); }, "margin-right:8px"));
+    if (res.type === "bilan-final") racine.appendChild(bt("🏁 Clôturer le parcours", "btn", () => { if (!confirm("Clôturer le parcours de " + c.name + " ? Son statut passera à « terminé ».")) return; pipelineDeplacer(c, "termine"); fermer(); render(); }, "margin-right:8px"));
+    racine.appendChild(bt("Fermer", "btn-g", () => { fermer(); render(); })); ov.appendChild(racine);
+  }
+  if (etat) { demanderVerrou(); ecranSeance(); } else ecranPrep();
+  return ov;
+}
+
+// ── Fiche uniforme : « Où en est-il ? » et mémoire vivante ──
+function buildSyntheseClient(c) {
+  const prog = c.programme || {}, n = (c.seancesGuidees || []).length, nb = Number(prog.nbSeances) || 0, prenom = String(c.name || "").trim().split(/\s+/)[0] || c.name, mem = c.memoire || {}, types = parcoursTypes();
+  const card = h("div", { class: "card", style: "padding:16px 18px;margin-bottom:14px" });
+  card.appendChild(h("div", { style: "font-size:13px;color:#6B6355;text-transform:uppercase;letter-spacing:.05em" }, "📍 Où en est " + prenom + " ?"));
+  card.appendChild(h("div", { style: "font-size:20px;font-weight:800;color:#7A5C1A;margin-top:2px" }, nb ? n + " / " + nb + " séances faites" : n + " séance(s) faite(s) · programme à définir au cadrage"));
+  if (nb) { const bg = h("div", { style: "background:#E4DAC0;border-radius:6px;height:8px;overflow:hidden;margin-top:6px" }); bg.appendChild(h("div", { style: "background:#7A5C1A;height:100%;width:" + Math.min(100, Math.round(n / nb * 100)) + "%" })); card.appendChild(bg); }
+  const obj = String(prog.objectif || c.objective || "").trim();
+  card.appendChild(h("div", { style: "margin-top:10px;padding:9px 12px;border-radius:10px;background:#9C7A2E14;font-size:14px;color:#2E2A20" }, h("b", {}, "🎯 Objectif : "), obj || "à définir en séance de cadrage", prog.debut && prog.fin ? h("div", { style: "font-size:12.5px;color:#5A5648;margin-top:2px" }, "Du " + bilanDateFr(prog.debut + "T12:00:00") + " au " + bilanDateFr(prog.fin + "T12:00:00")) : null));
+  const grille = h("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px" });
+  const liste = (titre, cle, couleur, supp) => {
+    const bloc = h("div", { style: "border:1px solid #E4DAC0;border-radius:12px;padding:10px 12px" }, h("div", { style: "font-weight:700;font-size:13.5px;color:" + couleur }, titre));
+    const items = (mem[cle] || []).slice().reverse().slice(0, 6); if (!items.length && !supp) bloc.appendChild(h("div", { style: "font-size:12.5px;color:#6B6355;margin-top:4px" }, "Rien pour l'instant."));
+    items.forEach(it => { const x = h("button", { class: "btn-g", type: "button", style: "font-size:11.5px;padding:2px 8px;margin-left:6px" }, "✕"); x.setAttribute("aria-label", "Retirer cet élément"); x.addEventListener("click", () => { const m2 = { pointsForts: (mem.pointsForts || []).slice(), vigilance: (mem.vigilance || []).slice() }; m2[cle] = m2[cle].filter(y => y !== it); sauverChamps(c, { memoire: m2 }); render(); }); bloc.appendChild(h("div", { style: "font-size:13.5px;color:#2E2A20;margin-top:4px" }, "• " + it.texte, x)); });
+    if (supp) bloc.appendChild(supp);
+    const inp = h("input", { type: "text", placeholder: "Ajouter…", style: "width:100%;box-sizing:border-box;margin-top:8px;padding:7px 9px;border:1px solid #E4DAC0;border-radius:8px;font-size:15px" });
+    inp.addEventListener("keydown", ev => { if (ev.key !== "Enter" || !inp.value.trim()) return; const m2 = { pointsForts: (mem.pointsForts || []).slice(), vigilance: (mem.vigilance || []).slice() }; m2[cle].push({ texte: inp.value.trim(), date: new Date().toISOString() }); sauverChamps(c, { memoire: m2 }); render(); });
+    bloc.appendChild(inp); return bloc;
+  };
+  grille.appendChild(liste("💪 Points forts et ressources", "pointsForts", "#2F7D3B"));
+  const dg = (c.diagnostics || []).slice(-1)[0], drivers = dg && dg.drivers && dg.drivers.length ? h("div", { style: "font-size:13px;color:#B26A00;margin-top:4px" }, "Drivers dominants : " + dg.drivers.join(", ")) : null;
+  grille.appendChild(liste("⚠️ Points de vigilance et blocages", "vigilance", "#B26A00", drivers));
+  const ea = h("div", { style: "border:1px solid #E4DAC0;border-radius:12px;padding:10px 12px" }, h("div", { style: "font-weight:700;font-size:13.5px;color:#7A5C1A" }, "✅ Engagements et exercices"));
+  const acts = (c.actions || []).slice(-5).reverse(), exs = (c.exercices || []).slice(-4).reverse();
+  if (!acts.length && !exs.length) ea.appendChild(h("div", { style: "font-size:12.5px;color:#6B6355;margin-top:4px" }, "Rien pour l'instant."));
+  acts.forEach(a => ea.appendChild(h("div", { style: "font-size:13.5px;color:#2E2A20;margin-top:4px" }, (actionStatutDe(c, a).statut === "fait" ? "✓ " : "○ ") + a.texte + " · " + ACTION_LIB[actionStatutDe(c, a).statut])));
+  exs.forEach(x => ea.appendChild(h("div", { style: "font-size:13.5px;color:#2E2A20;margin-top:4px" }, (x.done ? "✓ " : "○ ") + x.titre + " · " + (x.done ? "fait" : "en cours")))); grille.appendChild(ea);
+  const sel = h("select", { style: "width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #E4DAC0;border-radius:8px;font-size:15px;margin-top:6px;background:#fff" }, ...Object.keys(types).map(k => h("option", { value: k }, types[k].label))); sel.value = parcoursModele(c);
+  sel.addEventListener("change", () => { sauverChamps(c, { prochaineTrame: sel.value }); render(); });
+  grille.appendChild(h("div", { style: "border:1px solid #E4DAC0;border-radius:12px;padding:10px 12px" }, h("div", { style: "font-weight:700;font-size:13.5px;color:#7A5C1A" }, "🗓️ Préparer la prochaine séance"), h("div", { style: "font-size:12.5px;color:#5A5648;margin-top:2px" }, "La trame choisie se charge au démarrage de la séance."), sel));
+  card.appendChild(grille); return card;
+}
+// ── Barre « prochaine étape » et écran « Aujourd'hui » ──
+function buildProchaineEtapeBar(c) {
+  const a = prochaineAction(c, { rdvs: state.appointments, maintenant: new Date() });
+  const bar = h("div", { class: "card", style: "padding:14px 16px;margin-bottom:14px;border-color:" + (a.bouton ? "#9C7A2E88" : "#E4DAC0") },
+    h("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap" }, h("div", { style: "min-width:0" }, h("div", { style: "font-size:12px;color:#6B6355;text-transform:uppercase;letter-spacing:.05em" }, "Prochaine étape"), h("div", { style: "font-size:16px;font-weight:700;color:#2E2A20" }, a.emoji + " " + a.titre), a.detail ? h("div", { style: "font-size:12.5px;color:#5A5648" }, a.detail) : null)));
+  if (a.bouton) { const b = h("button", { class: "btn", type: "button", style: "font-size:15px;padding:11px 18px" }, a.bouton); b.addEventListener("click", () => executerAction(c, a)); bar.firstChild.appendChild(b); }
+  return bar;
+}
+function buildAujourdhuiCard() {
+  const maintenant = new Date(), auj = isoDate(maintenant), blocs = [];
+  const demandes = (typeof RdvRequests !== "undefined" && RdvRequests.items ? RdvRequests.items : []).filter(x => x && x.status === "nouveau");
+  const enCours = parcoursLireSeance(), cEn = enCours && (state.clients || []).find(x => x.id === enCours.clientId);
+  const seances = (state.appointments || []).filter(r => r && r.clientId && String(r.date).slice(0, 10) === auj).sort((a, b) => String(a.heure || "") < String(b.heure || "") ? -1 : 1).map(r => ({ r, c: (state.clients || []).find(x => x.id === r.clientId) })).filter(x => x.c && x.c.status !== "terminé");
+  const afaire = (state.clients || []).filter(x => x.status !== "terminé").map(x => ({ c: x, a: prochaineAction(x, { rdvs: state.appointments, maintenant }) })).filter(x => !["rien", "seance", "prochain-rdv"].includes(x.a.id)).slice(0, 6);
+  if (!demandes.length && !seances.length && !afaire.length && !cEn) return null;
+  const card = h("div", { class: "card", style: "padding:16px 18px;margin-bottom:16px;border-color:#7A5C1A88;background:linear-gradient(180deg,#FBFAF1 0%,#FFFFFF 100%)" });
+  card.appendChild(h("div", { style: "font-size:17px;font-weight:700;color:#2E2A20" }, "🌅 Aujourd'hui"));
+  const titre = t => card.appendChild(h("div", { style: "font-weight:700;font-size:13.5px;color:#7A5C1A;margin:12px 0 2px;text-transform:uppercase;letter-spacing:.04em" }, t));
+  const ligne = (txt, sous, ...boutons) => card.appendChild(h("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #EFE7D2" }, h("div", { style: "min-width:0" }, h("div", { style: "font-size:14px;font-weight:600;color:#2E2A20" }, txt), sous ? h("div", { style: "font-size:12.5px;color:#5A5648" }, sous) : null), h("div", { style: "display:flex;gap:6px" }, ...boutons)));
+  const b = (lib, cls, fn) => { const x = h("button", { class: cls, type: "button", style: "font-size:13.5px;padding:8px 14px" }, lib); x.addEventListener("click", fn); return x; };
+  if (cEn) { titre("Séance en cours"); ligne(cEn.name || cEn.clientId, "Chrono conservé : tu peux reprendre là où tu t'es arrêté.", b("▶ Reprendre", "btn", () => ouvrirSeanceGuidee(cEn, { reprise: enCours }))); }
+  if (demandes.length) { titre("Demandes à valider (" + demandes.length + ")"); demandes.forEach(x => ligne(((x.prenom || "") + " " + (x.nom || "")).trim() || "Nouvelle demande", [x.date && rdvFrDateLong(x.date, x.heure), x.motif].filter(Boolean).join(" · "), b("✓ Valider", "btn", () => { RdvRequests.setStatus(x.id, "confirme"); render(); }), b("Refuser", "btn-g", () => { if (!confirm("Refuser cette demande ?")) return; RdvRequests.setStatus(x.id, "rejete"); render(); }))); }
+  if (seances.length) { titre("Séances du jour (" + seances.length + ")"); seances.forEach(({ r, c }) => { const premiere = !c.cadrageFaitLe && !(c.entretiens || []).length; ligne(c.name + (r.heure ? " · " + r.heure : ""), premiere ? "Premier rendez-vous : cadrage et contrat" : (r.motif || ""), b("▶ Commencer", "btn", () => ouvrirSeanceGuidee(c)), b("Ouvrir la fiche", "btn-g", () => setState({ tab: "clients", selClientId: c.id, subTab: "fiche" }))); }); }
+  if (afaire.length) { titre("À faire"); afaire.forEach(({ c, a }) => ligne(c.name + " · " + a.emoji + " " + a.titre, a.detail, b(a.bouton || "Ouvrir", "btn-g", () => executerAction(c, a)))); }
+  return card;
+}
+// ===== FIN PARCOURS SIMPLIFIÉ =====
 
 function businessCle(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
 function businessJour(d) { return businessCle(d) + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -7491,6 +7872,12 @@ function paramsContratDe(c, saved) {
   const t = new Date(), p2 = x => String(x).padStart(2, "0");
   return Object.assign({ nom: c.name || "", adresse: c.adresse || c.address || "", email: c.email || "", tel: c.tel || "", objectif: c.mainObjective || c.objectif || "", debut: c.startDate || "", fin: c.endDate || "", nbSeances: c.sessionCount || c.forfaitTotal || "", montant: c.totalAmount || "", precision: "", faitLe: t.getFullYear() + "-" + p2(t.getMonth() + 1) + "-" + p2(t.getDate()) }, saved || {});
 }
+const _paramsContratDeOrig = paramsContratDe;
+paramsContratDe = function (c) {
+  const p = _paramsContratDeOrig(c), g = c && c.programme;
+  if (g) { if (g.objectif) p.objectif = g.objectif; if (g.debut) p.debut = g.debut; if (g.fin) p.fin = g.fin; if (g.nbSeances) p.nbSeances = g.nbSeances; if (g.montant !== "" && g.montant !== undefined && g.montant !== null) p.montant = g.montant; }
+  return p;
+};
 function erreursContratV2(p, sigCoach) {
   const e = [], iso = /^\d{4}-\d{2}-\d{2}$/;
   if (String(p.nom || "").trim().length < 2) e.push("le nom du client");
@@ -8227,7 +8614,7 @@ function renderDashboard() {
   wrap.insertBefore(buildAlertesRythmes(), wrap.children[1] || null);
   wrap.insertBefore(buildListeCoaches(), wrap.children[3] || null);
   PrefsPrivees.migrerDepuisReglages();
-{ const _rappels = buildRappelsCard(); if (_rappels) wrap.insertBefore(_rappels, wrap.children[1] || null); }
+{ const _auj = buildAujourdhuiCard(), _rappels = buildRappelsCard(); if (_rappels) wrap.insertBefore(_rappels, wrap.children[1] || null); if (_auj) wrap.insertBefore(_auj, wrap.children[1] || null); }
 wrap.appendChild(buildDiagnosticCard());
 wrap.appendChild(buildNettoyageCard());
 wrap.appendChild(buildSauvegardeCard());
@@ -8592,6 +8979,8 @@ function renderClientDetail() {
 
   // Content
   const content = h("div",{class:"fade"});
+  content.appendChild(buildSyntheseClient(c));
+  content.appendChild(buildProchaineEtapeBar(c));
   if (state.subTab==="fiche")     content.appendChild(buildFiche(c));
   if (state.subTab==="temps")     content.appendChild(buildTimelineClient(c));
   if (state.subTab==="protocole") content.appendChild(buildProtocole(c));
