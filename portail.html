@@ -736,7 +736,7 @@ function envoyerQuestionnaire() {
 }
 
 // ═════════ Consentement et accès à l'espace ═════════
-const CONSENT_VERSION = 1;
+const CONSENT_VERSION = 2;
 function consentementValide(c) { const k = c && c.consentementPortail; return !!(k && !k.retire && Number(k.version) >= CONSENT_VERSION); }
 // Un lien renouvelé ou désactivé par le coach ne donne plus accès (un lien ancien sans marque de renouvellement reste valable).
 function lienInactif(c, token) {
@@ -756,10 +756,11 @@ function afficherConsentement(etat) {
     <p><b>Pour quoi faire ?</b> Uniquement ton accompagnement de coaching. Elles ne servent jamais à poser un diagnostic médical ou psychologique.</p>
     <p><b>Qui y accède ?</b> Ton coach. Elles sont hébergées via les services Google Firebase.</p>
     <p><b>Combien de temps ?</b> Le temps de ton accompagnement, puis selon la durée indiquée par ton coach dans ton contrat.</p>
+    <p><b>Le cadre de notre accompagnement.</b> Ton coach s'engage à la confidentialité (secret professionnel) sur ce qui se dit en séance, sauf situation de danger grave. Son rôle est de te guider par des questions, sans décider à ta place : tu restes responsable de tes choix et vous construisez ensemble ton objectif. Il est tenu à une obligation de moyens, pas de résultat. Si ta demande relève du soin (médical ou psychologique), il t'orientera vers un professionnel.</p>
     <p><b>Tes droits.</b> Tu peux à tout moment demander à ton coach d'accéder à tes données, de les corriger, de les supprimer ou de les récupérer, et retirer cet accord (bouton en bas de ton espace). Tu peux aussi saisir la CNIL : <a href="https://www.cnil.fr/" target="_blank" rel="noopener noreferrer">cnil.fr</a>.</p>`}
     <div id="consentMsg" style="color:var(--alertLine);font-size:14.5px;margin:10px 0;min-height:20px" role="alert"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button type="button" class="btn" id="consentOk" onclick="accepterConsentement()">${retire ? "Redonner mon accord" : "J'ai compris et j'accepte"}</button>
+      <button type="button" class="btn" id="consentOk" onclick="accepterConsentement()">${retire ? "Redonner mon accord" : "J'ai compris et j'accepte le cadre et l'usage de mes données"}</button>
       ${retire ? "" : '<button type="button" class="theme-btn" onclick="refuserConsentement()">Je préfère ne pas accepter</button>'}
     </div></div>`;
 }
@@ -1176,6 +1177,27 @@ function soumettreAlliance(date) {
 function cadreFooterHtml() {
   return `<div class="card" id="cadreZone"><div style="font-weight:700">ℹ️ Le cadre du coaching</div><p class="muted" style="margin:6px 0">${esc(MENTION_CADRE)}</p><p style="margin:8px 0 0;font-size:14.5px"><b>Si tu traverses un moment très difficile :</b> ${esc(URGENCE_TEXTE)}</p></div>`;
 }
+
+// ── Questionnaire préparatoire RPBD et objectif ──
+const RPBD_CHAMPS = [["reel", "Réel", "Où en es-tu aujourd'hui ? Décris la situation concrètement et ce qui bloque."], ["projet", "Projet", "Qu'est-ce que tu voudrais vivre à la place ? Qu'est-ce qui compte pour toi derrière ce projet ?"], ["besoin", "Besoin", "De quoi aurais-tu besoin pour avancer (ressources, compétences, soutien) ?"], ["demande", "Demande", "Qu'attends-tu de cet accompagnement, précisément ?"]];
+function rpbdHtml(client) {
+  if (client.cadrageFaitLe || (typeof accueilVisible === "function" && !accueilVisible(client))) return "";
+  const r = client.rpbdAccueil || {};
+  const champs = RPBD_CHAMPS.map(([k, t, q]) => `<div style="margin-top:14px"><div style="font-weight:700;font-size:15px">${esc(t)}</div><div class="muted" style="margin:2px 0 4px">${esc(q)}</div><textarea id="rpbd_${k}" class="rv-note" rows="3">${esc(r[k] || "")}</textarea></div>`).join("");
+  return `<div class="card" id="rpbdZone"><div style="font-weight:700;font-size:17px">📝 Préparons notre premier rendez-vous</div><div class="muted" style="margin-top:2px">Quatre questions, à ton rythme. Quelques mots suffisent : vous les affinerez ensemble.</div>${champs}<div id="rpbdMsg" style="font-size:14.5px;min-height:20px;margin-top:8px" role="alert">${r.modifieLe ? "✓ Enregistré le " + esc(suiviDateFr(r.modifieLe)) + ". Tu peux encore compléter." : ""}</div><button type="button" class="btn" onclick="envoyerRpbd()">Enregistrer mes réponses</button></div>`;
+}
+function envoyerRpbd() {
+  const msg = document.getElementById("rpbdMsg"), d = {}; RPBD_CHAMPS.forEach(([k]) => { const el = document.getElementById("rpbd_" + k); d[k] = el ? el.value.trim().slice(0, 1500) : ""; });
+  if (!RPBD_CHAMPS.some(([k]) => d[k])) { msg.style.color = "var(--alertLine)"; msg.textContent = "Écris au moins quelques mots dans l'une des quatre cases."; return; }
+  const maintenant = new Date().toISOString(), avant = PORTAL.client.rpbdAccueil; d.envoyeLe = (avant && avant.envoyeLe) || maintenant; d.modifieLe = maintenant;
+  firebase.firestore().collection("clients").doc(PORTAL.clientId).update({ rpbdAccueil: d }).then(function () { PORTAL.client.rpbdAccueil = d; msg.style.color = "var(--ok)"; msg.textContent = "✓ Merci, c'est enregistré. Tu peux encore compléter jusqu'à notre rendez-vous."; })
+    .catch(function (e) { console.error("rpbd:", e); msg.style.color = "var(--alertLine)"; msg.textContent = "Tes réponses n'ont pas pu être enregistrées (code : " + ((e && (e.code || e.name)) || "erreur") + "). Réessaie dans un instant."; });
+}
+function objectifPortailHtml(client) {
+  const g = client.programme; if (!g || !String(g.objectif || "").trim()) return "";
+  const n = (client.seancesGuidees || []).length, nb = Number(g.nbSeances) || 0, pct = nb ? Math.min(100, Math.round(n / nb * 100)) : 0;
+  return `<div class="card" id="objectifZone"><div style="font-weight:700;font-size:17px">🎯 Mon objectif</div><div style="margin-top:6px;font-size:15.5px;line-height:1.55">${esc(g.objectif)}</div>${nb ? `<div class="muted" style="margin-top:10px">${n} séance(s) faite(s) sur ${nb}</div><div style="background:var(--line);border-radius:6px;height:9px;overflow:hidden;margin-top:4px"><div style="background:var(--accent);height:100%;width:${pct}%"></div></div>` : ""}${g.debut && g.fin ? `<div class="muted" style="margin-top:8px">Du ${esc(suiviDateFr(g.debut + "T12:00:00"))} au ${esc(suiviDateFr(g.fin + "T12:00:00"))}</div>` : ""}</div>`;
+}
 // ===== FIN SUIVI CÔTÉ COACHÉ =====
 
 function renderContractButton(){ chargerContratV2().then(v2 => { if (!v2) renderContractButtonLegacy(); }).catch(() => renderContractButtonLegacy()); }
@@ -1227,12 +1249,13 @@ function renderPortal(){
     <div id="visioZone"></div>
     ${rdvPortailHtml(PORTAL.client)}
     <div id="contractZone"></div>
-    ${questionnaireHtml(PORTAL.client)}
+    ${PORTAL.client.questionnaireAccueil ? questionnaireHtml(PORTAL.client) : rpbdHtml(PORTAL.client)}
     <div class="card" id="rythmeZone">${rythmesHtml(PORTAL.client)}</div>
     ${checkinHtml(PORTAL.client)}
     ${planteHtml(PORTAL.client)}
     ${(PORTAL.client.parcours && (PORTAL.client.parcours.phases||[]).length) ? `<div class="card">${parcoursHtml(PORTAL.client.parcours)}</div>` : ""}
     ${bilanPortailHtml(PORTAL.client)}
+    ${objectifPortailHtml(PORTAL.client)}
     <div id="suiviWrap">${compteRenduPortailHtml(PORTAL.client)}${engagementsPortailHtml(PORTAL.client)}${alliancePortailHtml(PORTAL.client)}</div>
     ${exercicesHtml(PORTAL.client)}
     ${outilsCardHtml(PORTAL.client)}
