@@ -6322,7 +6322,7 @@ const PARCOURS_POSITIONS = [["", "— à repérer —"], ["++", "Je suis OK, tu 
 const PARCOURS_KARPMAN = [["", "— à repérer —"], ["persecuteur", "Persécuteur"], ["sauveur", "Sauveur"], ["victime", "Victime"], ["aucun", "Aucun rôle observé"]];
 function parcoursDiltsSynthese(d) {
   const n = (d && d.niveaux) || {}, g = (k, f) => String((n[k] || {})[f] || "").trim(), j = (...x) => x.filter(Boolean).join(" · ");
-  const l = [["Sens et mission", g(6, "contribution")], ["Identité", j(g(5, "alignee"), g(5, "actuelle") && "(avant : " + g(5, "actuelle") + ")")], ["Croyances et valeurs", j(g(4, "valeurs") && "Valeurs : " + g(4, "valeurs"), g(4, "limitante") && "Croyance limitante : " + g(4, "limitante"), g(4, "ressource") && "Croyance ressource : " + g(4, "ressource"))],
+  const l = [["Sens et mission", g(6, "contribution")], ["Identité", [g(5, "alignee"), g(5, "actuelle") && "(avant : " + g(5, "actuelle") + ")"].filter(Boolean).join(" ")], ["Croyances et valeurs", j(g(4, "valeurs") && "Valeurs : " + g(4, "valeurs"), g(4, "limitante") && "Croyance limitante : " + g(4, "limitante"), g(4, "ressource") && "Croyance ressource : " + g(4, "ressource"))],
     ["Capacités", j(g(3, "ressources") && "Ressources : " + g(3, "ressources"), g(3, "acquerir") && "À acquérir : " + g(3, "acquerir"))], ["Comportements", j(g(2, "reactions") && "Actuel : " + g(2, "reactions"), g(2, "desire") && "Visé : " + g(2, "desire"))], ["Environnement", g(1, "contexte")]];
   return l.filter(x => x[1]).map(x => x[0] + " : " + x[1]).join("\n");
 }
@@ -6382,7 +6382,7 @@ function parcoursPlan(typeId, prefs, exoMin) {
   return { typeId, label: t.label, etapes, totalMin: total, exoMin: exoMin || 0, totalAvecExo: total + (exoMin || 0) };
 }
 function parcoursModele(c) {
-  const types = parcoursTypes(); if (!c.cadrageFaitLe && !(c.entretiens || []).length) return "cadrage";
+  const types = parcoursTypes(); if (!c.cadrageFaitLe && !(c.entretiens || []).length && !(c.seancesGuidees || []).length) return "cadrage";
   if (c.prochaineTrame && types[c.prochaineTrame]) return c.prochaineTrame;
   const nb = Number(c.programme && c.programme.nbSeances) || 0, n = (c.seancesGuidees || []).length;
   if (nb && n + 1 >= nb) return "bilan-final";
@@ -6406,7 +6406,7 @@ function prochaineAction(c, ctx) {
   const jr = r => String(r.date).slice(0, 10), hh = String(maintenant.getHours()).padStart(2, "0") + ":" + String(maintenant.getMinutes()).padStart(2, "0");
   const aujourdhui = rdvs.filter(r => jr(r) === auj).sort((a, b) => String(a.heure || "") < String(b.heure || "") ? -1 : 1)[0];
   const avenir = rdvs.filter(r => jr(r) > auj).sort((a, b) => jr(a) < jr(b) ? -1 : 1)[0];
-  const premiere = !c.cadrageFaitLe && !(c.entretiens || []).length, qa = c.questionnaireAccueil || c.rpbdAccueil;
+  const premiere = !c.cadrageFaitLe && !(c.entretiens || []).length && !(c.seancesGuidees || []).length, qa = c.questionnaireAccueil || c.rpbdAccueil;
   if (aujourdhui) return { id: "seance", emoji: "▶️", titre: (premiere ? "Séance de cadrage" : "Séance") + " aujourd'hui" + (aujourdhui.heure ? " à " + aujourdhui.heure : ""), detail: qa ? "Questionnaire d'accueil reçu ✓" : "", bouton: "▶ Commencer la séance" };
   if (!qa && !c.accueilEnvoyeLe && !c.cadrageFaitLe) return { id: "inviter", emoji: "📨", titre: "Envoyer le lien d'accueil", detail: "Il contient l'accord sur les données et le questionnaire.", bouton: "Envoyer le lien" };
   if (c.accueilEnvoyeLe && !qa && !c.cadrageFaitLe) return { id: "attente", emoji: "⏳", titre: "Questionnaire en attente", detail: "Lien envoyé le " + bilanDateFr(c.accueilEnvoyeLe) + ".", bouton: "Relancer" };
@@ -6686,7 +6686,7 @@ function buildAujourdhuiCard() {
   const b = (lib, cls, fn) => { const x = h("button", { class: cls, type: "button", style: "font-size:13.5px;padding:8px 14px" }, lib); x.addEventListener("click", fn); return x; };
   if (cEn) { titre("Séance en cours"); ligne(cEn.name || cEn.clientId, "Chrono conservé : tu peux reprendre là où tu t'es arrêté.", b("▶ Reprendre", "btn", () => ouvrirSeanceGuidee(cEn, { reprise: enCours }))); }
   if (demandes.length) { titre("Demandes à valider (" + demandes.length + ")"); demandes.forEach(x => ligne(((x.prenom || "") + " " + (x.nom || "")).trim() || "Nouvelle demande", [x.date && rdvFrDateLong(x.date, x.heure), x.motif].filter(Boolean).join(" · "), b("✓ Valider", "btn", () => { RdvRequests.setStatus(x.id, "confirme"); render(); }), b("Refuser", "btn-g", () => { if (!confirm("Refuser cette demande ?")) return; RdvRequests.setStatus(x.id, "rejete"); render(); }))); }
-  if (seances.length) { titre("Séances du jour (" + seances.length + ")"); seances.forEach(({ r, c }) => { const premiere = !c.cadrageFaitLe && !(c.entretiens || []).length; ligne(c.name + (r.heure ? " · " + r.heure : ""), premiere ? "Premier rendez-vous : cadrage et contrat" : (r.motif || ""), b("▶ Commencer", "btn", () => ouvrirSeanceGuidee(c)), b("Ouvrir la fiche", "btn-g", () => setState({ tab: "clients", selClientId: c.id, subTab: "fiche" }))); }); }
+  if (seances.length) { titre("Séances du jour (" + seances.length + ")"); seances.forEach(({ r, c }) => { const premiere = !c.cadrageFaitLe && !(c.entretiens || []).length && !(c.seancesGuidees || []).length; ligne(c.name + (r.heure ? " · " + r.heure : ""), premiere ? "Premier rendez-vous : cadrage et contrat" : (r.motif || ""), b("▶ Commencer", "btn", () => ouvrirSeanceGuidee(c)), b("Ouvrir la fiche", "btn-g", () => setState({ tab: "clients", selClientId: c.id, subTab: "fiche" }))); }); }
   if (afaire.length) { titre("À faire"); afaire.forEach(({ c, a }) => ligne(c.name + " · " + a.emoji + " " + a.titre, a.detail, b(a.bouton || "Ouvrir", "btn-g", () => executerAction(c, a)))); }
   return card;
 }
