@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<link rel="icon" type="image/png" href="img/logo.png"/>
+<title>Julien Coaching — Version simple</title>
+<meta name="description" content="Version simplifiee du site de Julien Coaching, pensee pour une lecture facile : videos, explications courtes et prise de rendez-vous en un clic."/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+  :root{
+    --cream:#F7F2E7;
+    --brown:#4A4030;
+    --tan:#E4DAC0;
+    --accent:#8B7355;
+    --ink:#2E2A20;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--cream);color:var(--ink);
+    font-family:'Inter',sans-serif;
+    font-size:19px;
+    line-height:1.9;
+  }
+  a{color:inherit}
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px}
+
+  header{
+    background:var(--brown);color:#fff;padding:18px 20px;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    font-weight:800;font-size:20px;
+  }
+
+  main{padding:32px 0 60px}
+
+  h1{
+    font-size:clamp(26px,6vw,34px);
+    font-weight:800;color:var(--brown);
+    line-height:1.3;margin-bottom:20px;
+  }
+
+  p{margin-bottom:22px;max-width:34ch}
+
+  .bloc{
+    background:#fff;border-radius:18px;padding:24px 20px;
+    margin-bottom:28px;border:2px solid var(--tan);
+  }
+
+  .bloc-emoji{font-size:38px;margin-bottom:10px;display:block}
+
+  .video-frame{
+    background:#000;border-radius:16px;overflow:hidden;
+    margin:20px 0;
+  }
+  video{width:100%;display:block;max-height:60vh}
+
+  .liste-simple{list-style:none;margin:20px 0}
+  .liste-simple li{
+    display:flex;align-items:flex-start;gap:14px;
+    padding:14px 0;border-bottom:2px solid var(--tan);
+    font-weight:600;
+  }
+  .liste-simple li:last-child{border-bottom:none}
+  .liste-simple .picto{font-size:30px;flex-shrink:0}
+
+  .btn-gros{
+    display:block;width:100%;text-align:center;
+    background:var(--brown);color:#fff;
+    padding:24px 20px;border-radius:16px;
+    font-weight:800;font-size:22px;
+    text-decoration:none;margin:14px 0;
+  }
+  .btn-gros:active{background:var(--accent)}
+
+  .btn-simple{
+    display:block;width:100%;text-align:center;
+    background:#fff;color:var(--brown);border:2px solid var(--brown);
+    padding:18px 20px;border-radius:16px;
+    font-weight:700;font-size:18px;
+    text-decoration:none;margin:14px 0;
+  }
+
+  #infoBanner{display:none;background:var(--accent);color:#fff;padding:10px 0;font-size:16px;font-weight:700;overflow:hidden;white-space:nowrap}
+
+  footer{
+    text-align:center;padding:30px 20px;color:var(--accent);
+    font-size:15px;font-weight:600;
+  }
+
+  @keyframes marqueeScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  #infoBanner .mq-track{display:inline-block;white-space:nowrap;animation:marqueeScroll 16s linear infinite}
+  #infoBanner .mq-track span{padding:0 40px}
+</style>
+</head>
+<body>
+
+<header>
+  🦔 Julien Coaching — Version simple
+</header>
+
+<div id="infoBanner"></div>
+
+<main>
+  <div class="wrap">
+
+    <h1>Bonjour.<br>Ici, tout est expliqué simplement.</h1>
+
+    <p>Je m'appelle Julien.<br>Je suis coach.<br>J'aide les personnes qui ont un TDAH ou un profil différent.</p>
+
+    <div class="bloc">
+      <span class="bloc-emoji">🎬</span>
+      <p style="margin-bottom:0">Regarde cette vidéo.<br>Elle explique ce qu'est le coaching familial.</p>
+      <div class="video-frame">
+        <video controls preload="metadata" playsinline>
+          <source src="video/coaching-familial.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+
+    <div class="bloc">
+      <span class="bloc-emoji">🧑</span>
+      <p style="margin-bottom:0">Regarde cette vidéo.<br>Elle te présente ton coach.</p>
+      <div class="video-frame">
+        <video controls preload="metadata" playsinline>
+          <source src="video/parcours-coach.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+
+    <div class="bloc">
+      <span class="bloc-emoji">👦</span>
+      <p style="margin-bottom:0">Regarde cette vidéo avec ton enfant.<br>Elle explique le coaching, simplement.</p>
+      <div class="video-frame">
+        <video controls preload="metadata" playsinline>
+          <source src="video/expliquer-enfant.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+
+    <div class="bloc">
+      <p style="margin-bottom:14px;font-weight:800;font-size:20px">Ce que je propose :</p>
+      <ul class="liste-simple">
+        <li><span class="picto">👂</span> Je t'écoute, sans juger.</li>
+        <li><span class="picto">🤝</span> On avance ensemble, à ton rythme.</li>
+        <li><span class="picto">🎯</span> Des solutions simples, pour la vie de tous les jours.</li>
+        <li><span class="picto">🆓</span> La première rencontre est gratuite.</li>
+      </ul>
+    </div>
+
+    <a class="btn-gros" href="rdv-booking.html">📅 Prendre rendez-vous</a>
+    <a class="btn-simple" href="index.html">⬅️ Retour à l'accueil normal</a>
+
+  </div>
+</main>
+
+<footer>
+  Julien Tieufri · Senlis, Oise 🦔
+</footer>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDMV0s1MPRzjswK_WFKO7VrV3rxl0p4xdM",
+  authDomain: "la-clairiere-3e804.firebaseapp.com",
+  projectId: "la-clairiere-3e804",
+  storageBucket: "la-clairiere-3e804.firebasestorage.app",
+  messagingSenderId: "674974632077",
+  appId: "1:674974632077:web:ffdc647c053c944fb6bac4"
+};
+try { firebase.initializeApp(firebaseConfig); } catch(e) { console.error("firebase init:", e); }
+firebase.auth().signInAnonymously().then(() => {
+  firebase.firestore().collection("settings").doc("coach").onSnapshot(snap => {
+    if (!snap.exists) return;
+    const s = snap.data();
+    const banner = document.getElementById("infoBanner");
+    if (s.messageInfo && s.messageInfo.actif && s.messageInfo.texte) {
+      banner.innerHTML = '<span class="mq-track"><span>🦔 ' + s.messageInfo.texte + '</span><span>🦔 ' + s.messageInfo.texte + '</span></span>';
+      banner.style.display = "block";
+    } else if (banner) banner.style.display = "none";
+  }, e => console.error("lecture settings:", e));
+}).catch(e => console.error("auth anonyme:", e));
+</script>
+</body>
+</html>

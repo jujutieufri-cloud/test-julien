@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<link rel="icon" type="image/png" href="img/logo.png"/>
+<title>Prendre rendez-vous — Julien Coaching</title>
+<meta name="description" content="Prenez rendez-vous pour une seance decouverte gratuite avec Julien Tieufri, coach certifie TDAH et HPI dans l'Oise (Senlis, Baron, Pontarme). Reservation en ligne simple et rapide."/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+  :root{
+    --cream:#F5F1E8;
+    --navy:#1B2A4A;
+    --teal:#2E7D7B;
+    --teal-soft:#DCEBE9;
+    --ink:#2A2F3A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+  }
+  .page-center{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:48px 20px;
+  }
+  .wrap{max-width:560px;width:100%}
+  .back-link{display:inline-block;font-size:13px;font-weight:600;color:var(--teal);text-decoration:none;margin-bottom:18px}
+  .eyebrow{
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--teal);font-weight:600;margin-bottom:10px;
+  }
+  h1{
+    font-family:'Cormorant Garamond',serif;
+    font-size:40px;font-weight:600;color:var(--navy);
+    line-height:1.15;margin-bottom:14px;
+  }
+  .intro{font-size:15px;line-height:1.6;color:#5a6070;margin-bottom:36px}
+  form{background:#fff;border-radius:14px;padding:32px;box-shadow:0 2px 24px rgba(27,42,74,.06)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+  .field{margin-bottom:16px}
+  label{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--navy);margin-bottom:6px}
+  input,select,textarea{
+    width:100%;border:1px solid #E2DFD4;border-radius:8px;padding:11px 13px;
+    font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);background:#FBFAF6;
+    outline:none;transition:border-color .15s;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+  textarea{resize:vertical;min-height:80px}
+  button{
+    width:100%;background:var(--navy);color:#fff;border:none;border-radius:8px;
+    padding:14px;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px;
+    transition:background .15s;
+  }
+  button:hover{background:var(--teal)}
+  .note{font-size:12px;color:#8a8f9a;margin-top:14px;line-height:1.5}
+  .hog{font-size:22px;margin-left:6px}
+  .confirm{
+    display:none;margin-top:20px;background:var(--teal-soft);border-radius:10px;
+    padding:16px 18px;font-size:13.5px;line-height:1.6;color:var(--navy);
+  }
+  .slot-chip{
+    border:none;background:var(--teal-soft);color:var(--navy);
+    padding:14px 10px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;
+    text-align:center;
+  }
+  .slot-chip.selected{background:var(--teal);color:#fff}
+  .slot-chip:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through;background:#eee}
+
+  #joursList{margin-top:6px}
+  .jour-card{border:1px solid #E2DFD4;border-radius:12px;margin-bottom:10px;overflow:hidden;background:#fff}
+  .jour-header{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;cursor:pointer;font-weight:700;font-size:15px;color:var(--navy)}
+  .jour-header .chev{color:var(--teal);font-size:13px;transition:transform .15s}
+  .jour-header .chev.up{transform:rotate(180deg)}
+  .jour-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 18px 16px}
+  .jour-vide{padding:0 18px 16px;font-size:13px;color:#8a8f9a}
+  .btn-voir-plus{
+    width:100%;background:transparent;color:var(--teal);border:1.5px solid var(--teal);
+    padding:12px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;margin-top:4px;
+  }
+
+  @keyframes marqueeScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  #infoBanner .mq-track{display:inline-block;white-space:nowrap;animation:marqueeScroll 16s linear infinite}
+  #infoBanner .mq-track span{padding:0 40px}
+</style>
+</head>
+<body>
+<div id="infoBanner" style="display:none;background:#D97B4F;color:#fff;padding:10px 0;font-size:13.5px;font-weight:600;overflow:hidden;white-space:nowrap;text-align:center"></div>
+<div class="page-center">
+<div class="wrap">
+  <a class="back-link" href="index.html">← Retour à l'accueil</a>
+  <div class="eyebrow">Julien Coaching</div>
+  <h1>Prendre rendez-vous<span class="hog">🦔</span></h1>
+  <p class="intro">Remplissez ce formulaire pour demander un créneau. Vous recevrez une confirmation par email sous 48h.</p>
+
+  <form id="rdvForm">
+    <div class="row">
+      <div class="field"><label for="prenom">Prénom</label><input id="prenom" required></div>
+      <div class="field"><label for="nom">Nom</label><input id="nom" required></div>
+    </div>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" required></div>
+    <div class="field"><label for="tel">Téléphone</label><input id="tel" type="tel"></div>
+    <div class="field">
+      <label for="motif">Choix du forfait</label>
+      <select id="motif">
+        <option>Séance Découverte (gratuite)</option>
+        <option>Séance à l'unité</option>
+        <option>Forfait Déclic</option>
+        <option>Programme Sérénité</option>
+        <option>Forfait Famille Hérisson</option>
+        <option>Autre</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="theme">Motif de la consultation</label>
+      <select id="theme">
+        <option>Difficultés familiales</option>
+        <option>Burn-out</option>
+        <option>Gestion des émotions</option>
+        <option>Gestion du stress</option>
+        <option>Défis à relever</option>
+        <option>Gestion de son profil neuro-atypique</option>
+        <option>Gestion d'un handicap</option>
+        <option>Autre</option>
+      </select>
+    </div>
+    <div class="field" id="slotsField">
+      <label>Choisissez une date et un horaire</label>
+      <div id="joursList"></div>
+      <button type="button" class="btn-voir-plus" id="voirPlusBtn">Voir plus de dates</button>
+      <input type="hidden" id="date">
+      <input type="hidden" id="heure">
+    </div>
+    <p id="slotsMsg" style="font-size:13px;color:#8a8f9a;margin:6px 0 4px"></p>
+    <p id="horairesHint" style="font-size:12px;color:#8a8f9a;margin-bottom:14px"></p>
+    <div class="field"><label for="msg">Message (optionnel)</label><textarea id="msg" placeholder="Précisez votre besoin si vous le souhaitez"></textarea></div>
+    <button type="submit">Envoyer la demande</button>
+    <p class="note">En envoyant ce formulaire, votre messagerie s'ouvrira avec un email pré-rempli à destination de Julien Tieufri — Julien Coaching.</p>
+  </form>
+
+  <div class="confirm" id="confirm"></div>
+</div>
+</div>
+
+<script>
+// ⚠️ À REMPLACER — adresse email réelle du coach (utilisée uniquement si l'écriture Firestore échoue)
+const COACH_EMAIL = "julien.coaching60@gmail.com";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDMV0s1MPRzjswK_WFKO7VrV3rxl0p4xdM",
+  authDomain: "la-clairiere-3e804.firebaseapp.com",
+  projectId: "la-clairiere-3e804",
+  storageBucket: "la-clairiere-3e804.firebasestorage.app",
+  messagingSenderId: "674974632077",
+  appId: "1:674974632077:web:ffdc647c053c944fb6bac4"
+};
+try { firebase.initializeApp(firebaseConfig); } catch(e) { console.error("firebase init:", e); }
+
+const JOURS_SEMAINE = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const MOIS_NOMS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const HORAIRES_PAR_DEFAUT = {
+  lundi:    {plages:[{ouvert:true,  debut:"09:00", fin:"12:00"},{ouvert:true,  debut:"14:00", fin:"18:00"}]},
+  mardi:    {plages:[{ouvert:true,  debut:"09:00", fin:"12:00"},{ouvert:true,  debut:"14:00", fin:"18:00"}]},
+  mercredi: {plages:[{ouvert:true,  debut:"09:00", fin:"12:00"},{ouvert:true,  debut:"14:00", fin:"18:00"}]},
+  jeudi:    {plages:[{ouvert:true,  debut:"09:00", fin:"12:00"},{ouvert:true,  debut:"14:00", fin:"18:00"}]},
+  vendredi: {plages:[{ouvert:true,  debut:"09:00", fin:"12:00"},{ouvert:true,  debut:"14:00", fin:"18:00"}]},
+  samedi:   {plages:[{ouvert:false, debut:"09:00", fin:"12:00"},{ouvert:false, debut:"14:00", fin:"18:00"}]},
+  dimanche: {plages:[{ouvert:false, debut:"09:00", fin:"12:00"},{ouvert:false, debut:"14:00", fin:"18:00"}]},
+};
+let currentHoraires = HORAIRES_PAR_DEFAUT;
+let currentConges = [];
+let currentDureeRdv = 60;
+let jourOuvertIndex = 0; // index du jour actuellement ouvert dans l'accordéon
+let selectedDate = null;
+let selectedHeure = null;
+
+function toISODate(d) {
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+
+function estFerme(dateStr) {
+  const d = new Date(dateStr + "T00:00:00");
+  const jour = JOURS_SEMAINE[d.getDay()];
+  const h = currentHoraires ? currentHoraires[jour] : null;
+  const auMoinsUnePlageOuverte = h && Array.isArray(h.plages) && h.plages.some(p => p.ouvert);
+  if (!auMoinsUnePlageOuverte) return true;
+  const dansConges = currentConges.some(c => dateStr >= c.debut && dateStr <= c.fin);
+  return dansConges;
+}
+
+function prochainsJoursOuverts() {
+  const resultats = [];
+  let d = new Date(); d.setHours(0,0,0,0);
+  d.setDate(d.getDate() + 3); // délai minimum avant de pouvoir réserver
+
+  // Si le point de départ tombe en pleine période de congés, on saute directement au lendemain du retour.
+  let dStr = toISODate(d);
+  const congeEnCours = currentConges.find(c => dStr >= c.debut && dStr <= c.fin);
+  if (congeEnCours) {
+    d = new Date(congeEnCours.fin + "T00:00:00");
+    d.setDate(d.getDate() + 1); // reprise le lendemain du retour
+  }
+
+  const JOURS_VOULUS = 10; // ~2 semaines de jours ouverts affichés
+  let essais = 0;
+  while (resultats.length < JOURS_VOULUS && essais < 60) {
+    const iso = toISODate(d);
+    if (!estFerme(iso)) {
+      resultats.push({ date: new Date(d), iso });
+    } else {
+      // Si on retombe dans un autre congé, on saute directement à son retour aussi.
+      const c2 = currentConges.find(c => iso >= c.debut && iso <= c.fin);
+      if (c2) {
+        d = new Date(c2.fin + "T00:00:00");
+      }
+    }
+    d.setDate(d.getDate()+1);
+    essais++;
+  }
+  return resultats;
+}
+
+function formatJourFr(d) {
+  const jours = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+  const txt = jours[d.getDay()] + " " + d.getDate() + " " + MOIS_NOMS[d.getMonth()] + " " + d.getFullYear();
+  return txt.charAt(0).toUpperCase() + txt.slice(1);
+}
+
+function renderJoursList() {
+  const list = document.getElementById("joursList");
+  list.innerHTML = "";
+  const jours = prochainsJoursOuverts();
+
+  jours.forEach((j, idx) => {
+    const card = document.createElement("div");
+    card.className = "jour-card";
+
+    const header = document.createElement("div");
+    header.className = "jour-header";
+    const titre = document.createElement("span");
+    titre.textContent = formatJourFr(j.date);
+    const chev = document.createElement("span");
+    chev.className = "chev" + (idx === jourOuvertIndex ? " up" : "");
+    chev.textContent = "▾";
+    header.appendChild(titre); header.appendChild(chev);
+    header.addEventListener("click", () => {
+      jourOuvertIndex = (jourOuvertIndex === idx) ? -1 : idx;
+      renderJoursList();
+    });
+    card.appendChild(header);
+
+    if (jourOuvertIndex === idx) {
+      const slotsWrap = document.createElement("div");
+      slotsWrap.className = "jour-slots";
+      slotsWrap.id = "slotsFor_" + j.iso;
+      card.appendChild(slotsWrap);
+      remplirCreneauxJour(j.iso, slotsWrap);
+    }
+
+    list.appendChild(card);
+  });
+
+  document.getElementById("voirPlusBtn").style.display = "none";
+}
+
+function genererCreneaux(debut, fin, dureeMin) {
+  const slots = [];
+  let [h,m] = debut.split(":").map(Number);
+  const [hf,mf] = fin.split(":").map(Number);
+  while (h < hf || (h === hf && m < mf)) {
+    slots.push(String(h).padStart(2,"0") + ":" + String(m).padStart(2,"0"));
+    m += dureeMin;
+    if (m >= 60) { h += Math.floor(m/60); m = m % 60; }
+  }
+  return slots;
+}
+
+function remplirCreneauxJour(dateStr, slotsWrap) {
+  const heureInput = document.getElementById("heure");
+  const dateInput = document.getElementById("date");
+  const slotsMsg = document.getElementById("slotsMsg");
+  slotsWrap.innerHTML = "";
+
+  const d = new Date(dateStr + "T00:00:00");
+  const jour = JOURS_SEMAINE[d.getDay()];
+  const h = currentHoraires[jour];
+  let tousLesCreneaux = [];
+  (h.plages || []).forEach(p => {
+    if (p.ouvert) tousLesCreneaux = tousLesCreneaux.concat(genererCreneaux(p.debut, p.fin, currentDureeRdv));
+  });
+
+  if (!tousLesCreneaux.length) {
+    const vide = document.createElement("div");
+    vide.className = "jour-vide";
+    vide.textContent = "Aucun créneau configuré pour ce jour.";
+    slotsWrap.appendChild(vide);
+    return;
+  }
+
+  const chargement = document.createElement("div");
+  chargement.className = "jour-vide";
+  chargement.textContent = "Vérification des disponibilités…";
+  slotsWrap.appendChild(chargement);
+
+  function afficherCreneaux(creneauxDisponibles) {
+    slotsWrap.innerHTML = "";
+    if (!creneauxDisponibles.length) {
+      const vide = document.createElement("div");
+      vide.className = "jour-vide";
+      vide.textContent = "Aucun créneau disponible pour cette date.";
+      slotsWrap.appendChild(vide);
+      return;
+    }
+    creneauxDisponibles.forEach(cr => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "slot-chip";
+      btn.textContent = cr;
+      if (dateStr === selectedDate && cr === selectedHeure) btn.classList.add("selected");
+      btn.addEventListener("click", () => {
+        slotsWrap.querySelectorAll(".slot-chip").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedDate = dateStr;
+        selectedHeure = cr;
+        dateInput.value = dateStr;
+        heureInput.value = cr;
+        slotsMsg.textContent = "";
+      });
+      slotsWrap.appendChild(btn);
+    });
+  }
+
+  firebase.firestore().collection("bookedSlots").where("date","==",dateStr).get()
+    .then(snap => {
+      const heuresPrises = new Set(snap.docs.map(docu => docu.data().heure));
+      const disponibles = tousLesCreneaux.filter(cr => !heuresPrises.has(cr));
+      if (selectedDate === dateStr && heuresPrises.has(selectedHeure)) {
+        selectedHeure = null;
+        heureInput.value = "";
+      }
+      afficherCreneaux(disponibles);
+    })
+    .catch(e => {
+      console.error("lecture bookedSlots:", e);
+      // En cas d'échec réseau, on affiche quand même tous les créneaux du jour
+      // plutôt que de bloquer la prise de rendez-vous — avec un avertissement.
+      slotsMsg.textContent = "⚠️ Disponibilités non vérifiées (connexion impossible) — tous les créneaux du jour sont affichés.";
+      afficherCreneaux(tousLesCreneaux);
+    });
+}
+
+renderJoursList();
+
+firebase.auth().signInAnonymously().then(() => {
+  firebase.firestore().collection("settings").doc("coach").onSnapshot(snap => {
+    if (!snap.exists) return;
+    const s = snap.data();
+    const banner = document.getElementById("infoBanner");
+    if (s.messageInfo && s.messageInfo.actif && s.messageInfo.texte) {
+      banner.innerHTML = '<span class="mq-track"><span>🦔 ' + s.messageInfo.texte + '</span><span>🦔 ' + s.messageInfo.texte + '</span></span>';
+      banner.style.display = "block";
+    } else if (banner) {
+      banner.style.display = "none";
+    }
+    if (s.horaires) {
+      currentHoraires = s.horaires;
+      const joursOuverts = Object.entries(s.horaires)
+        .map(([j,h]) => {
+          const actives = (h.plages||[]).filter(p => p.ouvert).map(p => p.debut+"-"+p.fin);
+          if (!actives.length) return null;
+          return j.charAt(0).toUpperCase()+j.slice(1)+" "+actives.join(" / ");
+        })
+        .filter(Boolean);
+      const hint = document.getElementById("horairesHint");
+      if (hint) hint.textContent = joursOuverts.length ? "Jours habituels : " + joursOuverts.join(", ") : "";
+    }
+    if (s.dureeRdv) currentDureeRdv = s.dureeRdv;
+    currentConges = s.conges || [];
+    renderJoursList();
+  }, e => {
+    console.error("lecture settings:", e);
+    const hint = document.getElementById("horairesHint");
+    if (hint) hint.textContent = "⚠️ Connexion aux disponibilités impossible pour l'instant — horaires par défaut affichés (Lun-Ven 9h-18h). Réessayez plus tard ou contactez directement le coach.";
+  });
+}).catch(e => {
+  console.error("auth anonyme:", e);
+  const hint = document.getElementById("horairesHint");
+  if (hint) hint.textContent = "⚠️ Connexion impossible pour l'instant — horaires par défaut affichés (Lun-Ven 9h-18h).";
+});
+
+document.getElementById("rdvForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const prenom = document.getElementById("prenom").value.trim();
+  const nom = document.getElementById("nom").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const tel = document.getElementById("tel").value.trim();
+  const motif = document.getElementById("motif").value;
+  const theme = document.getElementById("theme").value;
+  const date = document.getElementById("date").value;
+  const heure = document.getElementById("heure").value;
+  const msg = document.getElementById("msg").value.trim();
+
+  if (date && currentHoraires && !heure) {
+    document.getElementById("slotsMsg").textContent = "Merci de choisir un créneau disponible.";
+    return;
+  }
+
+  const submitBtn = e.target.querySelector("button[type=submit]");
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Envoi en cours…";
+
+  const payload = {
+    nom, prenom, email, tel,
+    motif, theme, date, heure,
+    message: msg,
+    createdAt: new Date().toISOString(),
+    status: "nouveau"
+  };
+
+  const db = firebase.firestore();
+
+  if (date && heure) {
+    // Un créneau précis a été choisi : on vérifie puis on réserve.
+    // Si la vérification échoue techniquement, on laisse quand même passer
+    // la demande plutôt que de bloquer le client (fail-open).
+    const slotId = date + "_" + heure;
+    const slotRef = db.collection("bookedSlots").doc(slotId);
+
+    function reserverEtEnvoyer() {
+      return slotRef.set({ date, heure, reservedAt: new Date().toISOString() })
+        .then(() => db.collection("rdvRequests").add(payload));
+    }
+
+    slotRef.get()
+      .then(slotDoc => {
+        if (slotDoc.exists) {
+          document.getElementById("slotsMsg").textContent = "⏱️ Ce créneau vient d'être pris par quelqu'un d'autre — merci d'en choisir un autre.";
+          selectedDate = null; selectedHeure = null;
+          document.getElementById("date").value = ""; document.getElementById("heure").value = "";
+          renderJoursList();
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Envoyer la demande";
+          return null;
+        }
+        return reserverEtEnvoyer();
+      })
+      .catch(e => {
+        console.error("Vérification créneau impossible, on continue quand même:", e);
+        return reserverEtEnvoyer();
+      })
+      .then(result => {
+        if (result === null) return; // créneau déjà pris, message déjà affiché
+        const confirmBox = document.getElementById("confirm");
+        confirmBox.style.display = "block";
+        confirmBox.textContent = "✅ Votre demande a bien été envoyée. Vous recevrez une confirmation sous 48h.";
+        document.getElementById("rdvForm").reset();
+        document.getElementById("slotsField").style.display = "none";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Envoyer la demande";
+      })
+      .catch(err => {
+        console.error("Erreur envoi Firestore:", err);
+        const subject = `Demande de RDV — ${prenom} ${nom} — ${motif}`;
+        const body = `Nom : ${nom}\nPrénom : ${prenom}\nEmail : ${email}\nTéléphone : ${tel || "non renseigné"}\nMotif : ${motif}\nDate souhaitée : ${date || "non précisée"}\nHeure souhaitée : ${heure || "non précisée"}\nMessage : ${msg || "aucun"}`;
+        const confirmBox = document.getElementById("confirm");
+        confirmBox.style.display = "block";
+        confirmBox.textContent = "L'envoi direct a échoué — votre messagerie s'est ouverte à la place avec la demande pré-remplie.";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Envoyer la demande";
+        window.location.href = `mailto:${COACH_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      });
+  } else {
+    // Aucun créneau précis choisi (demande libre) : pas de réservation de créneau nécessaire.
+    db.collection("rdvRequests").add(payload)
+      .then(() => {
+        const confirmBox = document.getElementById("confirm");
+        confirmBox.style.display = "block";
+        confirmBox.textContent = "✅ Votre demande a bien été envoyée. Vous recevrez une confirmation sous 48h.";
+        document.getElementById("rdvForm").reset();
+        document.getElementById("slotsField").style.display = "none";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Envoyer la demande";
+      })
+      .catch(err => {
+        console.error("Erreur envoi Firestore:", err);
+        const subject = `Demande de RDV — ${prenom} ${nom} — ${motif}`;
+        const body = `Nom : ${nom}\nPrénom : ${prenom}\nEmail : ${email}\nTéléphone : ${tel || "non renseigné"}\nMotif : ${motif}\nDate souhaitée : ${date || "non précisée"}\nHeure souhaitée : ${heure || "non précisée"}\nMessage : ${msg || "aucun"}`;
+        const confirmBox = document.getElementById("confirm");
+        confirmBox.style.display = "block";
+        confirmBox.textContent = "L'envoi direct a échoué — votre messagerie s'est ouverte à la place avec la demande pré-remplie.";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Envoyer la demande";
+        window.location.href = `mailto:${COACH_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      });
+  }
+});
+</script>
+</body>
+</html>

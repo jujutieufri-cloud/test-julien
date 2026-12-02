@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<link rel="icon" type="image/png" href="img/logo.png"/>
+<title>Julien Coaching — Tarifs</title>
+<meta name="description" content="Tarifs du coaching TDAH et HPI avec Julien Tieufri : seance decouverte gratuite, forfaits Declic, Serenite et Famille Herisson, Club des Herissons. Coaching dans l'Oise et en visio."/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+  :root{
+    --cream:#F7F2E7;
+    --cream2:#EFE7D4;
+    --brown:#4A4030;
+    --tan:#E4DAC0;
+    --tan-dark:#C9B896;
+    --accent:#8B7355;
+    --muted:#6B6355;
+    --ink:#2E2A20;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+  body{background:var(--cream);color:var(--ink);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7}
+  a{color:inherit}
+  img{max-width:100%;display:block;border-radius:16px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header{position:sticky;top:0;z-index:50;background:rgba(247,242,231,.94);backdrop-filter:blur(6px);border-bottom:1px solid #00000012}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;max-width:1040px;margin:0 auto}
+  .brand{font-family:'Playfair Display',serif;font-weight:700;font-size:19px;color:var(--brown);display:flex;align-items:center;gap:9px}
+  .brand img{height:50px;width:auto;display:block}
+  .navlinks{display:flex;gap:26px;font-size:14px;font-weight:600;color:var(--brown)}
+  @media(max-width:680px){
+    .navlinks{display:none}
+    nav{padding:14px 16px}
+    .cta-nav{padding:9px 14px;font-size:12.5px}
+    .brand{font-size:16px}
+  }
+  .navlinks a{text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+  .navlinks a:hover,.navlinks a.active{border-color:var(--accent)}
+  .cta-nav{background:var(--brown);color:#fff;padding:9px 18px;border-radius:8px;font-size:13.5px;font-weight:700;text-decoration:none}
+  .cta-nav:hover{background:var(--accent)}
+
+  #infoBanner{display:none;background:var(--accent);color:#fff;padding:10px 0;font-size:13.5px;font-weight:600;overflow:hidden;white-space:nowrap}
+
+  section{padding:64px 0}
+  .section-tan{background:var(--tan)}
+  h1,h2{font-family:'Playfair Display',serif;font-weight:700;line-height:1.15;color:var(--brown)}
+  h1{font-size:clamp(32px,4.6vw,50px)}
+  h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:8px}
+  .subtitle{font-size:15px;font-weight:600;color:var(--accent);margin-bottom:20px}
+  .lead{font-size:15.5px;color:var(--muted);max-width:60ch}
+
+  .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+  @media(max-width:800px){.hero-grid{grid-template-columns:1fr}}
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+  .btn-primary{background:var(--brown);color:#fff;padding:14px 26px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px}
+  .btn-primary:hover{background:var(--accent)}
+  .btn-secondary{background:transparent;color:var(--brown);padding:14px 26px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;border:1.5px solid var(--brown)}
+  .btn-secondary:hover{background:var(--brown);color:#fff}
+
+  .story-grid{display:grid;grid-template-columns:0.8fr 1.4fr;gap:44px;align-items:start}
+  .story-grid img{position:sticky;top:90px}
+  @media(max-width:800px){
+    .story-grid{grid-template-columns:1fr}
+    .story-grid img{position:static;top:auto}
+  }
+  .story-text p{margin-bottom:16px;font-size:15px;color:var(--ink)}
+  .pull-quote{border-left:3px solid var(--accent);padding:14px 20px;margin:26px 0;font-style:italic;color:var(--brown);font-size:15px}
+
+  .cards4{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:26px}
+  @media(max-width:640px){.cards4{grid-template-columns:1fr}}
+  .card-tan{background:var(--tan);border-radius:14px;padding:20px}
+  .card-tan h3{font-size:16px;font-weight:700;color:var(--brown);margin-bottom:6px;font-family:'Playfair Display',serif}
+  .card-tan p{font-size:13.5px;color:var(--muted)}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+  @media(max-width:800px){.split{grid-template-columns:1fr}}
+  .split.reverse .img-col{order:2}
+  @media(max-width:800px){.split.reverse .img-col{order:0}}
+
+  .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+  @media(max-width:800px){.cards3{grid-template-columns:1fr}}
+  .icon-card{text-align:center}
+  .icon-card .emoji{font-size:30px;margin-bottom:10px}
+  .icon-card h4{font-size:15.5px;font-weight:700;color:var(--brown);margin-bottom:6px}
+  .icon-card p{font-size:13px;color:var(--muted)}
+
+  .arrow-list{list-style:none;margin-top:20px}
+  .arrow-list li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #00000012}
+  .arrow-list .arr{color:var(--accent);font-weight:700}
+  .arrow-list h4{font-size:15px;font-weight:700;color:var(--brown);margin-bottom:3px}
+  .arrow-list p{font-size:13.5px;color:var(--muted)}
+
+  .cycle{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:420px;margin:24px 0}
+  .cycle div{background:var(--tan-dark);color:var(--brown);border-radius:12px;padding:22px 10px;text-align:center;font-weight:700;font-size:14px}
+  .toolbox{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .tool-chip{background:var(--tan);color:var(--brown);font-size:13px;font-weight:700;padding:9px 16px;border-radius:20px}
+
+  .photo-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px}
+  @media(max-width:700px){.photo-cards{grid-template-columns:1fr}}
+  .photo-card img{height:150px;width:100%;object-fit:cover;margin-bottom:12px}
+  .photo-card h4{font-size:15.5px;font-weight:700;color:var(--brown);margin-bottom:6px}
+  .photo-card p{font-size:13px;color:var(--muted)}
+
+  .criteria-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+  @media(max-width:700px){.criteria-grid{grid-template-columns:1fr}}
+  .criteria-grid ul{list-style:none}
+  .criteria-grid li{font-size:14px;color:var(--ink);padding:6px 0;padding-left:18px;position:relative}
+  .criteria-grid li:before{content:"•";color:var(--accent);position:absolute;left:0;font-weight:700}
+
+  .steps3{display:flex;gap:20px;margin:30px 0;flex-wrap:wrap}
+  .step-circle{flex:1;min-width:140px;text-align:center}
+  .step-circle .num{width:64px;height:64px;border-radius:50%;border:3px solid var(--tan-dark);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 10px}
+  .step-circle h4{font-size:14px;font-weight:700;color:var(--brown)}
+
+  .pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+  @media(max-width:800px){.pricing{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.pricing{grid-template-columns:1fr}}
+  .price-card{background:#fff;border-radius:14px;padding:22px;border:1px solid #00000010;display:flex;flex-direction:column}
+  .price-card.flagship{border:2px solid var(--accent);position:relative}
+  .flag-badge{position:absolute;top:-12px;left:18px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:20px}
+  .price-card h3{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--brown);margin-bottom:6px}
+  .amount{font-size:22px;font-weight:800;color:var(--brown);margin:8px 0;font-family:'Playfair Display',serif}
+  .amount span{font-size:12px;font-weight:600;color:var(--muted)}
+  .amount span.price-num{font-size:22px;font-weight:800;color:var(--brown);font-family:'Playfair Display',serif}
+  .price-card p{font-size:13px;color:var(--muted);margin-bottom:14px;flex-grow:1}
+
+  .resources-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  @media(max-width:700px){.resources-grid{grid-template-columns:1fr}}
+  .resource-box{background:var(--tan);border-radius:14px;padding:20px}
+  .resource-box h4{font-size:15px;font-weight:700;color:var(--brown);margin-bottom:8px}
+  .resource-box p{font-size:13.5px;color:var(--muted)}
+
+  /* Chapitres de vie (page Profil) */
+  .chapter{display:grid;grid-template-columns:110px 1fr;gap:24px;margin-bottom:36px;align-items:start}
+  @media(max-width:640px){.chapter{grid-template-columns:1fr}}
+  .chapter-illus{width:110px;height:110px;border-radius:50%;background:var(--tan);display:flex;align-items:center;justify-content:center;font-size:44px}
+  .chapter-illus img{width:110px;height:110px;object-fit:cover;border-radius:50%}
+  .chapter-num{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:4px}
+  .chapter h3{font-family:'Playfair Display',serif;font-size:20px;color:var(--brown);margin-bottom:8px}
+  .chapter p{font-size:15px;color:var(--ink)}
+
+  /* Mentions légales */
+  .mentions{max-width:1040px;margin:0 auto;padding:22px 24px 0;border-top:1px solid #00000012;margin-top:24px;font-size:11.5px;color:#8a8478;line-height:1.6;text-align:left}
+  .mentions b{color:var(--muted)}
+
+  footer{padding:50px 24px 30px;text-align:center;color:var(--muted);font-size:13.5px}
+  footer .brand{margin-bottom:8px;justify-content:center;display:flex}
+
+  @keyframes marqueeScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  #infoBanner .mq-track{display:inline-block;white-space:nowrap;animation:marqueeScroll 16s linear infinite}
+  #infoBanner .mq-track span{padding:0 40px}
+</style>
+
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="brand"><img src="img/logo.png" alt="Julien Coaching" style="height:50px;width:auto"></div>
+    <div class="navlinks">
+      <a href="index.html">Accueil</a>
+      <a href="profil.html">Mon profil</a>
+      <a href="tarifs.html" class="active">Tarifs</a>
+      <a href="video.html">Vidéo</a>
+      <a href="coaching-entreprise.html">Entreprises</a>
+      <a href="version-simple.html">Version simple</a>
+    </div>
+    <a class="cta-nav" href="rdv-booking.html">Prendre rendez-vous</a>
+  </nav>
+</header>
+
+<div id="infoBanner"></div>
+
+<section>
+  <div class="wrap">
+    <div class="subtitle">Tarifs</div>
+    <h2>Une offre claire, par forfait</h2>
+    <p class="lead" style="margin-top:10px">Séance Découverte offerte pour poser le cadre ensemble, sans engagement.</p>
+    <div class="pricing">
+      <div class="price-card">
+        <h3>Séance Découverte</h3>
+        <div class="amount">Offerte</div>
+        <p>Un échange d'1h pour comprendre votre besoin et poser un premier levier concret.</p>
+        <a class="btn-secondary" style="text-align:center;padding:10px" href="rdv-booking.html">Réserver ma séance découverte gratuite</a>
+      </div>
+      <div class="price-card">
+        <h3>Séance à l'unité</h3>
+        <div class="amount"><span class="price-num" data-tarif="unite">70</span><span class="price-eur">€</span><span> / séance</span></div>
+        <p>Pour un accompagnement ponctuel, sans engagement de durée.</p>
+        <a class="btn-secondary" style="text-align:center;padding:10px" href="rdv-booking.html">On en parle ?</a>
+      </div>
+      <div class="price-card flagship">
+        <span class="flag-badge">Le plus complet</span>
+        <h3>Programme Sérénité</h3>
+        <div class="amount"><span class="price-num" data-tarif="codeChaine">520</span><span class="price-eur">€</span><span> / 8 séances</span></div>
+        <p>L'accompagnement complet, maillon par maillon, sur la durée.</p>
+        <a class="btn-secondary" style="text-align:center;padding:10px" href="rdv-booking.html">On en parle ?</a>
+      </div>
+      <div class="price-card">
+        <h3>Forfait Déclic</h3>
+        <div class="amount"><span class="price-num" data-tarif="declic">190</span><span class="price-eur">€</span><span> / 3 séances</span></div>
+        <p>Amorcer un changement ciblé sur un point précis.</p>
+        <a class="btn-secondary" style="text-align:center;padding:10px" href="rdv-booking.html">On en parle ?</a>
+      </div>
+      <div class="price-card">
+        <h3>Famille Hérisson 🦔</h3>
+        <div class="amount"><span class="price-num" data-tarif="famille">340</span><span class="price-eur">€</span><span> / 4 séances</span></div>
+        <p>Coaching pensé pour toute la famille, quand les profils s'entremêlent. <em>Pourquoi le hérisson ? Un profil attachant, piquant au premier abord, mais d'une grande sensibilité quand on apprend à l'apprivoiser.</em></p>
+        <a class="btn-secondary" style="text-align:center;padding:10px" href="rdv-booking.html">On en parle ?</a>
+      </div>
+      <div class="price-card">
+        <h3>Club des Hérissons 🦔</h3>
+        <div class="amount"><span class="price-num" data-tarif="club">20</span><span class="price-eur">€</span><span> / mois</span></div>
+        <p>Communauté d'entraide entre les séances, entre personnes qui se comprennent sans avoir à tout expliquer.</p>
+        <a class="btn-secondary" style="text-align:center;padding:10px" href="rdv-booking.html">Je rejoins le Club</a>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:16px">Séances possibles en visio partout en France, ou en présentiel à Senlis, Baron, Pontarmé et Thiers-sur-Thève.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="brand" style="display:flex;align-items:center;justify-content:center"><img src="img/logo.png" alt="Julien Coaching" style="height:72px;width:auto"></div>
+  <div>Julien Tieufri — Coach certifié, spécialisé profils neuroatypiques</div>
+  <div style="margin-top:6px">Senlis · Baron · Pontarmé · Thiers-sur-Thève — Oise</div>
+  <div class="mentions">
+    <b>Mentions légales</b> — Éditeur du site : Julien Tieufri, coach professionnel indépendant. Statut juridique et n° SIRET : à compléter. Directeur de la publication : Julien Tieufri. Hébergement : Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, USA. Ce site et les prestations proposées ne se substituent pas à un diagnostic, un traitement ou un suivi médical, psychologique ou psychiatrique.
+  </div>
+</footer>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDMV0s1MPRzjswK_WFKO7VrV3rxl0p4xdM",
+  authDomain: "la-clairiere-3e804.firebaseapp.com",
+  projectId: "la-clairiere-3e804",
+  storageBucket: "la-clairiere-3e804.firebasestorage.app",
+  messagingSenderId: "674974632077",
+  appId: "1:674974632077:web:ffdc647c053c944fb6bac4"
+};
+try { firebase.initializeApp(firebaseConfig); } catch(e) { console.error("firebase init:", e); }
+firebase.auth().signInAnonymously().then(() => {
+  firebase.firestore().collection("settings").doc("coach").onSnapshot(snap => {
+    if (!snap.exists) return;
+    const s = snap.data();
+    if (s.tarifs) {
+      Object.keys(s.tarifs).forEach(k => {
+        const el = document.querySelector(`[data-tarif="${k}"]`);
+        if (el) el.textContent = s.tarifs[k];
+      });
+    }
+    const banner = document.getElementById("infoBanner");
+    if (s.messageInfo && s.messageInfo.actif && s.messageInfo.texte) {
+      banner.innerHTML = '<span class="mq-track"><span>🦔 ' + s.messageInfo.texte + '</span><span>🦔 ' + s.messageInfo.texte + '</span></span>';
+      banner.style.display = "block";
+    } else if (banner) banner.style.display = "none";
+  }, e => console.error("lecture settings:", e));
+}).catch(e => console.error("auth anonyme:", e));
+</script>
+</body>
+</html>

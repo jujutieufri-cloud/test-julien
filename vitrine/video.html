@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<link rel="icon" type="image/png" href="img/logo.png"/>
+<title>Julien Coaching — Qu'est-ce que le coaching familial</title>
+<meta name="description" content="Videos pour comprendre le coaching familial TDAH et decouvrir le parcours de votre coach, a regarder seul ou en famille avant votre premier rendez-vous."/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+  :root{
+    --cream:#F7F2E7;
+    --cream2:#EFE7D4;
+    --brown:#4A4030;
+    --tan:#E4DAC0;
+    --tan-dark:#C9B896;
+    --accent:#8B7355;
+    --muted:#6B6355;
+    --ink:#2E2A20;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+  body{background:var(--cream);color:var(--ink);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7}
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header{position:sticky;top:0;z-index:50;background:rgba(247,242,231,.94);backdrop-filter:blur(6px);border-bottom:1px solid #00000012}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;max-width:1040px;margin:0 auto}
+  .brand{font-family:'Playfair Display',serif;font-weight:700;font-size:19px;color:var(--brown);display:flex;align-items:center;gap:9px}
+  .brand img{height:50px;width:auto;display:block}
+  .navlinks{display:flex;gap:26px;font-size:14px;font-weight:600;color:var(--brown)}
+  @media(max-width:680px){
+    .navlinks{display:none}
+    nav{padding:14px 16px}
+    .cta-nav{padding:9px 14px;font-size:12.5px}
+    .brand{font-size:16px}
+  }
+  .navlinks a{text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+  .navlinks a:hover,.navlinks a.active{border-color:var(--accent)}
+  .cta-nav{background:var(--brown);color:#fff;padding:9px 18px;border-radius:8px;font-size:13.5px;font-weight:700;text-decoration:none}
+  .cta-nav:hover{background:var(--accent)}
+
+  #infoBanner{display:none;background:var(--accent);color:#fff;padding:10px 0;font-size:13.5px;font-weight:600;overflow:hidden;white-space:nowrap}
+
+  section{padding:64px 0}
+  h1,h2{font-family:'Playfair Display',serif;font-weight:700;line-height:1.15;color:var(--brown)}
+  h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:8px}
+  .subtitle{font-size:15px;font-weight:600;color:var(--accent);margin-bottom:20px}
+  .lead{font-size:15.5px;color:var(--muted);max-width:60ch}
+
+  .video-frame{
+    background:#000;border-radius:16px;overflow:hidden;margin-top:28px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.12);
+  }
+  video{width:100%;display:block;max-height:70vh;background:#000}
+
+  .btn-primary{background:var(--brown);color:#fff;padding:14px 26px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;display:inline-block;margin-top:26px}
+  .btn-primary:hover{background:var(--accent)}
+
+  .mentions{max-width:1040px;margin:0 auto;padding:22px 24px 0;border-top:1px solid #00000012;margin-top:24px;font-size:11.5px;color:#8a8478;line-height:1.6;text-align:left}
+  .mentions b{color:var(--muted)}
+  footer{padding:50px 24px 30px;text-align:center;color:var(--muted);font-size:13.5px}
+  footer .brand{margin-bottom:8px;justify-content:center;display:flex}
+
+  @keyframes marqueeScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  #infoBanner .mq-track{display:inline-block;white-space:nowrap;animation:marqueeScroll 16s linear infinite}
+  #infoBanner .mq-track span{padding:0 40px}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="brand"><img src="img/logo.png" alt="Julien Coaching" style="height:50px;width:auto"></div>
+    <div class="navlinks">
+      <a href="index.html">Accueil</a>
+      <a href="profil.html">Mon profil</a>
+      <a href="tarifs.html">Tarifs</a>
+      <a href="video.html" class="active">Vidéo</a>
+      <a href="coaching-entreprise.html">Entreprises</a>
+      <a href="version-simple.html">Version simple</a>
+    </div>
+    <a class="cta-nav" href="rdv-booking.html">Prendre rendez-vous</a>
+  </nav>
+</header>
+
+<div id="infoBanner"></div>
+
+<section>
+  <div class="wrap">
+    <div class="subtitle">Vidéo</div>
+    <h2>Qu'est-ce que le coaching familial</h2>
+    <p class="lead" style="margin-top:10px">Quelques minutes pour comprendre l'approche et voir si elle vous parle.</p>
+
+    <div class="video-frame">
+      <video controls preload="metadata" playsinline poster="">
+        <source src="video/coaching-familial.mp4" type="video/mp4">
+        Votre navigateur ne prend pas en charge la lecture vidéo.
+      </video>
+    </div>
+
+    <div class="subtitle" style="margin-top:56px">Vidéo</div>
+    <h2>Voici le parcours de votre coach</h2>
+    <p class="lead" style="margin-top:10px">Pour mieux me connaître avant notre première séance.</p>
+
+    <div class="video-frame">
+      <video controls preload="metadata" playsinline poster="">
+        <source src="video/parcours-coach.mp4" type="video/mp4">
+        Votre navigateur ne prend pas en charge la lecture vidéo.
+      </video>
+    </div>
+
+    <div class="subtitle" style="margin-top:56px">Vidéo</div>
+    <h2>Expliquer à mon enfant le coaching pour préparer son rendez-vous</h2>
+    <p class="lead" style="margin-top:10px">Une vidéo à regarder ensemble avant la première séance.</p>
+
+    <div class="video-frame">
+      <video controls preload="metadata" playsinline poster="">
+        <source src="video/expliquer-enfant.mp4" type="video/mp4">
+        Votre navigateur ne prend pas en charge la lecture vidéo.
+      </video>
+    </div>
+
+    <a class="btn-primary" href="rdv-booking.html">Réserver ma séance découverte gratuite</a>
+  </div>
+</section>
+
+<footer>
+  <div class="brand" style="display:flex;align-items:center;justify-content:center"><img src="img/logo.png" alt="Julien Coaching" style="height:72px;width:auto"></div>
+  <div>Julien Tieufri — Coach certifié, spécialisé profils neuroatypiques</div>
+  <div style="margin-top:6px">Senlis · Baron · Pontarmé · Thiers-sur-Thève — Oise</div>
+  <div class="mentions">
+    <b>Mentions légales</b> — Éditeur du site : Julien Tieufri, coach professionnel indépendant. Statut juridique et n° SIRET : à compléter. Directeur de la publication : Julien Tieufri. Hébergement : Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, USA. Ce site et les prestations proposées ne se substituent pas à un diagnostic, un traitement ou un suivi médical, psychologique ou psychiatrique.
+  </div>
+</footer>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDMV0s1MPRzjswK_WFKO7VrV3rxl0p4xdM",
+  authDomain: "la-clairiere-3e804.firebaseapp.com",
+  projectId: "la-clairiere-3e804",
+  storageBucket: "la-clairiere-3e804.firebasestorage.app",
+  messagingSenderId: "674974632077",
+  appId: "1:674974632077:web:ffdc647c053c944fb6bac4"
+};
+try { firebase.initializeApp(firebaseConfig); } catch(e) { console.error("firebase init:", e); }
+firebase.auth().signInAnonymously().then(() => {
+  firebase.firestore().collection("settings").doc("coach").onSnapshot(snap => {
+    if (!snap.exists) return;
+    const s = snap.data();
+    const banner = document.getElementById("infoBanner");
+    if (s.messageInfo && s.messageInfo.actif && s.messageInfo.texte) {
+      banner.innerHTML = '<span class="mq-track"><span>🦔 ' + s.messageInfo.texte + '</span><span>🦔 ' + s.messageInfo.texte + '</span></span>';
+      banner.style.display = "block";
+    } else if (banner) banner.style.display = "none";
+  }, e => console.error("lecture settings:", e));
+}).catch(e => console.error("auth anonyme:", e));
+</script>
+</body>
+</html>

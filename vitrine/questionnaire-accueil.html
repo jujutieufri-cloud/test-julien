@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<link rel="icon" type="image/png" href="img/logo.png"/>
+<title>Julien Coaching — Questionnaire d'accueil</title>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="description" content="Questionnaire prealable a votre premier rendez-vous avec Julien Coaching."/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+  :root{
+    --cream:#F7F2E7; --brown:#4A4030; --tan:#E4DAC0; --tan-dark:#C9B896;
+    --accent:#8B7355; --muted:#6B6355; --ink:#2E2A20;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream);color:var(--ink);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7}
+  .wrap{max-width:640px;margin:0 auto;padding:36px 20px 60px}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .brand img{height:44px;width:auto}
+  .subtitle{font-size:14px;font-weight:600;color:var(--accent);margin-bottom:8px}
+  h1{font-family:'Playfair Display',serif;font-weight:700;color:var(--brown);font-size:clamp(24px,5vw,32px);margin-bottom:14px;line-height:1.25}
+  .lead{color:var(--muted);font-size:15px;margin-bottom:32px;max-width:56ch}
+  .field{margin-bottom:26px}
+  label{display:block;font-family:'Playfair Display',serif;font-size:16.5px;color:var(--brown);margin-bottom:6px;font-weight:600}
+  .hint{font-size:13px;color:var(--muted);margin-bottom:10px}
+  input,textarea,select{
+    width:100%;border:1.5px solid var(--tan-dark);border-radius:10px;padding:12px 14px;
+    font-family:'Inter',sans-serif;font-size:15px;color:var(--ink);background:#fff;
+  }
+  textarea{resize:vertical;min-height:90px}
+  .btn-primary{
+    background:var(--brown);color:#fff;padding:16px 28px;border-radius:10px;border:none;
+    font-weight:700;font-size:15.5px;cursor:pointer;width:100%;margin-top:10px;
+  }
+  .btn-primary:hover{background:var(--accent)}
+  .btn-primary:disabled{opacity:.6;cursor:not-allowed}
+  .confirm{display:none;margin-top:24px;background:#fff;border:1.5px solid var(--tan-dark);border-radius:14px;padding:24px;text-align:center}
+  .confirm h2{font-family:'Playfair Display',serif;color:var(--brown);margin-bottom:10px}
+  .divider{height:1px;background:var(--tan);margin:32px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><img src="img/logo.png" alt="Julien Coaching"></div>
+  <a href="index.html" style="display:inline-block;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none;margin-bottom:18px">← Retour au site</a>
+  <div class="subtitle">Avant notre premier échange</div>
+  <h1>Faisons connaissance, à votre rythme</h1>
+  <p class="lead">Ces quelques questions m'aident à mieux comprendre ce que vous vivez et ce dont vous avez besoin — pas pour vous juger ni vous étiqueter, juste pour préparer un premier rendez-vous qui vous ressemble. Répondez avec vos mots, aussi brièvement ou longuement que vous le souhaitez.</p>
+
+  <form id="questForm">
+    <div class="field">
+      <label>Votre prénom et nom</label>
+      <input id="nom" required>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input id="email" type="email" required>
+    </div>
+    <div class="field">
+      <label>Téléphone (optionnel)</label>
+      <input id="tel" type="tel">
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label>Qu'est-ce qui vous amène à consulter aujourd'hui ?</label>
+      <div class="hint">Ce que vous vivez en ce moment, avec vos mots.</div>
+      <textarea id="q1"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Qu'est-ce qui est important pour vous dans cet accompagnement ?</label>
+      <div class="hint">Ce dont vous auriez besoin pour vous sentir bien accompagné·e.</div>
+      <textarea id="q2"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Qu'attendez-vous concrètement de nos échanges ?</label>
+      <div class="hint">Un changement, une clarté, un soutien... tout est légitime.</div>
+      <textarea id="q3"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Y a-t-il quelque chose que vous aimeriez que je sache avant notre premier rendez-vous ?</label>
+      <div class="hint">Un contexte, une sensibilité, une chose à éviter ou à privilégier — comme vous voulez.</div>
+      <textarea id="q4"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Comment préférez-vous être accompagné·e ?</label>
+      <div class="hint">Facultatif — cochez ce qui vous parle, ou laissez vide.</div>
+      <select id="q5">
+        <option value="">— Pas de préférence particulière —</option>
+        <option>Direct et concret</option>
+        <option>Doux et progressif</option>
+        <option>Structuré, avec des outils précis</option>
+        <option>Je préfère qu'on en discute ensemble</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn-primary" id="submitBtn">Envoyer mes réponses</button>
+  </form>
+
+  <div class="confirm" id="confirm">
+    <h2>Merci 🦔</h2>
+    <p>Vos réponses ont bien été transmises. Je les lirai avant notre rendez-vous, avec attention.</p>
+  </div>
+</div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDMV0s1MPRzjswK_WFKO7VrV3rxl0p4xdM",
+  authDomain: "la-clairiere-3e804.firebaseapp.com",
+  projectId: "la-clairiere-3e804",
+  storageBucket: "la-clairiere-3e804.firebasestorage.app",
+  messagingSenderId: "674974632077",
+  appId: "1:674974632077:web:ffdc647c053c944fb6bac4"
+};
+try { firebase.initializeApp(firebaseConfig); } catch(e) { console.error("firebase init:", e); }
+
+const params = new URLSearchParams(window.location.search);
+const clientId = params.get("client") || "";
+if (params.get("nom")) document.getElementById("nom").value = decodeURIComponent(params.get("nom"));
+if (params.get("email")) document.getElementById("email").value = decodeURIComponent(params.get("email"));
+
+document.getElementById("questForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const submitBtn = document.getElementById("submitBtn");
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Envoi en cours…";
+
+  const rep = {
+    nom: document.getElementById("nom").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    tel: document.getElementById("tel").value.trim(),
+    q1: document.getElementById("q1").value.trim(),
+    q2: document.getElementById("q2").value.trim(),
+    q3: document.getElementById("q3").value.trim(),
+    q4: document.getElementById("q4").value.trim(),
+    q5: document.getElementById("q5").value
+  };
+  const maintenant = new Date().toISOString();
+  // Envoi complet (toutes les questions, champs séparés).
+  const payload = Object.assign({ clientId }, rep, { createdAt: maintenant });
+  // Envoi de secours : si les règles de la base refusent les champs supplémentaires, rien n'est perdu.
+  // On n'utilise alors que les champs historiques, et les réponses supplémentaires sont ajoutées à q3.
+  const extras = [];
+  if (rep.q4) extras.push("À savoir avant le 1er rendez-vous :\n" + rep.q4);
+  if (rep.q5) extras.push("Style d'accompagnement préféré : " + rep.q5);
+  if (rep.tel) extras.push("Téléphone : " + rep.tel);
+  const secours = { clientId, nom: rep.nom, email: rep.email, q1: rep.q1, q2: rep.q2,
+    q3: [rep.q3].concat(extras).filter(Boolean).join("\n\n— — —\n"), dateCreated: maintenant };
+
+  const db = () => firebase.firestore().collection("questionnaires");
+  firebase.auth().signInAnonymously()
+    .then(() => db().add(payload).catch(err => {
+      if (err && err.code === "permission-denied") { console.warn("Envoi complet refusé, envoi de secours :", err.message); return db().add(secours); }
+      throw err;
+    }))
+    .then(() => {
+      document.getElementById("questForm").style.display = "none";
+      document.getElementById("confirm").style.display = "block";
+    })
+    .catch(err => {
+      console.error("Erreur envoi questionnaire:", err);
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Envoyer mes réponses";
+      alert("L'envoi a échoué, merci de réessayer dans un instant.");
+    });
+});
+</script>
+</body>
+</html>
