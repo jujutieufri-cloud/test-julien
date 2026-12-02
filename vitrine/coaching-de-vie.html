@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<link rel="icon" type="image/png" href="img/favicon-entreprise.png"/>
+<title>Coaching de vie | Julien Coaching</title>
+<meta name="description" content="Coaching de vie avec Julien Coaching : faire le point, retrouver du sens, franchir un cap ou donner vie à un projet. Séances individuelles à Senlis, Baron, Pontarmé, Thiers-sur-Thève ou en visioconférence."/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --foret:#1F4B43; --foret2:#2D6A5E; --sauge:#6AA392; --aube:#F3B58E; --aube-d:#9A4E2B;
+    --ciel:#DCEBF2; --sable:#FBF6EE; --blanc:#FFFFFF;
+    --ink:#22303A; --muted:#566370; --ligne:#E8E1D4;
+    --t-sauge:#EAF3EE; --t-aube:#FDEEE3; --t-ciel:#E8F1F6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',sans-serif;color:var(--ink);background:var(--blanc);font-size:16px;line-height:1.75}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--foret2);outline-offset:3px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  h1,h2,h3{font-family:'Lora',serif;line-height:1.25;color:var(--foret)}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+  .topbar{background:rgba(251,246,238,.96);position:sticky;top:0;z-index:50;border-bottom:1px solid var(--ligne)}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px}
+  .brand{text-decoration:none;display:flex;flex-direction:column;line-height:1.2}
+  .brand b{font-family:'Lora',serif;font-size:19px;color:var(--foret)}
+  .brand small{font-size:12.5px;color:var(--muted)}
+  .links{display:flex;gap:22px;align-items:center}
+  .links a{text-decoration:none;font-size:14px}
+  .links a:hover{color:var(--aube-d)}
+  .btn{display:inline-block;background:var(--aube);color:var(--foret)!important;font-weight:600;padding:12px 24px;border-radius:999px;text-decoration:none;font-size:15px;transition:background .25s,transform .25s}
+  .btn:hover{background:#F6C4A3;transform:translateY(-1px)}
+  .btn.line{background:transparent;border:1.5px solid var(--foret);color:var(--foret)!important}
+  .btn.line:hover{background:var(--t-sauge)}
+  @media(max-width:860px){.links a.hide-m{display:none}}
+
+  .hero{background:linear-gradient(180deg,#FDEBDD 0%,var(--sable) 55%,#EAF3EE 100%);padding:80px 0 72px;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;right:-90px;top:-90px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(243,181,142,.55),rgba(243,181,142,0) 68%)}
+  .hero .wrap{position:relative}
+  .eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--aube-d);font-weight:600;margin-bottom:14px}
+  .hero h1{font-size:clamp(30px,4.6vw,48px);max-width:18ch;margin-bottom:18px}
+  .hero p{font-size:18px;color:#3F4F5A;max-width:56ch}
+  .hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+
+  section{padding:70px 0}
+  .alt{background:var(--sable)}
+  .kicker{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--aube-d);font-weight:600;margin-bottom:10px}
+  h2{font-size:clamp(25px,3.2vw,34px);margin-bottom:12px}
+  .intro{color:var(--muted);max-width:64ch;margin-bottom:32px}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{border-radius:18px;padding:24px 24px 26px;background:var(--t-sauge)}
+  .card:nth-child(3n+2){background:var(--t-aube)}
+  .card:nth-child(3n){background:var(--t-ciel)}
+  .card p{font-size:15.5px;color:#3E4C57}
+  @media(max-width:900px){.grid3{grid-template-columns:1fr 1fr}}
+  @media(max-width:600px){.grid3{grid-template-columns:1fr}}
+
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .way{background:var(--blanc);border-radius:18px;padding:26px 22px;border-top:5px solid var(--sauge);box-shadow:0 6px 20px rgba(31,75,67,.08)}
+  .way:nth-child(2){border-top-color:var(--aube)}
+  .way:nth-child(3){border-top-color:var(--foret2)}
+  .way:nth-child(4){border-top-color:#8FB8D0}
+  .way h3{font-size:18px;margin-bottom:8px}
+  .way p{font-size:14.5px;color:var(--muted)}
+  @media(max-width:1000px){.grid4{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.grid4{grid-template-columns:1fr}}
+  .after{margin-top:22px;color:var(--muted);font-size:15px}
+
+  .about{display:grid;grid-template-columns:1.2fr .8fr;gap:50px;align-items:start}
+  .about p+p{margin-top:14px}
+  .facts{background:linear-gradient(160deg,var(--foret),var(--foret2));color:#fff;border-radius:20px;padding:28px}
+  .facts h3{color:#FBD7BF;font-size:17px;margin-bottom:12px}
+  .facts li{list-style:none;padding:11px 0;border-top:1px solid rgba(255,255,255,.18);font-size:14.5px;color:#E6F1EC}
+  .facts li:first-of-type{border-top:0}
+  @media(max-width:860px){.about{grid-template-columns:1fr;gap:28px}}
+
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .step{border-top:4px solid var(--sauge);padding-top:16px}
+  .step:nth-child(2){border-top-color:var(--aube)}
+  .step:nth-child(3){border-top-color:var(--foret2)}
+  .step:nth-child(4){border-top-color:#8FB8D0}
+  .step h3{font-size:17px;margin-bottom:6px}
+  .step p{font-size:14.5px;color:var(--muted)}
+  @media(max-width:860px){.steps{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.steps{grid-template-columns:1fr}}
+
+  details{border-top:1px solid var(--ligne);padding:18px 0}
+  details:last-of-type{border-bottom:1px solid var(--ligne)}
+  summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px;color:var(--foret)}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--aube-d);font-size:22px;line-height:1}
+  details[open] summary::after{content:"–"}
+  details p{margin-top:10px;color:var(--muted);max-width:70ch;font-size:15px}
+  details a{color:var(--foret2);font-weight:600}
+
+  .contact{background:linear-gradient(135deg,var(--foret),var(--foret2));color:#fff}
+  .contact h2{color:#fff;max-width:20ch}
+  .contact .kicker{color:#FBD7BF}
+  .contact p{color:#E6F1EC;max-width:56ch;margin-bottom:26px}
+  .contact .btn.line{border-color:rgba(255,255,255,.6);color:#fff!important}
+  .contact .btn.line:hover{background:rgba(255,255,255,.12)}
+
+  .more{background:var(--sable);padding:44px 0}
+  .more .row{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
+  .more a{display:inline-block;padding:12px 22px;border-radius:999px;border:1.5px solid var(--foret);color:var(--foret);text-decoration:none;font-weight:600;font-size:15px}
+  .more a:hover{background:var(--t-sauge)}
+
+  footer{background:#14332D;color:#A8C2BA;padding:32px 0;font-size:12.5px;line-height:1.75}
+  footer b{color:#DCEBE5}
+  footer p+p{margin-top:8px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Retour à tous les accompagnements Julien Coaching"><b>Julien Coaching</b><small>Coaching de vie</small></a>
+    <div class="links">
+      <a class="hide-m" href="#pour-qui">Pour qui</a>
+      <a class="hide-m" href="#methode">Ma façon de travailler</a>
+      <a class="hide-m" href="#deroule">Déroulé</a>
+      <a class="hide-m" href="#questions">Questions</a>
+      <a class="btn" href="#contact">Prendre contact</a>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Coaching de vie</div>
+    <h1>Prendre le temps de choisir la vie qui vous ressemble.</h1>
+    <p>Un accompagnement personnel pour faire le point, retrouver du sens, franchir un cap ou donner vie à un projet. Sans jugement, avec bienveillance, à votre rythme.</p>
+    <div class="cta">
+      <a class="btn" href="#contact">Prendre contact</a>
+      <a class="btn line" href="#methode">Découvrir l'accompagnement</a>
+    </div>
+  </div>
+</header>
+
+<section id="pour-qui">
+  <div class="wrap">
+    <div class="kicker">Pour qui</div>
+    <h2>Quand ce coaching peut vous aider</h2>
+    <p class="intro">Il s'adresse à toute personne qui souhaite avancer, quelle que soit sa situation de départ.</p>
+    <div class="grid3">
+      <div class="card"><p>Vous traversez un changement : séparation, déménagement, nouveau poste, reconversion.</p></div>
+      <div class="card"><p>Vous avez le sentiment de tourner en rond ou de manquer de clarté sur ce que vous voulez.</p></div>
+      <div class="card"><p>Vous avez une décision importante à prendre et vous hésitez.</p></div>
+      <div class="card"><p>Vous cherchez un meilleur équilibre entre vie personnelle, vie professionnelle et famille.</p></div>
+      <div class="card"><p>Vous avez un projet qui vous tient à cœur et vous aimeriez passer à l'action.</p></div>
+      <div class="card"><p>Vous souhaitez reprendre confiance en vous.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="methode">
+  <div class="wrap">
+    <div class="kicker">Ma façon de travailler</div>
+    <h2>Quatre temps, à votre rythme</h2>
+    <p class="intro">Je ne vous dis pas quoi faire : je vous aide à trouver votre propre chemin, avec des questions et des supports simples.</p>
+    <div class="grid4">
+      <div class="way"><h3>Écouter</h3><p>Chaque séance part de ce qui compte pour vous. Je pose des questions pour vous aider à y voir plus clair.</p></div>
+      <div class="way"><h3>Clarifier</h3><p>On fait le point sur votre situation, vos valeurs et vos ressources, avec des supports comme la roue de la vie, l'Ikigaï (ce qui donne du sens) ou l'Arbre de vie (votre histoire et vos forces).</p></div>
+      <div class="way"><h3>Choisir</h3><p>On définit un objectif réaliste et motivant, grâce à des entretiens structurés : objectif, motivation, résolution de problème.</p></div>
+      <div class="way"><h3>Avancer</h3><p>On découpe le chemin en petites étapes concrètes, avec des points réguliers pour ajuster.</p></div>
+    </div>
+    <p class="after">Je m'appuie aussi sur la communication non violente, pour des échanges respectueux, avec soi-même comme avec les autres.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap about">
+    <div>
+      <div class="kicker">Qui vous accompagne</div>
+      <h2>Un coach qui connaît le changement de l'intérieur</h2>
+      <p>Je m'appelle Julien Tieufri. Je suis né avec un handicap physique, et j'ai compris très tôt que rien ne se donne tout cuit. À seize ans, une grosse opération suivie de six mois de rééducation m'a appris à tout réapprendre, un geste après l'autre. Plus tard, je suis devenu champion de France de basket fauteuil.</p>
+      <p>Pendant vingt ans, j'ai travaillé au service technique du leader européen du cinéma, un métier qui a profondément changé, de la pellicule 35 mm au numérique, puis à l'IMAX et à la 4DX. J'y ai appris que la seule chose qui ne change pas, c'est le changement, et à m'y adapter avec calme et curiosité.</p>
+      <p>Je suis aussi père de famille. Ces expériences m'ont appris à regarder chaque personne dans sa singularité, et à partir de ce qu'elle est plutôt que de ce qu'elle devrait être.</p>
+    </div>
+    <div class="facts">
+      <h3>En pratique</h3>
+      <ul>
+        <li>Séances individuelles, à Senlis, Baron, Pontarmé, Thiers-sur-Thève ou en visioconférence</li>
+        <li>Un premier échange pour faire connaissance</li>
+        <li>Ce que vous partagez reste confidentiel</li>
+        <li>Tarif communiqué lors du premier échange</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="deroule">
+  <div class="wrap">
+    <div class="kicker">Déroulé</div>
+    <h2>Comment cela se passe</h2>
+    <p class="intro">Un accompagnement simple, en quatre étapes, que l'on ajuste ensemble.</p>
+    <div class="steps">
+      <div class="step"><h3>1. Premier échange</h3><p>On fait connaissance, vous me parlez de votre situation, et nous vérifions que l'accompagnement vous convient.</p></div>
+      <div class="step"><h3>2. Faire le point</h3><p>On regarde où vous en êtes, ce que vous souhaitez et les ressources sur lesquelles vous pouvez compter.</p></div>
+      <div class="step"><h3>3. Choisir un cap</h3><p>Vous définissez un objectif clair, réaliste, qui a du sens pour vous.</p></div>
+      <div class="step"><h3>4. Avancer</h3><p>Étape après étape, avec des points réguliers et un bilan pour mesurer le chemin parcouru.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="questions">
+  <div class="wrap" style="max-width:860px">
+    <div class="kicker">Questions fréquentes</div>
+    <h2 style="margin-bottom:24px">Ce que l'on me demande</h2>
+    <details>
+      <summary>Le coaching de vie est-il une thérapie ?</summary>
+      <p>Non. Le coaching vous aide à avancer vers un objectif. Il ne remplace ni un suivi médical ni un suivi psychologique. Si vous traversez une période très difficile, parlez-en à un médecin ou à un professionnel de santé.</p>
+    </details>
+    <details>
+      <summary>Combien de séances faut-il prévoir ?</summary>
+      <p>Cela dépend de votre objectif. Nous en parlons lors du premier échange, puis nous ajustons en cours de route.</p>
+    </details>
+    <details>
+      <summary>Où se déroulent les séances ?</summary>
+      <p>En présentiel à Senlis, Baron, Pontarmé ou Thiers-sur-Thève, ou en visioconférence.</p>
+    </details>
+    <details>
+      <summary>Ce que je dis en séance reste-t-il confidentiel ?</summary>
+      <p>Oui. Ce que vous partagez en séance reste entre nous.</p>
+    </details>
+    <details>
+      <summary>Quel est le tarif ?</summary>
+      <p>Je vous l'indique lors du premier échange.</p>
+    </details>
+    <details>
+      <summary>Je suis concerné par un TDAH ou un haut potentiel : est-ce la bonne page ?</summary>
+      <p>Une page est consacrée à ce sujet : le <a href="neuro.html">coaching neuroatypique</a>. TDAH signifie trouble du déficit de l'attention avec ou sans hyperactivité.</p>
+    </details>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="kicker">Contact</div>
+    <h2>Si vous avez envie d'en parler</h2>
+    <p>Écrivez-moi quelques lignes sur ce qui vous amène. Je vous réponds avec plaisir et nous fixons un premier échange.</p>
+    <a class="btn" href="mailto:julien.coaching60@gmail.com?subject=Coaching%20de%20vie&amp;body=Bonjour%20Julien%2C%0A%0AJe%20vous%20%C3%A9cris%20au%20sujet%20du%20coaching%20de%20vie.%0A%0ACe%20qui%20m%27am%C3%A8ne%20%3A%20%0A">Écrire à Julien</a>
+    <a class="btn line" style="margin-left:8px" href="rdv-booking.html">Prendre rendez-vous</a>
+  </div>
+</section>
+
+<div class="more">
+  <div class="wrap">
+    <b style="font-family:'Lora',serif;color:var(--foret)">Découvrir aussi</b>
+    <div class="row">
+      <a href="coaching-entreprise.html">Coaching professionnel</a>
+      <a href="neuro.html">Coaching neuroatypique</a>
+      <a href="index.html">Tous les accompagnements</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p><b>Julien Tieufri</b>, coach professionnel indépendant. Senlis, Baron, Pontarmé, Thiers-sur-Thève (Oise).</p>
+    <p><b>Mentions légales</b> : éditeur du site et directeur de la publication : Julien Tieufri. Statut juridique et numéro SIRET : à compléter. Hébergement : Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, USA. Les prestations proposées ne se substituent pas à un diagnostic, un traitement ou un suivi médical, psychologique ou psychiatrique.</p>
+  </div>
+</footer>
+
+</body>
+</html>
