@@ -86,6 +86,19 @@
   details[open] summary::after{content:"–"}
   details p{margin-top:10px;color:var(--muted);max-width:70ch;font-size:15px}
 
+
+  .types{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .type{border-left:3px solid var(--teal);padding:4px 0 4px 20px}
+  .type h3{font-size:18px;margin-bottom:6px}
+  .type p{font-size:14.5px;color:var(--muted)}
+  @media(max-width:700px){.types{grid-template-columns:1fr}}
+  .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .tool{background:var(--paper);border:1px solid #D9E0E8;border-radius:10px;padding:22px}
+  .tool h3{font-size:16px;margin-bottom:8px}
+  .tool p{font-size:14px;color:var(--muted)}
+  @media(max-width:900px){.tools{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.tools{grid-template-columns:1fr}}
+
   .contact{background:var(--night);color:#fff;text-align:left}
   .contact h2{color:#fff;max-width:20ch}
   .contact p{color:#B9C8D8;max-width:56ch;margin-bottom:26px}
@@ -101,6 +114,7 @@
     <a class="back" href="index.html"><img src="img/logo.png" alt="Julien Coaching"><span>Retour au site</span></a>
     <div class="links">
       <a class="hide-m" href="#offres">Accompagnements</a>
+      <a class="hide-m" href="#outils">Outils</a>
       <a class="hide-m" href="#deroule">Déroulé</a>
       <a class="hide-m" href="#questions">Questions</a>
       <a class="btn" href="#contact">Demander un échange</a>
@@ -150,14 +164,28 @@
   </div>
 </section>
 
-<section>
+<section id="situations">
+  <div class="wrap">
+    <div class="kicker">Selon votre équipe</div>
+    <h2>Quatre situations, quatre approches</h2>
+    <p class="intro">Le bon accompagnement dépend de l'étape où se trouve votre équipe.</p>
+    <div class="types">
+      <div class="type"><h3>Une équipe qui se construit</h3><p>Les personnes se connaissent peu. Il s'agit de créer la dynamique de départ : se présenter, poser des valeurs communes, apprendre à travailler ensemble.</p></div>
+      <div class="type"><h3>Une équipe qui veut progresser</h3><p>Elle fonctionne déjà et les informations circulent. L'objectif est de développer les compétences individuelles et collectives pour produire mieux et plus vite.</p></div>
+      <div class="type"><h3>Une équipe en tension</h3><p>Le vécu commun s'est abîmé, la qualité des relations baisse. On met à plat les tensions, on accompagne la résolution des conflits et on retrouve une dynamique.</p></div>
+      <div class="type"><h3>Une équipe à réorganiser</h3><p>Trop de personnes dépendent d'un seul manager. On repense les rôles, par exemple avec des responsables intermédiaires, en veillant aux relations entre ceux qui prennent des responsabilités et les autres.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
   <div class="wrap about">
     <div>
       <div class="kicker">Qui vous accompagne</div>
       <h2>Un coach qui connaît le terrain</h2>
       <p>Je suis Julien Tieufri. Champion de France de basket fauteuil, j'ai appris ce que demandent la persévérance et le travail d'équipe. J'ai aussi un TDAH et un HPI, diagnostiqués à l'âge adulte : je connais de l'intérieur ce que c'est de travailler dans un cadre qui n'est pas pensé pour votre façon de fonctionner.</p>
       <p>Mon métier d'origine est technique, dans le cinéma : un secteur de projets, de délais serrés et d'équipes qui doivent se coordonner vite. Je connais donc aussi le côté entreprise.</p>
-      <p>Mes séances s'appuient sur des entretiens structurés (objectif, motivation, résolution de problème) et sur la communication non violente. Le sujet peut être le leadership, l'équipe ou la neurodiversité : la méthode reste la même.</p>
+      <p>Mes séances s'appuient sur des entretiens structurés (objectif, motivation, résolution de problème) et sur la communication non violente. Le sujet peut être le leadership, l'équipe ou la neurodiversité : la méthode reste la même. Ma pratique s'appuie en partie sur les méthodes enseignées par MHD Formation.</p>
     </div>
     <div class="facts">
       <h3>En pratique</h3>
@@ -171,16 +199,32 @@
   </div>
 </section>
 
-<section class="alt" id="deroule">
+<section id="deroule">
   <div class="wrap">
     <div class="kicker">Déroulé</div>
-    <h2>Comment ça se passe</h2>
-    <p class="intro">Quatre étapes, avec un point d'étape régulier pour ajuster.</p>
+    <h2>Comment se passe une intervention d'équipe</h2>
+    <p class="intro">Le travail commence avant la première séance et se poursuit après la dernière.</p>
     <div class="timeline">
-      <div class="step"><h3>1. Échange</h3><p>On fait le point sur votre situation et sur ce que vous attendez, sans engagement.</p></div>
-      <div class="step"><h3>2. Cadrage</h3><p>Je vous envoie une proposition : objectifs, format, durée, tarif.</p></div>
-      <div class="step"><h3>3. Séances</h3><p>Le travail se fait par étapes, au rythme de la personne ou de l'équipe.</p></div>
-      <div class="step"><h3>4. Bilan</h3><p>On regarde ce qui a changé et on décide ensemble de la suite.</p></div>
+      <div class="step"><h3>1. Préparation</h3><p>Je rencontre le dirigeant ou le manager, et je peux interroger les participants avant la séance, pour que le programme colle à la réalité de l'équipe.</p></div>
+      <div class="step"><h3>2. Démarrage</h3><p>Présentations, attentes de chacun, règles du jeu. Ces attentes restent affichées et on y revient au fil de la séance.</p></div>
+      <div class="step"><h3>3. Diagnostic</h3><p>L'équipe décrit la situation actuelle, la situation souhaitée, et l'écart à combler. L'objectif est d'obtenir un accord sur les points à travailler.</p></div>
+      <div class="step"><h3>4. Plan d'action</h3><p>Un plan daté, avec des responsables, pour l'équipe et pour chacun. Des points de suivi sont prévus pour vérifier que les actions tiennent.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="outils">
+  <div class="wrap">
+    <div class="kicker">Mes outils</div>
+    <h2>Des méthodes qui font participer tout le monde</h2>
+    <p class="intro">Je choisis les outils selon l'équipe et son objectif. Voici ceux que j'utilise le plus.</p>
+    <div class="tools">
+      <div class="tool"><h3>Photolangage</h3><p>Chacun choisit des images qui représentent les valeurs de l'équipe. Le groupe s'accorde ensuite sur celles qu'il garde.</p></div>
+      <div class="tool"><h3>Méthode Delbecq</h3><p>Un diagnostic en deux temps, d'abord seul puis en groupe : situation actuelle, situation souhaitée, freins, forces, actions.</p></div>
+      <div class="tool"><h3>Stratégie de Walt Disney</h3><p>L'équipe passe par trois postures : rêver les idées, les rendre réalisables, puis les passer au crible.</p></div>
+      <div class="tool"><h3>Jeux gagnant-gagnant</h3><p>Des jeux de coopération pour prendre conscience de la solidarité nécessaire dans une équipe, suivis d'un débriefing.</p></div>
+      <div class="tool"><h3>Clarification des tâches</h3><p>Un tableau qui dit, pour chaque activité, qui est responsable, qui participe, qui est consulté et qui est informé.</p></div>
+      <div class="tool"><h3>Besoins de l'équipe</h3><p>Chacun place ses besoins sur un arbre, l'équipe vote les priorités et décide d'actions concrètes.</p></div>
     </div>
   </div>
 </section>
@@ -196,6 +240,14 @@
     <details>
       <summary>Faut-il être concerné par le TDAH ou le HPI ?</summary>
       <p>Non. La plupart des accompagnements portent sur le leadership, l'équipe ou un blocage, sans rapport avec la neurodiversité. Quand elle est le sujet, aucun diagnostic n'est exigé. Le coaching ne remplace ni un diagnostic ni un suivi médical ou psychologique.</p>
+    </details>
+    <details>
+      <summary>Quelles règles posez-vous au démarrage d'une séance d'équipe ?</summary>
+      <p>On les construit avec le groupe. Parmi les règles que je propose : la confidentialité, la présence, parler en "je" plutôt qu'en "on", donner des retours sur les comportements et non sur les personnes, et partir du principe que chaque comportement a une intention positive.</p>
+    </details>
+    <details>
+      <summary>Y a-t-il un suivi après l'intervention ?</summary>
+      <p>Oui. Le plan d'action est daté et nominatif, avec des points de suivi. Selon le besoin, on peut prévoir des séances supplémentaires pour le mettre à jour.</p>
     </details>
     <details>
       <summary>Intervenez-vous dans les locaux de l'entreprise ?</summary>
