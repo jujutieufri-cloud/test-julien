@@ -6275,7 +6275,8 @@ function docRegistreHtml(ident) {
     ["Espace du coaché (exercices, check-ins énergie et charge mentale, évaluations, bilans, comptes rendus)", "Réponses saisies, évaluations, bilans. Peuvent révéler des informations sur le bien-être ou la santé", "Consentement explicite et contrat", "Coaché", "Google (Firebase)", A],
     ["Fiche d'accueil et orientation", "Réponses déclaratives : suivi médical ou psychologique, traitement, état actuel, orientations proposées. Données de santé", "Consentement explicite", "Coaché", "Google (Firebase)", A],
     ["Prise de rendez-vous en ligne et formulaire d'accueil du site", "Identité, coordonnées, motif de la demande", "Mesures précontractuelles", "Prospect", "Google (Firebase), Vercel", A],
-    ["Journal d'heures et journal réflexif (stockés sur l'appareil du coach)", "Heures de pratique, notes professionnelles anonymisées", "Intérêt légitime (suivi de formation et de pratique)", "Coach", "Aucun (appareil du coach)", A]];
+    ["Journal d'heures et journal réflexif (stockés sur l'appareil du coach)", "Heures de pratique, notes professionnelles anonymisées", "Intérêt légitime (suivi de formation et de pratique)", "Coach", "Aucun (appareil du coach)", A],
+    ["Entreprises clientes (missions de coaching en entreprise, stockées sur l'appareil du coach)", "Nom, fonction, e-mail et téléphone professionnels des contacts ; contenu des missions (contexte, diagnostic d'équipe, plan d'action). Aucune donnée de santé ne doit y figurer", "Mesures précontractuelles et exécution du contrat", "Contacts professionnels des entreprises clientes", "Aucun (appareil du coach)", A]];
   return docEnveloppe("Registre des activités de traitement (brouillon)", "<h1>Registre des activités de traitement</h1><div>Brouillon à relire, compléter et valider par vos soins. Date de la version : " + bilanEsc(bilanDateFr(new Date().toISOString())) + "</div>"
     + '<div class="av"><b>Brouillon, pas un avis juridique.</b> Les mentions entre crochets sont à compléter. Un registre est requis dès que les traitements ne sont pas occasionnels ou portent sur des données sensibles (art. 30 du RGPD). Pour un avis, adressez-vous à un professionnel du droit ou à la CNIL.</div>'
     + "<h2>Responsable de traitement</h2><p>" + d.nom + "<br>SIRET : " + d.siret + "<br>Adresse : " + d.adresse + "<br>Contact : " + d.email + "</p><h2>Activités</h2><table><tr><th>Activité</th><th>Données</th><th>Base légale</th><th>Personnes</th><th>Destinataires / sous-traitants</th><th>Durée de conservation</th></tr>" + lignes.map(l => "<tr>" + l.map(x => "<td>" + bilanEsc(x) + "</td>").join("") + "</tr>").join("") + "</table>"
@@ -7139,6 +7140,357 @@ function field(labelText, inputElement) {
   return h("div", {}, lbl(labelText), inputElement);
 }
 
+// ═════════ ENTREPRISES : missions de coaching en entreprise (brouillon, hub de test) ═════════
+// Données stockées sur l'appareil (comme le journal d'heures) : aucune donnée ne part vers Firestore.
+const ENT_TYPES = [
+  { id: "construction", label: "Construction d'équipe (team building)" },
+  { id: "coaching", label: "Coaching d'équipe (team coaching)" },
+  { id: "cohesion", label: "Cohésion d'équipe (team cohesion)" },
+  { id: "consistance", label: "Consistance d'équipe (team consistency)" },
+  { id: "individuel", label: "Coaching individuel : leadership et posture" },
+  { id: "handicap", label: "Accompagnement d'un manager : collaborateur reconnu travailleur handicapé" },
+  { id: "neuro", label: "Neurodiversité au travail" }
+];
+const ENT_ETAPES = [
+  { id: "demande", label: "Demande reçue", emoji: "📨" },
+  { id: "diagnostic", label: "Diagnostic", emoji: "🔎" },
+  { id: "proposition", label: "Proposition envoyée", emoji: "📄" },
+  { id: "signee", label: "Signée", emoji: "✍️" },
+  { id: "en_cours", label: "En cours", emoji: "▶️" },
+  { id: "terminee", label: "Terminée", emoji: "✅" },
+  { id: "perdue", label: "Non retenue", emoji: "⏸️" }
+];
+const ENT_PAIEMENT = [["a_facturer", "À facturer"], ["facture", "Facturé"], ["paye", "Payé"]];
+const ENT_PHASES = [
+  { id: "preparation", titre: "Préparation", aide: "Rencontre avec le dirigeant ou le manager, échanges possibles avec les participants avant la séance, accord sur la proposition." },
+  { id: "demarrage", titre: "Démarrage", aide: "Présentations, attentes de chacun (affichées et reprises au fil de la séance), règles de fonctionnement du groupe." },
+  { id: "diagnostic", titre: "Diagnostic partagé", aide: "Situation actuelle, situation souhaitée, écart. Accord de l'équipe sur les points à travailler." },
+  { id: "travail", titre: "Séances de travail", aide: "Méthodes choisies selon l'équipe et l'objectif." },
+  { id: "conclusion", titre: "Conclusion et plan d'action", aide: "Plan daté, avec des responsables, pour l'équipe et pour chacun. Évaluation de la séance." },
+  { id: "suivi", titre: "Suivi", aide: "Points de suivi pour vérifier que les actions tiennent, ajustements, séances supplémentaires si besoin." },
+  { id: "bilan", titre: "Bilan", aide: "Bilan avec le commanditaire au regard des critères d'évaluation, suites possibles." }
+];
+const ENT_REGLES = ["La confidentialité", "La présence", "Parler en « je » plutôt qu'en « on »", "Donner des retours sur les comportements, pas sur les personnes", "Partir du principe que chaque comportement a une intention positive"];
+// Grille de diagnostic (d'après la fiche MHD Formation « Exemple de grille de diagnostic », 07/2025)
+const ENT_DIAG = {
+  manager: [
+    { id: "culture", titre: "Culture d'entreprise", aide: "Croyances et valeurs, relation avec l'environnement, histoire (mythe fondateur), ruptures, habitudes : statuts et différences de statut, attributs, vocabulaire, lieux, rythmes, pratiques managériales, expression émotionnelle, pratiques exclues." },
+    { id: "contexte", titre: "Contexte et maturité de l'équipe", aide: "Degré de maturité et d'autonomie de l'équipe." },
+    { id: "manager", titre: "Le manager", aide: "Autonomie, positions de vie, style de management. Le style est-il en accord avec la maturité de l'équipe (management situationnel) ? Fréquence des réunions, comment se passent-elles ?" }
+  ],
+  equipe: [
+    { id: "groupe", titre: "Phénomènes de groupe", aide: "Conflits, prises de décision, polarisation (effet Janis), normativité et pression de conformité, recherche de préférence, minorités." },
+    { id: "focalisation", titre: "Focalisation", aide: "Connaissance du projet d'entreprise et de la stratégie, de la mission et des objectifs de l'équipe, de la définition de poste et des objectifs individuels. Réunions." },
+    { id: "cohesion", titre: "Cohésion", aide: "Qui travaille avec qui (monopolaire, bipolaire, multipolaire). Sens du métier et lien avec les objectifs de l'entreprise et de l'équipe. Signes de reconnaissance." },
+    { id: "action", titre: "Système d'action", aide: "Circulation de l'information (canaux, circuits définis ?), système de décision (qui décide, à quel niveau), clarté des procédures, indicateurs de performance (êtes-vous d'accord avec eux ?)." },
+    { id: "motivation", titre: "Motivation", aide: "Image de l'entreprise, enjeu de l'atteinte des objectifs pour l'équipe, relation au manager, ressenti du coach." }
+  ]
+};
+const ENT_ID_TYPES = ENT_TYPES.map(t => t.id), ENT_ID_ETAPES = ENT_ETAPES.map(t => t.id), ENT_ID_PAIE = ENT_PAIEMENT.map(t => t[0]);
+const entTxt = v => (v === undefined || v === null) ? "" : String(v);
+const entTab = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object" && !Array.isArray(x)) : [];
+// Défense : toute donnée lue (stockage local ou fichier importé) est remise en forme ; seules les clés connues sont conservées.
+function entNormMission(x) {
+  const b = entNouvelleMission(entTxt(x.titre), ENT_ID_TYPES.indexOf(x.type) > -1 ? x.type : "cohesion");
+  b.id = entTxt(x.id) || b.id; b.etape = ENT_ID_ETAPES.indexOf(x.etape) > -1 ? x.etape : "demande"; b.paiement = ENT_ID_PAIE.indexOf(x.paiement) > -1 ? x.paiement : "a_facturer";
+  ["contactId", "lieu", "debut", "fin", "participants", "datePaiement", "programme", "conditions", "creeLe", "intervenants"].forEach(k => { if (x[k] !== undefined && x[k] !== null) b[k] = entTxt(x[k]); });
+  const mt = Number(x.montant); b.montant = (x.montant === "" || x.montant === null || x.montant === undefined || !isFinite(mt) || mt < 0) ? "" : mt;
+  const sous = (src, cles, dest) => { const o = src && typeof src === "object" ? src : {}; cles.forEach(k => { if (o[k] !== undefined && o[k] !== null) dest[k] = entTxt(o[k]); }); };
+  sous(x.demande, ["contexte", "probleme", "attentes"], b.demande); sous(x.objectifs, ["but", "criteres"], b.objectifs); sous(x.methodo, ["modalites", "outils"], b.methodo);
+  const dg = x.diagnostic && typeof x.diagnostic === "object" ? x.diagnostic : {};
+  ["manager", "equipe"].forEach(c => sous(dg[c], ENT_DIAG[c].map(r => r.id), b.diagnostic[c]));
+  const ph = x.phases && typeof x.phases === "object" ? x.phases : {};
+  ENT_PHASES.forEach(p => { const q = ph[p.id]; if (q && typeof q === "object") b.phases[p.id] = { fait: q.fait === true, date: entTxt(q.date), note: entTxt(q.note) }; });
+  b.actions = entTab(x.actions).map(a => ({ id: entTxt(a.id) || entId("a"), action: entTxt(a.action), responsable: entTxt(a.responsable), echeance: entTxt(a.echeance), statut: ["a_faire", "en_cours", "fait"].indexOf(a.statut) > -1 ? a.statut : "a_faire" }));
+  b.seances = entTab(x.seances).map(q => ({ id: entTxt(q.id) || entId("s"), date: entTxt(q.date), minutes: Math.max(0, Number(q.minutes) || 0), participants: entTxt(q.participants), note: entTxt(q.note) }));
+  return b;
+}
+function entNormEntreprise(x) {
+  return { id: entTxt(x.id) || entId("e"), nom: entTxt(x.nom).trim() || "Sans nom", secteur: entTxt(x.secteur), taille: entTxt(x.taille), siret: entTxt(x.siret), adresse: entTxt(x.adresse), notes: entTxt(x.notes), creeLe: entTxt(x.creeLe),
+    contacts: entTab(x.contacts).map(c => ({ id: entTxt(c.id) || entId("c"), nom: entTxt(c.nom), fonction: entTxt(c.fonction), email: entTxt(c.email), tel: entTxt(c.tel) })),
+    missions: entTab(x.missions).map(entNormMission) };
+}
+function entNormaliser(v) { const o = v && typeof v === "object" ? v : {}; return { entreprises: entTab(o.entreprises).map(entNormEntreprise), derniereSauvegarde: entTxt(o.derniereSauvegarde) }; }
+const EntStore = {
+  cle: "cs4-entreprises-v1", _c: null, erreur: false,
+  lire() { if (this._c) return this._c; let v = null; try { v = JSON.parse(localStorage.getItem(this.cle) || "null"); } catch (e) {} this._c = entNormaliser(v); return this._c; },
+  ecrire() { try { localStorage.setItem(this.cle, JSON.stringify(this.lire())); this.erreur = false; } catch (e) { this.erreur = true; } return !this.erreur; }
+};
+// Deux onglets ouverts : si l'autre modifie les données, on relit au lieu d'écraser avec une copie périmée.
+window.addEventListener("storage", ev => { if (ev.key === EntStore.cle || ev.key === null) EntStore._c = null; });
+const entId = p => p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const entEur = n => Math.round(Number(n) || 0).toLocaleString("fr-FR") + " €";
+const entLib = (liste, id) => { const x = liste.find(y => (y.id || y[0]) === id); return x ? (x.label || x[1]) : id; };
+function entNouvelleMission(titre, type) {
+  return { id: entId("m"), titre: titre, type: type, etape: "demande", contactId: "", lieu: "", debut: "", fin: "", participants: "", montant: "", paiement: "a_facturer", datePaiement: "",
+    demande: { contexte: "", probleme: "", attentes: "" }, diagnostic: { manager: {}, equipe: {} }, objectifs: { but: "", criteres: "" }, methodo: { modalites: "", outils: "" },
+    programme: "", conditions: "", intervenants: "Julien Tieufri", phases: {}, actions: [], seances: [], creeLe: new Date().toISOString() };
+}
+function entStats(D) {
+  const s = { nbE: D.entreprises.length, nbM: 0, enCours: 0, devisAttente: 0, signe: 0, encaisse: 0, aEncaisser: 0, aFacturer: 0 };
+  D.entreprises.forEach(e => (e.missions || []).forEach(m => {
+    s.nbM++; const mt = Number(m.montant) || 0;
+    if (m.etape === "en_cours") s.enCours++;
+    if (m.etape === "proposition") s.devisAttente += mt;
+    if (["signee", "en_cours", "terminee"].indexOf(m.etape) > -1) { s.signe += mt; if (m.paiement === "paye") s.encaisse += mt; else if (m.paiement === "facture") s.aEncaisser += mt; else s.aFacturer += mt; }
+  }));
+  return s;
+}
+function entPropositionSections(e, m) {
+  const v = x => (x && String(x).trim()) ? String(x).trim() : "À compléter";
+  const d = m.demande || {}, o = m.objectifs || {}, me = m.methodo || {};
+  return [
+    ["Rappel de la demande", ["Contexte : " + v(d.contexte), "Problème tel qu'il a été exprimé : " + v(d.probleme)]],
+    ["Objectifs de l'intervention", ["But à atteindre : " + v(o.but), "Critères d'évaluation du résultat : " + v(o.criteres)]],
+    ["Méthodologie", ["Modalités d'action : " + v(me.modalites), "Outils utilisés : " + v(me.outils)]],
+    ["Programme", [v(m.programme), "Période : " + ((m.debut || m.fin) ? ((m.debut || "?") + " au " + (m.fin || "?")) : "À compléter")]],
+    ["Budget", ["Montant : " + (Number(m.montant) ? entEur(m.montant) : "À compléter"), "Conditions de paiement : " + v(m.conditions)]],
+    ["Intervenants", [v(m.intervenants)]]
+  ];
+}
+function entPropositionTexte(e, m) {
+  let t = "PROPOSITION D'INTERVENTION\n" + e.nom + " : " + m.titre + "\nType : " + entLib(ENT_TYPES, m.type) + "\n";
+  entPropositionSections(e, m).forEach(([titre, lignes]) => { t += "\n" + titre.toUpperCase() + "\n" + lignes.join("\n") + "\n"; });
+  return t;
+}
+function entPropositionHtml(e, m) {
+  const x = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  let b = "<h1>Proposition d'intervention</h1><p class='sous'>" + x(e.nom) + " : " + x(m.titre) + "<br>" + x(entLib(ENT_TYPES, m.type)) + "</p>";
+  entPropositionSections(e, m).forEach(([titre, lignes]) => { b += "<h2>" + x(titre) + "</h2>" + lignes.map(l => "<p>" + x(l).replace(/\n/g, "<br>") + "</p>").join(""); });
+  return "<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><title>Proposition " + x(e.nom) + "</title><style>body{font-family:Georgia,serif;color:#2E2A20;max-width:720px;margin:40px auto;padding:0 24px;line-height:1.6}h1{font-size:26px;margin-bottom:4px}h2{font-size:17px;border-bottom:1px solid #C9B896;padding-bottom:4px;margin-top:26px}.sous{color:#6B6355}@media print{body{margin:0}}</style></head><body>" + b + "</body></html>";
+}
+const ENT_UI = { e: null, m: null, sub: "resume", ouvert: {} };
+function entChamp(label, valeur, onSave, opts) {
+  opts = opts || {};
+  const st = "width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #E4DAC0;border-radius:8px;font-size:16px;background:#fff;font-family:inherit";
+  let c;
+  if (opts.choix) { c = h("select", { style: st }); opts.choix.forEach(([v, l]) => { const o = h("option", { value: v }, l); if (v === valeur) o.selected = true; c.appendChild(o); }); c.addEventListener("change", () => onSave(c.value)); }
+  else if (opts.lignes) { c = h("textarea", { style: st + ";line-height:1.45", rows: String(opts.lignes), placeholder: opts.placeholder || "" }); c.value = valeur || ""; let t; c.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => onSave(c.value), 400); }); c.addEventListener("change", () => { clearTimeout(t); onSave(c.value); }); }
+  else { c = h("input", { type: opts.type || "text", style: st, placeholder: opts.placeholder || "" }); c.value = (valeur === undefined || valeur === null) ? "" : valeur; c.addEventListener("change", () => onSave(c.value)); }
+  const w = h("div", {}, lbl(label), c);
+  if (opts.aide) w.appendChild(h("div", { style: "font-size:12px;color:#6B6355;margin-top:3px;line-height:1.4" }, opts.aide));
+  return w;
+}
+function renderEntreprisesTab() {
+  const wrap = h("div", { class: "page-wrap" }), zone = h("div", {});
+  const etat = h("span", { id: "ent-etat", style: "font-size:12px;color:#6B6355" }, "");
+  const maj = () => { const ok = EntStore.ecrire(); etat.textContent = ok ? "Enregistré sur cet appareil à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "⚠ Enregistrement impossible sur cet appareil : exporte une sauvegarde."; etat.style.color = ok ? "#6B6355" : "#B26A00"; };
+  const cardStyle = "padding:14px 16px;margin-top:12px";
+  const grille = "display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px";
+  const bs = (txt, fn, actif) => { const b = h("button", { class: "btn-sm", style: actif ? "background:#9C7A2E;color:#fff" : "" }, txt); b.addEventListener("click", fn); return b; };
+
+  wrap.appendChild(h("h3", { style: "font-size:20px;color:#2E2A20;font-weight:600;margin:0 0 4px;font-style:italic" }, "Entreprises"));
+  wrap.appendChild(h("p", { style: "color:#6B6355;font-size:13px;margin:0 0 8px;line-height:1.45" }, "Suis tes entreprises clientes, leurs contacts et leurs missions de coaching, de la première demande au bilan."));
+  wrap.appendChild(h("div", { class: "card", style: "padding:10px 14px;background:#FFF8E6;border-color:#E8D49A;font-size:12.5px;color:#5A5648;line-height:1.45" },
+    "Confidentialité : n'enregistre ici aucune information médicale ni aucun diagnostic sur des personnes (par exemple le handicap d'un salarié). Note seulement les besoins d'organisation du travail. Les données de cet onglet restent sur cet appareil : pense à exporter une sauvegarde."));
+  wrap.appendChild(h("div", { style: "margin-top:6px" }, etat));
+  wrap.appendChild(zone);
+
+  function dessiner() {
+    zone.innerHTML = "";
+    const D = EntStore.lire();
+    const e = D.entreprises.find(x => x.id === ENT_UI.e) || null;
+    const m = e ? (e.missions || []).find(x => x.id === ENT_UI.m) || null : null;
+    if (!e) { ENT_UI.e = null; ENT_UI.m = null; return vueListe(D); }
+    if (!m) { ENT_UI.m = null; return vueEntreprise(D, e); }
+    return vueMission(D, e, m);
+  }
+
+  // ───── Liste des entreprises ─────
+  function vueListe(D) {
+    const s = entStats(D);
+    const k = h("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px" });
+    [["Entreprises", s.nbE], ["Missions en cours", s.enCours], ["Devis en attente", entEur(s.devisAttente)], ["Missions signées", entEur(s.signe)], ["Encaissé", entEur(s.encaisse)], ["À encaisser", entEur(s.aEncaisser)], ["À facturer", entEur(s.aFacturer)]].forEach(([l, v]) =>
+      k.appendChild(h("div", { class: "card", style: "padding:10px 8px;text-align:center" }, h("div", { style: "font-size:19px;font-weight:800;color:#9C7A2E" }, String(v)), h("div", { style: "font-size:12px;color:#5A5648" }, l))));
+    zone.appendChild(k);
+
+    const barre = h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:14px" });
+    const ajout = h("button", { class: "btn" }, "+ Nouvelle entreprise");
+    ajout.addEventListener("click", () => {
+      const nom = prompt("Nom de l'entreprise ?"); if (!nom || !nom.trim()) return;
+      const ne = { id: entId("e"), nom: nom.trim(), secteur: "", taille: "", siret: "", adresse: "", notes: "", contacts: [], missions: [], creeLe: new Date().toISOString() };
+      D.entreprises.unshift(ne); maj(); ENT_UI.e = ne.id; ENT_UI.m = null; dessiner();
+    });
+    barre.appendChild(ajout);
+    barre.appendChild(bs("Exporter une sauvegarde", () => {
+      const maintenant = new Date().toISOString();
+      const blob = new Blob([JSON.stringify({ version: 1, exporteLe: maintenant, entreprises: D.entreprises }, null, 2)], { type: "application/json" });
+      const a = h("a", { href: URL.createObjectURL(blob), download: "entreprises-" + maintenant.slice(0, 10) + ".json" }); document.body.appendChild(a); a.click(); a.remove();
+      D.derniereSauvegarde = maintenant; maj(); dessiner();
+    }));
+    const fi = h("input", { type: "file", accept: "application/json,.json", style: "display:none" });
+    fi.addEventListener("change", () => {
+      const f = fi.files && fi.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const j = JSON.parse(String(r.result)); if (!j || !Array.isArray(j.entreprises)) throw new Error("format");
+          const n = entNormaliser(j);
+          if (!confirm("Importer " + n.entreprises.length + " entreprise(s) ? Les entreprises ayant le même identifiant seront remplacées, les autres sont conservées.")) return;
+          const par = new Map(); n.entreprises.forEach(x => par.set(x.id, x));
+          D.entreprises = D.entreprises.filter(x => !par.has(x.id)).concat(Array.from(par.values())); maj(); dessiner();
+        } catch (err) { alert("Ce fichier n'est pas une sauvegarde d'entreprises valide."); }
+      };
+      r.readAsText(f);
+    });
+    barre.appendChild(bs("Importer une sauvegarde", () => fi.click())); barre.appendChild(fi);
+    zone.appendChild(barre);
+    if (D.entreprises.length) {
+      const dsv = D.derniereSauvegarde ? new Date(D.derniereSauvegarde) : null, jours = dsv && !isNaN(dsv) ? Math.floor((Date.now() - dsv.getTime()) / 86400000) : null, alerte = jours === null || jours > 30;
+      zone.appendChild(h("div", { id: "ent-sauvegarde", style: "font-size:12.5px;margin-top:8px;color:" + (alerte ? "#B26A00" : "#6B6355") },
+        jours === null ? "⚠ Aucune sauvegarde exportée pour le moment : exporte-en une pour ne rien perdre si cet appareil est réinitialisé." : (alerte ? "⚠ " : "") + "Dernière sauvegarde exportée il y a " + jours + " jour(s)" + (alerte ? " : pense à en refaire une." : ".")));
+    }
+
+    if (!D.entreprises.length) { zone.appendChild(h("div", { class: "card", style: cardStyle + ";color:#6B6355;font-size:13.5px" }, "Aucune entreprise pour le moment. Ajoute la première avec « Nouvelle entreprise ».")); return; }
+    const g = h("div", { style: grille });
+    D.entreprises.forEach(en => {
+      const ms = en.missions || [], ca = ms.filter(x => ["signee", "en_cours", "terminee"].indexOf(x.etape) > -1).reduce((t, x) => t + (Number(x.montant) || 0), 0);
+      const c = h("div", { class: "card", style: "padding:14px 16px;cursor:pointer" },
+        h("div", { style: "font-size:15px;font-weight:700;color:#2E2A20" }, en.nom),
+        h("div", { style: "font-size:12.5px;color:#6B6355;margin-top:2px" }, [en.secteur, en.taille].filter(Boolean).join(" · ") || "Secteur non renseigné"),
+        h("div", { style: "font-size:12.5px;color:#5A5648;margin-top:8px" }, ms.length + " mission(s) · " + entEur(ca) + " signé"));
+      c.addEventListener("click", () => { ENT_UI.e = en.id; ENT_UI.m = null; dessiner(); });
+      g.appendChild(c);
+    });
+    zone.appendChild(g);
+  }
+
+  // ───── Fiche entreprise ─────
+  function vueEntreprise(D, e) {
+    e.contacts = e.contacts || []; e.missions = e.missions || [];
+    zone.appendChild(h("div", { style: "margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center" },
+      bs("← Toutes les entreprises", () => { ENT_UI.e = null; dessiner(); }),
+      h("span", { style: "font-size:18px;font-weight:700;color:#2E2A20" }, e.nom)));
+    const f = h("div", { class: "card", style: cardStyle + ";display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))" });
+    f.appendChild(entChamp("Nom", e.nom, v => { if (v.trim()) { e.nom = v.trim(); maj(); } }));
+    f.appendChild(entChamp("Secteur d'activité", e.secteur, v => { e.secteur = v; maj(); }));
+    f.appendChild(entChamp("Taille (nombre de salariés)", e.taille, v => { e.taille = v; maj(); }));
+    f.appendChild(entChamp("SIRET", e.siret, v => { e.siret = v; maj(); }));
+    f.appendChild(entChamp("Adresse", e.adresse, v => { e.adresse = v; maj(); }));
+    const nt = entChamp("Notes sur l'entreprise", e.notes, v => { e.notes = v; maj(); }, { lignes: 3 }); nt.style.gridColumn = "1 / -1"; f.appendChild(nt);
+    zone.appendChild(f);
+
+    // Contacts
+    zone.appendChild(h("h4", { style: "margin:18px 0 0;font-size:15px;color:#2E2A20" }, "Contacts"));
+    e.contacts.forEach(c => {
+      const l = h("div", { class: "card", style: cardStyle + ";display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end" });
+      l.appendChild(entChamp("Nom", c.nom, v => { c.nom = v; maj(); })); l.appendChild(entChamp("Fonction", c.fonction, v => { c.fonction = v; maj(); }));
+      l.appendChild(entChamp("E-mail", c.email, v => { c.email = v; maj(); }, { type: "email" })); l.appendChild(entChamp("Téléphone", c.tel, v => { c.tel = v; maj(); }, { type: "tel" }));
+      const sup = h("button", { class: "btn-sm", style: "color:#A33" }, "Supprimer ce contact");
+      sup.addEventListener("click", () => { if (!confirm("Supprimer ce contact ?")) return; e.contacts = e.contacts.filter(x => x.id !== c.id); maj(); dessiner(); });
+      l.appendChild(sup); zone.appendChild(l);
+    });
+    zone.appendChild(h("div", { style: "margin-top:8px" }, bs("+ Ajouter un contact", () => { e.contacts.push({ id: entId("c"), nom: "", fonction: "", email: "", tel: "" }); maj(); dessiner(); })));
+
+    // Missions
+    zone.appendChild(h("h4", { style: "margin:18px 0 0;font-size:15px;color:#2E2A20" }, "Missions"));
+    e.missions.forEach(mi => {
+      const et = ENT_ETAPES.find(x => x.id === mi.etape) || ENT_ETAPES[0];
+      const c = h("div", { class: "card", style: "padding:12px 14px;margin-top:8px;cursor:pointer" },
+        h("div", { style: "display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap" }, h("span", { style: "font-weight:700;font-size:14.5px;color:#2E2A20" }, mi.titre), h("span", { style: "font-size:12.5px;color:#9C7A2E;font-weight:700" }, et.emoji + " " + et.label)),
+        h("div", { style: "font-size:12.5px;color:#6B6355;margin-top:3px" }, entLib(ENT_TYPES, mi.type) + (Number(mi.montant) ? " · " + entEur(mi.montant) : "")));
+      c.addEventListener("click", () => { ENT_UI.m = mi.id; ENT_UI.sub = "resume"; dessiner(); }); zone.appendChild(c);
+    });
+    zone.appendChild(h("div", { style: "margin-top:8px" }, bs("+ Nouvelle mission", () => {
+      const titre = prompt("Titre de la mission (par exemple : Cohésion de l'équipe commerciale) ?"); if (!titre || !titre.trim()) return;
+      const mi = entNouvelleMission(titre.trim(), "cohesion"); e.missions.unshift(mi); maj(); ENT_UI.m = mi.id; ENT_UI.sub = "resume"; dessiner();
+    })));
+    const sup = h("button", { class: "btn-sm", style: "color:#A33;margin-top:22px" }, "Supprimer cette entreprise");
+    sup.addEventListener("click", () => { if (!confirm("Supprimer « " + e.nom + " » et toutes ses missions ? Pense à exporter une sauvegarde avant.")) return; D.entreprises = D.entreprises.filter(x => x.id !== e.id); maj(); ENT_UI.e = null; dessiner(); });
+    zone.appendChild(sup);
+  }
+
+  // ───── Fiche mission ─────
+  function vueMission(D, e, m) {
+    m.demande = m.demande || {}; m.diagnostic = m.diagnostic || { manager: {}, equipe: {} }; m.diagnostic.manager = m.diagnostic.manager || {}; m.diagnostic.equipe = m.diagnostic.equipe || {};
+    m.objectifs = m.objectifs || {}; m.methodo = m.methodo || {}; m.phases = m.phases || {}; m.actions = m.actions || []; m.seances = m.seances || [];
+    zone.appendChild(h("div", { style: "margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center" },
+      bs("← " + e.nom, () => { ENT_UI.m = null; dessiner(); }), h("span", { style: "font-size:18px;font-weight:700;color:#2E2A20" }, m.titre)));
+    const onglets = [["resume", "Résumé"], ["demande", "Demande"], ["diagnostic", "Diagnostic"], ["proposition", "Proposition"], ["deroule", "Déroulé"], ["actions", "Plan d'action"], ["seances", "Séances"]];
+    const bar = h("div", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:10px" });
+    onglets.forEach(([id, l]) => bar.appendChild(bs(l, () => { ENT_UI.sub = id; dessiner(); }, ENT_UI.sub === id))); zone.appendChild(bar);
+    const box = h("div", { class: "card", style: cardStyle + ";display:grid;gap:10px" }); zone.appendChild(box);
+    const sub = ENT_UI.sub;
+
+    if (sub === "resume") {
+      box.style.gridTemplateColumns = "repeat(auto-fit,minmax(220px,1fr))";
+      box.appendChild(entChamp("Titre", m.titre, v => { if (v.trim()) { m.titre = v.trim(); maj(); } }));
+      box.appendChild(entChamp("Type d'accompagnement", m.type, v => { m.type = v; maj(); dessiner(); }, { choix: ENT_TYPES.map(t => [t.id, t.label]) }));
+      if (m.type === "handicap") { const av = h("div", { style: "grid-column:1 / -1;background:#FFF8E6;border:1px solid #E8D49A;border-radius:8px;padding:8px 12px;font-size:12.5px;color:#5A5648;line-height:1.45" }, "Pour ce type de mission, ne note ni l'identité du salarié concerné ni son handicap : décris seulement les besoins d'organisation du travail et le rôle du manager."); box.appendChild(av); }
+      box.appendChild(entChamp("Étape", m.etape, v => { m.etape = v; maj(); dessiner(); }, { choix: ENT_ETAPES.map(t => [t.id, t.emoji + " " + t.label]) }));
+      box.appendChild(entChamp("Contact principal", m.contactId, v => { m.contactId = v; maj(); }, { choix: [["", "Non précisé"]].concat((e.contacts || []).map(c => [c.id, c.nom || "(sans nom)"])) }));
+      box.appendChild(entChamp("Lieu", m.lieu, v => { m.lieu = v; maj(); }, { placeholder: "Oise, Roissy, visioconférence…" }));
+      box.appendChild(entChamp("Nombre de participants", m.participants, v => { m.participants = v; maj(); }, { type: "number" }));
+      box.appendChild(entChamp("Début", m.debut, v => { m.debut = v; maj(); }, { type: "date" })); box.appendChild(entChamp("Fin", m.fin, v => { m.fin = v; maj(); }, { type: "date" }));
+      box.appendChild(entChamp("Montant (€)", m.montant, v => { m.montant = v === "" ? "" : Math.max(0, Number(v) || 0); maj(); }, { type: "number" }));
+      box.appendChild(entChamp("Paiement", m.paiement, v => { m.paiement = v; maj(); }, { choix: ENT_PAIEMENT }));
+      box.appendChild(entChamp("Date de paiement", m.datePaiement, v => { m.datePaiement = v; maj(); }, { type: "date" }));
+      const sup = h("button", { class: "btn-sm", style: "color:#A33;justify-self:start" }, "Supprimer cette mission");
+      sup.addEventListener("click", () => { if (!confirm("Supprimer cette mission ?")) return; e.missions = e.missions.filter(x => x.id !== m.id); maj(); ENT_UI.m = null; dessiner(); });
+      box.appendChild(sup);
+    } else if (sub === "demande") {
+      box.appendChild(entChamp("Contexte", m.demande.contexte, v => { m.demande.contexte = v; maj(); }, { lignes: 4, aide: "Situation de l'entreprise et de l'équipe, histoire récente." }));
+      box.appendChild(entChamp("Problème tel qu'il a été exprimé", m.demande.probleme, v => { m.demande.probleme = v; maj(); }, { lignes: 4 }));
+      box.appendChild(entChamp("Attentes du commanditaire", m.demande.attentes, v => { m.demande.attentes = v; maj(); }, { lignes: 3 }));
+    } else if (sub === "diagnostic") {
+      box.appendChild(h("p", { style: "font-size:12.5px;color:#6B6355;margin:0;line-height:1.45" }, "Grille d'après la fiche « Exemple de grille de diagnostic » de MHD Formation (07/2025). Chaque rubrique rappelle les points à explorer."));
+      [["manager", "Avec le manager"], ["equipe", "Avec l'équipe"]].forEach(([cle, titre]) => {
+        box.appendChild(h("h4", { style: "margin:8px 0 0;font-size:15px;color:#9C7A2E" }, titre));
+        ENT_DIAG[cle].forEach(r => box.appendChild(entChamp(r.titre, m.diagnostic[cle][r.id], v => { m.diagnostic[cle][r.id] = v; maj(); }, { lignes: 3, aide: r.aide })));
+      });
+    } else if (sub === "proposition") {
+      box.appendChild(h("p", { style: "font-size:12.5px;color:#6B6355;margin:0;line-height:1.45" }, "Plan-type d'après la fiche « Le plan de la proposition » de MHD Formation : demande, objectifs, méthodologie, programme, budget, intervenants. Le montant et les dates se remplissent dans l'onglet Résumé."));
+      box.appendChild(entChamp("But à atteindre", m.objectifs.but, v => { m.objectifs.but = v; maj(); }, { lignes: 3 }));
+      box.appendChild(entChamp("Critères d'évaluation du résultat", m.objectifs.criteres, v => { m.objectifs.criteres = v; maj(); }, { lignes: 3 }));
+      box.appendChild(entChamp("Modalités d'action", m.methodo.modalites, v => { m.methodo.modalites = v; maj(); }, { lignes: 3, aide: "Séminaire, séances individuelles, projets à conduire…" }));
+      box.appendChild(entChamp("Outils utilisés", m.methodo.outils, v => { m.methodo.outils = v; maj(); }, { lignes: 2 }));
+      box.appendChild(entChamp("Programme : étapes et calendrier", m.programme, v => { m.programme = v; maj(); }, { lignes: 5 }));
+      box.appendChild(entChamp("Conditions de paiement", m.conditions, v => { m.conditions = v; maj(); }, { lignes: 2 }));
+      box.appendChild(entChamp("Intervenants", m.intervenants, v => { m.intervenants = v; maj(); }));
+      const rb = h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" });
+      const aper = h("div", { style: "display:none;white-space:pre-wrap;background:#FFFDF7;border:1px solid #E4DAC0;border-radius:10px;padding:12px;font-size:13px;line-height:1.5" });
+      rb.appendChild(bs("Voir la proposition", () => { aper.textContent = entPropositionTexte(e, m); aper.style.display = aper.style.display === "none" ? "block" : "none"; }));
+      rb.appendChild(bs("Copier le texte", () => { try { navigator.clipboard.writeText(entPropositionTexte(e, m)); etat.textContent = "Proposition copiée."; } catch (err) { etat.textContent = "Copie impossible : ouvre l'aperçu et copie à la main."; } }));
+      rb.appendChild(bs("Ouvrir pour imprimer ou enregistrer en PDF", () => { const w = window.open("", "_blank"); if (!w) { etat.textContent = "Ton navigateur a bloqué l'ouverture : autorise les fenêtres pour ce site."; return; } w.document.open(); w.document.write(entPropositionHtml(e, m)); w.document.close(); }));
+      box.appendChild(rb); box.appendChild(aper);
+    } else if (sub === "deroule") {
+      box.appendChild(h("p", { style: "font-size:12.5px;color:#6B6355;margin:0;line-height:1.45" }, "Coche chaque phase une fois réalisée. Ces phases suivent le déroulé d'une intervention d'équipe."));
+      ENT_PHASES.forEach(p => {
+        const ph = m.phases[p.id] = m.phases[p.id] || { fait: false, date: "", note: "" };
+        const ligne = h("div", { style: "border-top:1px solid #EFE7D4;padding-top:8px" });
+        const cb = h("input", { type: "checkbox", style: "width:18px;height:18px;margin-right:8px;vertical-align:middle" }); cb.checked = !!ph.fait;
+        cb.addEventListener("change", () => { ph.fait = cb.checked; if (cb.checked && !ph.date) ph.date = new Date().toISOString().slice(0, 10); maj(); dessiner(); });
+        ligne.appendChild(h("label", { style: "font-weight:700;font-size:14px;color:#2E2A20;cursor:pointer" }, cb, p.titre + (ph.fait && ph.date ? "  ·  fait le " + ph.date.split("-").reverse().join("/") : "")));
+        ligne.appendChild(h("div", { style: "font-size:12.5px;color:#6B6355;margin:3px 0 6px;line-height:1.4" }, p.aide));
+        ligne.appendChild(entChamp("Notes", ph.note, v => { ph.note = v; maj(); }, { lignes: 2 })); box.appendChild(ligne);
+      });
+      box.appendChild(h("div", { style: "border-top:1px solid #EFE7D4;padding-top:8px;font-size:12.5px;color:#5A5648;line-height:1.5" }, h("b", {}, "Règles de fonctionnement proposées au démarrage : "), ENT_REGLES.join(" · ") + ". Elles se construisent avec le groupe."));
+    } else if (sub === "actions") {
+      box.appendChild(h("p", { style: "font-size:12.5px;color:#6B6355;margin:0;line-height:1.45" }, "Plan d'action daté et nominatif, avec points de suivi."));
+      m.actions.forEach(a => {
+        const l = h("div", { style: "display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;border-top:1px solid #EFE7D4;padding-top:8px" });
+        l.appendChild(entChamp("Action", a.action, v => { a.action = v; maj(); })); l.appendChild(entChamp("Responsable", a.responsable, v => { a.responsable = v; maj(); }));
+        l.appendChild(entChamp("Échéance", a.echeance, v => { a.echeance = v; maj(); }, { type: "date" }));
+        l.appendChild(entChamp("Statut", a.statut, v => { a.statut = v; maj(); }, { choix: [["a_faire", "À faire"], ["en_cours", "En cours"], ["fait", "Fait"]] }));
+        const sup = h("button", { class: "btn-sm", style: "color:#A33" }, "Supprimer"); sup.addEventListener("click", () => { m.actions = m.actions.filter(x => x.id !== a.id); maj(); dessiner(); }); l.appendChild(sup); box.appendChild(l);
+      });
+      box.appendChild(bs("+ Ajouter une action", () => { m.actions.push({ id: entId("a"), action: "", responsable: "", echeance: "", statut: "a_faire" }); maj(); dessiner(); }));
+    } else if (sub === "seances") {
+      const tot = m.seances.reduce((t, x) => t + (Number(x.minutes) || 0), 0);
+      box.appendChild(h("p", { style: "font-size:12.5px;color:#6B6355;margin:0" }, m.seances.length + " séance(s) · " + Math.floor(tot / 60) + " h " + String(tot % 60).padStart(2, "0") + " au total"));
+      m.seances.forEach(x => {
+        const l = h("div", { style: "display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;border-top:1px solid #EFE7D4;padding-top:8px" });
+        l.appendChild(entChamp("Date", x.date, v => { x.date = v; maj(); }, { type: "date" })); l.appendChild(entChamp("Durée (minutes)", x.minutes, v => { x.minutes = Math.max(0, Number(v) || 0); maj(); dessiner(); }, { type: "number" }));
+        l.appendChild(entChamp("Participants", x.participants, v => { x.participants = v; maj(); }, { placeholder: "Nombre ou groupe" })); l.appendChild(entChamp("Notes", x.note, v => { x.note = v; maj(); }, { lignes: 2 }));
+        const sup = h("button", { class: "btn-sm", style: "color:#A33" }, "Supprimer"); sup.addEventListener("click", () => { m.seances = m.seances.filter(y => y.id !== x.id); maj(); dessiner(); }); l.appendChild(sup); box.appendChild(l);
+      });
+      box.appendChild(bs("+ Ajouter une séance", () => { m.seances.push({ id: entId("s"), date: new Date().toISOString().slice(0, 10), minutes: 90, participants: "", note: "" }); maj(); dessiner(); }));
+    }
+  }
+  dessiner();
+  return wrap;
+}
+
 // ══════════════════════════════════════════
 //  NAVIGATION
 // ══════════════════════════════════════════
@@ -7161,6 +7513,7 @@ const TABS = [
   {id:"heures",       icon:"⏱️", label:"Journal d'heures",         pole:"Gestion", cat:"Finances"},
   {id:"journal",      icon:"📓", label:"Journal réflexif",          pole:"Gestion", cat:"Finances"},
   {id:"conformite",   icon:"🛡️", label:"Conformité (RGPD)",         pole:"Gestion", cat:"Finances"},
+  {id:"entreprises",  icon:"🏢", label:"Entreprises",              pole:"Gestion", cat:"Entreprises"},
   {id:"statistiques", icon:"📊", label:"Statistiques",             pole:"Gestion", cat:"Statistiques"},
   {id:"reglages",     icon:"⚙️", label:"Site internet & réglages", pole:"Gestion", cat:"Site internet"},
   {id:"notes",        icon:"◻", label:"Journal de bord",           pole:"Gestion", cat:"Administratif"},
@@ -10715,6 +11068,7 @@ function renderNow() {
   if (state.tab==="dashboard")    content = renderDashboard();
   else if (state.tab==="clients") content = renderClients();
   else if (state.tab==="pipeline") content = renderPipelineTab();
+  else if (state.tab==="entreprises") content = renderEntreprisesTab();
   else if (state.tab==="agenda") content = renderAgendaTab();
   else if (state.tab==="finances") content = renderFinancesTab();
   else if (state.tab==="heures") content = renderHeuresTab();
