@@ -6276,7 +6276,8 @@ function docRegistreHtml(ident) {
     ["Fiche d'accueil et orientation", "Réponses déclaratives : suivi médical ou psychologique, traitement, état actuel, orientations proposées. Données de santé", "Consentement explicite", "Coaché", "Google (Firebase)", A],
     ["Prise de rendez-vous en ligne et formulaire d'accueil du site", "Identité, coordonnées, motif de la demande", "Mesures précontractuelles", "Prospect", "Google (Firebase), Vercel", A],
     ["Journal d'heures et journal réflexif (stockés sur l'appareil du coach)", "Heures de pratique, notes professionnelles anonymisées", "Intérêt légitime (suivi de formation et de pratique)", "Coach", "Aucun (appareil du coach)", A],
-    ["Entreprises clientes (missions de coaching en entreprise, stockées sur l'appareil du coach)", "Nom, fonction, e-mail et téléphone professionnels des contacts ; contenu des missions (contexte, diagnostic d'équipe, plan d'action). Aucune donnée de santé ne doit y figurer", "Mesures précontractuelles et exécution du contrat", "Contacts professionnels des entreprises clientes", "Aucun (appareil du coach)", A]];
+    ["Entreprises clientes (missions de coaching en entreprise, stockées sur l'appareil du coach)", "Nom, fonction, e-mail et téléphone professionnels des contacts ; contenu des missions (contexte, diagnostic d'équipe, plan d'action). Aucune donnée de santé ne doit y figurer", "Mesures précontractuelles et exécution du contrat", "Contacts professionnels des entreprises clientes", "Aucun (appareil du coach)", A],
+    ["Appels d'offres (réponses aux consultations, stockées sur l'appareil du coach)", "Identité et références de l'acheteur, pièces et contenus de la réponse, notes. Aucune donnée de santé ne doit y figurer", "Mesures précontractuelles", "Acheteurs et leurs contacts professionnels", "Aucun (appareil du coach)", A]];
   return docEnveloppe("Registre des activités de traitement (brouillon)", "<h1>Registre des activités de traitement</h1><div>Brouillon à relire, compléter et valider par vos soins. Date de la version : " + bilanEsc(bilanDateFr(new Date().toISOString())) + "</div>"
     + '<div class="av"><b>Brouillon, pas un avis juridique.</b> Les mentions entre crochets sont à compléter. Un registre est requis dès que les traitements ne sont pas occasionnels ou portent sur des données sensibles (art. 30 du RGPD). Pour un avis, adressez-vous à un professionnel du droit ou à la CNIL.</div>'
     + "<h2>Responsable de traitement</h2><p>" + d.nom + "<br>SIRET : " + d.siret + "<br>Adresse : " + d.adresse + "<br>Contact : " + d.email + "</p><h2>Activités</h2><table><tr><th>Activité</th><th>Données</th><th>Base légale</th><th>Personnes</th><th>Destinataires / sous-traitants</th><th>Durée de conservation</th></tr>" + lignes.map(l => "<tr>" + l.map(x => "<td>" + bilanEsc(x) + "</td>").join("") + "</tr>").join("") + "</table>"
@@ -7491,6 +7492,341 @@ function renderEntreprisesTab() {
   return wrap;
 }
 
+// ═════════ APPELS D'OFFRES : répondre à une consultation (brouillon, hub de test) ═════════
+// Données stockées sur l'appareil. Utilise les assistants du module Entreprises (entChamp, entTxt, entTab, entId, entEur).
+const AO_STATUTS = [["veille", "🔭 Veille"], ["gonogo", "⚖️ Go / No-go"], ["preparation", "✏️ En préparation"], ["depose", "📤 Déposé"], ["gagne", "🏆 Gagné"], ["perdu", "📉 Perdu"], ["abandonne", "⏸️ Abandonné"]];
+const AO_ACHETEURS = [["", "Non précisé"], ["etat", "État ou autorité centrale"], ["collectivite", "Collectivité, établissement public ou autre acheteur public"], ["entite", "Entité adjudicatrice (eau, énergie, transports, postes)"], ["prive", "Acheteur privé"]];
+const AO_ETATS_PIECE = [["a_faire", "À faire"], ["en_cours", "En cours"], ["pret", "Prête"], ["na", "Non demandée"]];
+const AO_PIECES = [
+  { id: "dc1", groupe: "Candidature", titre: "Lettre de candidature et déclaration sur l'honneur (DC1) ou DUME", aide: "Le DUME (document unique de marché européen) est facultatif, mais l'acheteur ne peut pas refuser une candidature présentée sous cette forme." },
+  { id: "dc2", groupe: "Candidature", titre: "Déclaration du candidat (DC2) ou rubriques du DUME sur les capacités", aide: "Ne fournir que les renseignements demandés par l'acheteur dans le règlement de la consultation." },
+  { id: "honneur", groupe: "Candidature", titre: "Déclaration sur l'honneur : aucune interdiction de soumissionner", aide: "Incluse dans le DC1 ou le DUME." },
+  { id: "existence", groupe: "Candidature", titre: "Justificatif d'existence légale (extrait Kbis, avis de situation Sirene ou équivalent)", aide: "Si demandé." },
+  { id: "assurance", groupe: "Candidature", titre: "Attestation d'assurance responsabilité civile professionnelle en cours de validité", aide: "Fréquemment demandée." },
+  { id: "ca", groupe: "Candidature", titre: "Chiffre d'affaires des derniers exercices disponibles", aide: "Si demandé. Une entreprise récente fournit ce qui est disponible." },
+  { id: "references", groupe: "Candidature", titre: "Références de prestations similaires", aide: "Si demandées : indiquer le client, l'objet, la période et un contact." },
+  { id: "cv", groupe: "Candidature", titre: "CV et qualifications des intervenants", aide: "Si demandés." },
+  { id: "pouvoir", groupe: "Candidature", titre: "Pouvoir de la personne habilitée à engager l'entreprise", aide: "Si demandé." },
+  { id: "attestations", groupe: "Candidature", titre: "Attestations fiscale et sociale", aide: "À fournir seulement si le règlement les demande. Un candidat qui établit un DUME en ligne n'a pas à les transmettre (source : Entreprendre Service Public)." },
+  { id: "ae", groupe: "Offre", titre: "Acte d'engagement daté et signé", aide: "Pièce contractuelle du marché." },
+  { id: "memoire", groupe: "Offre", titre: "Mémoire technique (ou note méthodologique)", aide: "Rédigé dans l'onglet Mémoire technique." },
+  { id: "prix", groupe: "Offre", titre: "Pièces financières : bordereau de prix, décomposition du prix ou équivalent", aide: "Préparées dans l'onglet Prix. Utiliser le modèle de l'acheteur s'il en fournit un." },
+  { id: "ccap", groupe: "Offre", titre: "CCAP, CCTP et autres pièces contractuelles à accepter ou parapher", aide: "Selon le règlement de la consultation." },
+  { id: "planning", groupe: "Offre", titre: "Planning prévisionnel", aide: "Si demandé." },
+  { id: "annexes", groupe: "Offre", titre: "Annexes demandées (protection des données, développement durable, etc.)", aide: "Selon le règlement de la consultation." }
+];
+const AO_GONOGO = [
+  { id: "expertise", titre: "Le besoin correspond à mon expertise" },
+  { id: "acheteur", titre: "Je connais l'acheteur ou le contexte" },
+  { id: "delais", titre: "Je peux tenir les délais et le calendrier demandés" },
+  { id: "budget", titre: "Le budget et la rentabilité sont acceptables" },
+  { id: "pieces", titre: "Je peux fournir les pièces demandées (références, assurance, chiffre d'affaires)" },
+  { id: "criteres", titre: "Les critères de choix me sont favorables (valeur technique plutôt que prix seul)" },
+  { id: "temps", titre: "Le temps de réponse est raisonnable au regard du gain possible" }
+];
+// Plan du mémoire d'après la fiche MHD Formation « Le plan de la proposition », complété pour une consultation.
+const AO_MEMOIRE = [
+  { id: "besoin", titre: "Le contexte de la demande", aide: "L'organisation, sa situation et ce qui motive la consultation, avec tes mots." },
+  { id: "eclairage", titre: "Notre éclairage sur la demande", aide: "Attentes de l'acheteur, personnes concernées, enjeux. Montre que tu as compris la demande, y compris ce qu'elle laisse entendre." },
+  { id: "objectifs", titre: "Objectifs et critères d'évaluation du résultat", aide: "But à atteindre et façon de mesurer qu'il est atteint." },
+  { id: "methode", titre: "Méthodologie proposée", aide: "Plan d'animation, outils, rythme d'apprentissage (par exemple : découverte, apport théorique, expérimentation, transposition dans le quotidien professionnel, suivi du plan d'action)." },
+  { id: "format", titre: "Format proposé et planning", aide: "Nombre de sessions et de participants, jours d'animation et de préparation, découpage, déroulé de chaque module." },
+  { id: "moyens", titre: "Intervenant et moyens", aide: "Qui intervient, avec quelle expérience, quels moyens matériels." },
+  { id: "references", titre: "Références", aide: "Prestations similaires déjà réalisées." },
+  { id: "suivi", titre: "Suivi, évaluation et qualité", aide: "Points de suivi, bilan avec l'acheteur, évaluation par les participants." },
+  { id: "rgpd", titre: "Confidentialité et protection des données", aide: "Ce qui reste confidentiel, ce qui est transmis à l'acheteur, gestion des données personnelles." },
+  { id: "difference", titre: "Pourquoi nous choisir", aide: "Ce qui te distingue, en lien direct avec les critères de jugement." }
+];
+const AO_ANALYSE = [
+  ["explicite", "Demande explicite : ce que l'acheteur écrit", "Deux grandes familles : traiter une difficulté (rôles flous, tensions, information qui circule mal, manque d'initiative…) ou améliorer l'existant (bon démarrage d'un groupe, fonctionnement d'un groupe qui va bien)."],
+  ["implicite", "Demande implicite : ce qu'il attend sans le dire (hypothèse)", "Elle peut se situer à plusieurs niveaux, ce qui est normal. Vérifie qu'elle est compatible avec la demande explicite."],
+  ["latente", "Demande latente : le problème réel possible (hypothèse)", "La cause profonde des symptômes, dont personne n'est vraiment conscient au départ. À vérifier avec l'acheteur plutôt qu'à affirmer."],
+  ["objet", "Objet du marché et lots"], ["duree", "Durée, reconductions"], ["lieu", "Lieu d'exécution"], ["visite", "Visite ou réunion préalable obligatoire ?"],
+  ["validite", "Durée de validité des offres"], ["remise", "Mode de remise (plateforme, signature électronique, format des fichiers)"], ["variantes", "Variantes ou options autorisées ?"],
+  ["questions", "Questions à poser à l'acheteur", "Questionnaire de cadrage MHD : Qui ? Quand ? Quoi ? Où ? Comment ? Quelles difficultés, et dans quel ordre de priorité ? Quel impact (pour l'équipe, l'entreprise, les clients) ? Qu'a-t-on déjà tenté ? Comment voudriez-vous que ce soit ? Qu'est-ce qui vous ferait dire que le problème est réglé ? Pour quel résultat (précis, mesurable) ? Les questions se posent par écrit avant la date limite de l'acheteur."]
+];
+const AO_BANQUE_DEFAUT = [
+  { id: "b_presentation", titre: "Présentation de l'intervenant", texte: "Julien Tieufri, coach professionnel indépendant. Champion de France de basket fauteuil, il a travaillé pendant vingt ans au service technique du leader européen du cinéma (maîtrise du matériel, qualité de projection, sécurité incendie et sécurité des personnes), avant de se consacrer au coaching." },
+  { id: "b_methode", titre: "Approche", texte: "Les séances s'appuient sur des entretiens structurés (objectif, motivation, résolution de problème) et sur la communication non violente. Le sujet peut être le leadership, l'équipe ou la neurodiversité : la méthode reste la même." },
+  { id: "b_types", titre: "Les quatre types de coaching d'équipe", texte: "Construction d'équipe (équipe en cours de constitution), coaching d'équipe (équipe qui fonctionne et veut progresser), cohésion d'équipe (relations abîmées, tensions ou conflits), consistance d'équipe (organisation à repenser, par exemple en créant des responsables de service)." },
+  { id: "b_deroule", titre: "Déroulé d'une intervention d'équipe", texte: "1. Préparation : rencontre avec le dirigeant ou le manager, échanges possibles avec les participants. 2. Démarrage : présentations, attentes de chacun, règles de fonctionnement. 3. État des lieux : situation actuelle, situation souhaitée, écart. 4. Plan d'action : plan daté, avec des responsables, et points de suivi." },
+  { id: "b_rythme", titre: "Rythme d'apprentissage d'un module", texte: "Chaque module suit un rythme : découverte par l'expérience (supports souvent ludiques), apport théorique qui organise ce qui a été découvert, expérimentation si besoin, transposition dans le quotidien professionnel avec des cas concrets, puis suivi du plan d'action au début de la session suivante." },
+  { id: "b_suivi", titre: "Suivi et évaluation", texte: "Le plan d'action est daté et nominatif, avec des points de suivi. Un bilan est réalisé avec le commanditaire au regard des critères d'évaluation définis au départ, avec des séances supplémentaires possibles pour mettre à jour le plan." },
+  { id: "b_confidentialite", titre: "Confidentialité (à valider)", texte: "Le contenu des échanges reste entre le salarié et le coach. Avant de commencer, un accord écrit précise ce qui peut être transmis à l'entreprise, par exemple l'avancement général ou les objectifs atteints." },
+  { id: "b_zone", titre: "Zone d'intervention", texte: "Interventions sur site dans l'Oise, à Roissy et dans ses alentours, ou en visioconférence partout en France." },
+  { id: "b_handicap", titre: "Accompagnement d'un manager : collaborateur reconnu travailleur handicapé", texte: "Accompagnement du manager pour suivre au quotidien, intégrer dans l'équipe et trouver les bons gestes, dans le respect de la confidentialité : la personne décide ce qu'elle partage et avec qui, et l'on parle de ses besoins pour travailler plutôt que de son diagnostic." }
+];
+// ───── Calculs (testés) ─────
+function aoProcedure(type, montant) {
+  const m = Number(montant);
+  if (type === "prive") return "Acheteur privé : les règles de la commande publique ne s'appliquent pas. Suivez le règlement de la consultation de l'acheteur.";
+  if (!type) return "Choisissez le type d'acheteur et indiquez le montant estimé pour obtenir une indication de procédure.";
+  if (!isFinite(m) || m <= 0) return "Indiquez le montant estimé (€ HT) pour obtenir une indication de procédure.";
+  const formalise = type === "etat" ? 140000 : type === "collectivite" ? 216000 : 432000;
+  if (m < 60000) return "Moins de 60 000 € HT : sous le seuil de dispense de publicité et de mise en concurrence (60 000 € HT pour les services depuis le 1er avril 2026). L'acheteur peut vous consulter directement, sans publicité obligatoire.";
+  if (m <= formalise) return "De 60 000 € HT à " + entEur(formalise) + " HT : procédure adaptée. L'acheteur fixe librement les modalités de la consultation.";
+  return "Plus de " + entEur(formalise) + " HT : procédure formalisée (règles européennes), plus encadrée et plus longue.";
+}
+function aoGoNoGo(scores) {
+  let total = 0, evalues = 0;
+  AO_GONOGO.forEach(c => { const v = scores && scores[c.id]; if (v === 0 || v === 1 || v === 2) { total += v; evalues++; } });
+  const max = AO_GONOGO.length * 2;
+  let avis = "Évalue les critères pour obtenir un avis.";
+  if (evalues === AO_GONOGO.length) avis = total >= 11 ? "Go conseillé" : total >= 7 ? "À discuter" : "No-go conseillé";
+  else if (evalues > 0) avis = evalues + " critère(s) sur " + AO_GONOGO.length + " évalué(s)";
+  return { total: total, max: max, evalues: evalues, avis: avis };
+}
+function aoPrix(lignes, tva) {
+  const ht = (lignes || []).reduce((t, l) => t + (Number(l.jours) || 0) * (Number(l.tarif) || 0) + (Number(l.frais) || 0), 0);
+  const taux = Math.max(0, Math.min(100, Number(tva) || 0));
+  return { ht: ht, tva: ht * taux / 100, ttc: ht * (1 + taux / 100) };
+}
+function aoSimulation(prixNotre, prixMin, poidsPrix, noteTech) {
+  const pn = Number(prixNotre), pm = Number(prixMin), wp = Math.max(0, Math.min(100, Number(poidsPrix) || 0)), nt = Number(noteTech);
+  if (!(pn > 0) || !(pm > 0) || !isFinite(nt)) return null;
+  const notePrix = Math.min(100, 100 * pm / pn), total = (wp * notePrix + (100 - wp) * Math.max(0, Math.min(100, nt))) / 100;
+  return { notePrix: notePrix, total: total };
+}
+function aoLimite(a) { if (!a || !a.dateLimite) return null; const d = new Date(a.dateLimite + "T" + (a.heureLimite || "12:00")); return isNaN(d) ? null : d; }
+function aoJours(a, maintenant) { const d = aoLimite(a); if (!d) return null; return Math.ceil((d.getTime() - (maintenant === undefined ? Date.now() : maintenant)) / 86400000); }
+function aoPiecesBilan(a) {
+  let demandees = 0, pretes = 0;
+  AO_PIECES.forEach(p => { const e = (a.pieces[p.id] || {}).etat || "a_faire"; if (e !== "na") { demandees++; if (e === "pret") pretes++; } });
+  (a.extras || []).forEach(x => { if (x.etat !== "na") { demandees++; if (x.etat === "pret") pretes++; } });
+  return { demandees: demandees, pretes: pretes };
+}
+// ───── Données, normalisation défensive ─────
+const AO_ID_STATUTS = AO_STATUTS.map(s => s[0]), AO_ID_ACHETEURS = AO_ACHETEURS.map(s => s[0]), AO_ID_ETATS = AO_ETATS_PIECE.map(s => s[0]);
+const aoNum = (v, min, max) => { const n = Number(v); if (v === "" || v === null || v === undefined || !isFinite(n)) return ""; return Math.max(min, Math.min(max, n)); };
+function aoNouveau(titre) {
+  return { id: entId("ao"), titre: titre, acheteur: "", reference: "", lien: "", source: "", typeAcheteur: "", montantEstime: "", statut: "veille", dateLimite: "", heureLimite: "", dateQuestions: "", notes: "",
+    gonogo: { scores: {}, decision: "", note: "" }, pieces: {}, extras: [], analyse: {}, criteres: [], memoire: {}, prix: { lignes: [], tva: 0, prixMin: "", poidsPrix: 40, noteTech: "" }, suivi: { note: "", rang: "", motif: "", enseignements: "", debrief: false }, creeLe: new Date().toISOString() };
+}
+function aoNormAO(x) {
+  const b = aoNouveau(entTxt(x.titre).trim() || "Sans titre");
+  b.id = entTxt(x.id) || b.id;
+  ["acheteur", "reference", "lien", "source", "dateLimite", "heureLimite", "dateQuestions", "notes", "creeLe"].forEach(k => { if (x[k] !== undefined && x[k] !== null) b[k] = entTxt(x[k]); });
+  b.statut = AO_ID_STATUTS.indexOf(x.statut) > -1 ? x.statut : "veille"; b.typeAcheteur = AO_ID_ACHETEURS.indexOf(x.typeAcheteur) > -1 ? x.typeAcheteur : "";
+  b.montantEstime = aoNum(x.montantEstime, 0, 1e12);
+  const g = x.gonogo && typeof x.gonogo === "object" ? x.gonogo : {};
+  AO_GONOGO.forEach(c => { const v = g.scores && typeof g.scores === "object" ? g.scores[c.id] : undefined; if (v === 0 || v === 1 || v === 2) b.gonogo.scores[c.id] = v; });
+  b.gonogo.decision = g.decision === "go" || g.decision === "nogo" ? g.decision : ""; b.gonogo.note = entTxt(g.note);
+  const pc = x.pieces && typeof x.pieces === "object" ? x.pieces : {};
+  AO_PIECES.forEach(p => { const q = pc[p.id]; if (q && typeof q === "object") b.pieces[p.id] = { etat: AO_ID_ETATS.indexOf(q.etat) > -1 ? q.etat : "a_faire", note: entTxt(q.note) }; });
+  b.extras = entTab(x.extras).map(e => ({ id: entTxt(e.id) || entId("x"), label: entTxt(e.label), etat: AO_ID_ETATS.indexOf(e.etat) > -1 ? e.etat : "a_faire" }));
+  const an = x.analyse && typeof x.analyse === "object" ? x.analyse : {}; AO_ANALYSE.forEach(([k]) => { if (an[k] !== undefined && an[k] !== null) b.analyse[k] = entTxt(an[k]); });
+  b.criteres = entTab(x.criteres).map(c => ({ id: entTxt(c.id) || entId("k"), libelle: entTxt(c.libelle), poids: aoNum(c.poids, 0, 100), type: ["technique", "prix", "autre"].indexOf(c.type) > -1 ? c.type : "technique" }));
+  const me = x.memoire && typeof x.memoire === "object" ? x.memoire : {}; AO_MEMOIRE.forEach(s => { if (me[s.id] !== undefined && me[s.id] !== null) b.memoire[s.id] = entTxt(me[s.id]); });
+  const pr = x.prix && typeof x.prix === "object" ? x.prix : {};
+  b.prix.lignes = entTab(pr.lignes).map(l => ({ id: entTxt(l.id) || entId("l"), libelle: entTxt(l.libelle), jours: aoNum(l.jours, 0, 1e6), tarif: aoNum(l.tarif, 0, 1e9), frais: aoNum(l.frais, 0, 1e9) }));
+  b.prix.tva = aoNum(pr.tva, 0, 100) === "" ? 0 : aoNum(pr.tva, 0, 100); b.prix.prixMin = aoNum(pr.prixMin, 0, 1e12);
+  const pp = aoNum(pr.poidsPrix, 0, 100); b.prix.poidsPrix = pp === "" ? 40 : pp; b.prix.noteTech = aoNum(pr.noteTech, 0, 100);
+  const su = x.suivi && typeof x.suivi === "object" ? x.suivi : {}; ["note", "rang", "motif", "enseignements"].forEach(k => { b.suivi[k] = entTxt(su[k]); }); b.suivi.debrief = su.debrief === true;
+  return b;
+}
+function aoNormaliser(v) {
+  const o = v && typeof v === "object" ? v : {};
+  const init = o.banqueInit === true;
+  return { ao: entTab(o.ao).map(aoNormAO), banqueInit: true, derniereSauvegarde: entTxt(o.derniereSauvegarde),
+    banque: init ? entTab(o.banque).map(t => ({ id: entTxt(t.id) || entId("b"), titre: entTxt(t.titre), texte: entTxt(t.texte) })) : AO_BANQUE_DEFAUT.map(t => ({ id: t.id, titre: t.titre, texte: t.texte })) };
+}
+const AOStore = {
+  cle: "cs4-ao-v1", _c: null, erreur: false,
+  lire() { if (this._c) return this._c; let v = null; try { v = JSON.parse(localStorage.getItem(this.cle) || "null"); } catch (e) {} this._c = aoNormaliser(v); return this._c; },
+  ecrire() { try { localStorage.setItem(this.cle, JSON.stringify(this.lire())); this.erreur = false; } catch (e) { this.erreur = true; } return !this.erreur; }
+};
+window.addEventListener("storage", ev => { if (ev.key === AOStore.cle || ev.key === null) AOStore._c = null; });
+function aoMemoireSections(a) { const v = x => (x && String(x).trim()) ? String(x).trim() : "À compléter"; return AO_MEMOIRE.map(s => [s.titre, v(a.memoire[s.id])]); }
+function aoMemoireTexte(a) { let t = "MÉMOIRE TECHNIQUE\n" + a.titre + (a.acheteur ? "\nAcheteur : " + a.acheteur : "") + (a.reference ? "\nRéférence : " + a.reference : "") + "\n"; aoMemoireSections(a).forEach(([ti, tx]) => { t += "\n" + ti.toUpperCase() + "\n" + tx + "\n"; }); return t; }
+function aoMemoireHtml(a) {
+  const x = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  let b = "<h1>Mémoire technique</h1><p class='sous'>" + x(a.titre) + (a.acheteur ? "<br>Acheteur : " + x(a.acheteur) : "") + (a.reference ? "<br>Référence : " + x(a.reference) : "") + "</p>";
+  aoMemoireSections(a).forEach(([ti, tx]) => { b += "<h2>" + x(ti) + "</h2><p>" + x(tx).replace(/\n/g, "<br>") + "</p>"; });
+  return "<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><title>Mémoire technique " + x(a.titre) + "</title><style>body{font-family:Georgia,serif;color:#2E2A20;max-width:720px;margin:40px auto;padding:0 24px;line-height:1.6}h1{font-size:26px;margin-bottom:4px}h2{font-size:17px;border-bottom:1px solid #C9B896;padding-bottom:4px;margin-top:26px}.sous{color:#6B6355}@media print{body{margin:0}}</style></head><body>" + b + "</body></html>";
+}
+const AO_UI = { a: null, sub: "resume", banque: false };
+function renderAppelsOffresTab() {
+  const wrap = h("div", { class: "page-wrap" }), zone = h("div", {});
+  const etat = h("span", { id: "ao-etat", style: "font-size:12px;color:#6B6355" }, "");
+  const maj = () => { const ok = AOStore.ecrire(); etat.textContent = ok ? "Enregistré sur cet appareil à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "⚠ Enregistrement impossible sur cet appareil : exporte une sauvegarde."; etat.style.color = ok ? "#6B6355" : "#B26A00"; };
+  const cardStyle = "padding:14px 16px;margin-top:12px";
+  const bs = (txt, fn, actif) => { const b = h("button", { class: "btn-sm", style: actif ? "background:#9C7A2E;color:#fff" : "" }, txt); b.addEventListener("click", fn); return b; };
+  const note = (txt) => h("p", { style: "font-size:12.5px;color:#6B6355;margin:0;line-height:1.45" }, txt);
+  wrap.appendChild(h("h3", { style: "font-size:20px;color:#2E2A20;font-weight:600;margin:0 0 4px;font-style:italic" }, "Appels d'offres"));
+  wrap.appendChild(h("p", { style: "color:#6B6355;font-size:13px;margin:0 0 8px;line-height:1.45" }, "Prépare tes réponses aux consultations : décision, pièces à fournir, mémoire technique, prix et suivi."));
+  wrap.appendChild(h("div", { class: "card", style: "padding:10px 14px;background:#FFF8E6;border-color:#E8D49A;font-size:12.5px;color:#5A5648;line-height:1.45" },
+    "Le règlement de la consultation de chaque acheteur fait foi : cet outil t'aide à t'organiser, il ne remplace pas la lecture du dossier ni un conseil juridique. Les données restent sur cet appareil : pense à exporter une sauvegarde."));
+  wrap.appendChild(h("div", { style: "margin-top:6px" }, etat)); wrap.appendChild(zone);
+
+  function dessiner() {
+    zone.innerHTML = ""; const D = AOStore.lire();
+    if (AO_UI.banque) return vueBanque(D);
+    const a = D.ao.find(x => x.id === AO_UI.a) || null;
+    if (!a) { AO_UI.a = null; return vueListe(D); }
+    return vueAO(D, a);
+  }
+  function badge(a) {
+    const j = aoJours(a), actif = ["veille", "gonogo", "preparation"].indexOf(a.statut) > -1;
+    if (j === null) return h("span", { style: "font-size:12px;color:#6B6355" }, "Échéance non renseignée");
+    const txt = j < 0 ? "Échéance dépassée" : j === 0 ? "Aujourd'hui" : "J-" + j, urgent = actif && j <= 3;
+    return h("span", { style: "font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:" + (urgent ? "#FDE8E0" : "#EFE7D4") + ";color:" + (urgent ? "#A33" : "#5A5648") }, txt + " · " + a.dateLimite.split("-").reverse().join("/") + (a.heureLimite ? " " + a.heureLimite : ""));
+  }
+  // ───── Liste ─────
+  function vueListe(D) {
+    const cnt = id => D.ao.filter(x => x.statut === id).length, gagnes = cnt("gagne"), perdus = cnt("perdu");
+    const urgent = D.ao.filter(x => ["veille", "gonogo", "preparation"].indexOf(x.statut) > -1 && aoJours(x) !== null && aoJours(x) >= 0 && aoJours(x) <= 7).length;
+    const caGagne = D.ao.filter(x => x.statut === "gagne").reduce((t, x) => t + aoPrix(x.prix.lignes, x.prix.tva).ht, 0);
+    const k = h("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-top:12px" });
+    [["En veille", cnt("veille") + cnt("gonogo")], ["En préparation", cnt("preparation")], ["À déposer sous 7 j", urgent], ["Déposés", cnt("depose")], ["Gagnés", gagnes], ["Taux de réussite", (gagnes + perdus) ? Math.round(100 * gagnes / (gagnes + perdus)) + " %" : "–"], ["Offres gagnées (HT)", entEur(caGagne)]].forEach(([l, v]) =>
+      k.appendChild(h("div", { class: "card", style: "padding:10px 8px;text-align:center" }, h("div", { style: "font-size:19px;font-weight:800;color:#9C7A2E" }, String(v)), h("div", { style: "font-size:12px;color:#5A5648" }, l))));
+    zone.appendChild(k);
+    const barre = h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:14px" });
+    const ajout = h("button", { class: "btn" }, "+ Nouvel appel d'offres");
+    ajout.addEventListener("click", () => { const t = prompt("Titre de la consultation ?"); if (!t || !t.trim()) return; const a = aoNouveau(t.trim()); D.ao.unshift(a); maj(); AO_UI.a = a.id; AO_UI.sub = "resume"; dessiner(); });
+    barre.appendChild(ajout); barre.appendChild(bs("Banque de textes", () => { AO_UI.banque = true; dessiner(); }));
+    barre.appendChild(bs("Exporter une sauvegarde", () => {
+      const mnt = new Date().toISOString(), blob = new Blob([JSON.stringify({ version: 1, exporteLe: mnt, ao: D.ao, banque: D.banque, banqueInit: true }, null, 2)], { type: "application/json" });
+      const l = h("a", { href: URL.createObjectURL(blob), download: "appels-offres-" + mnt.slice(0, 10) + ".json" }); document.body.appendChild(l); l.click(); l.remove(); D.derniereSauvegarde = mnt; maj(); dessiner();
+    }));
+    const fi = h("input", { type: "file", accept: "application/json,.json", style: "display:none" });
+    fi.addEventListener("change", () => {
+      const f = fi.files && fi.files[0]; if (!f) return; const r = new FileReader();
+      r.onload = () => { try {
+        const j = JSON.parse(String(r.result)); if (!j || !Array.isArray(j.ao)) throw new Error("format"); const n = aoNormaliser(j);
+        if (!confirm("Importer " + n.ao.length + " appel(s) d'offres ? Ceux qui ont le même identifiant seront remplacés, les autres sont conservés.")) return;
+        const par = new Map(); n.ao.forEach(x => par.set(x.id, x)); D.ao = D.ao.filter(x => !par.has(x.id)).concat(Array.from(par.values()));
+        if (j.banqueInit === true) { const ids = new Map(); D.banque.concat(n.banque).forEach(t => ids.set(t.id, t)); D.banque = Array.from(ids.values()); } maj(); dessiner();
+      } catch (err) { alert("Ce fichier n'est pas une sauvegarde d'appels d'offres valide."); } };
+      r.readAsText(f);
+    });
+    barre.appendChild(bs("Importer une sauvegarde", () => fi.click())); barre.appendChild(fi); zone.appendChild(barre);
+    if (D.ao.length) {
+      const dsv = D.derniereSauvegarde ? new Date(D.derniereSauvegarde) : null, jours = dsv && !isNaN(dsv) ? Math.floor((Date.now() - dsv.getTime()) / 86400000) : null, alerte = jours === null || jours > 30;
+      zone.appendChild(h("div", { id: "ao-sauvegarde", style: "font-size:12.5px;margin-top:8px;color:" + (alerte ? "#B26A00" : "#6B6355") }, jours === null ? "⚠ Aucune sauvegarde exportée pour le moment : exporte-en une pour ne rien perdre si cet appareil est réinitialisé." : (alerte ? "⚠ " : "") + "Dernière sauvegarde exportée il y a " + jours + " jour(s)" + (alerte ? " : pense à en refaire une." : ".")));
+    } else { zone.appendChild(h("div", { class: "card", style: cardStyle + ";color:#6B6355;font-size:13.5px" }, "Aucun appel d'offres pour le moment. Ajoute le premier avec « Nouvel appel d'offres ».")); return; }
+    const actifs = D.ao.filter(x => ["veille", "gonogo", "preparation", "depose"].indexOf(x.statut) > -1).sort((p, q) => { const a = aoLimite(p), b = aoLimite(q); return (a ? a.getTime() : 9e15) - (b ? b.getTime() : 9e15); });
+    const clos = D.ao.filter(x => actifs.indexOf(x) < 0);
+    [["À traiter, par échéance", actifs], ["Clôturés", clos]].forEach(([titre, liste]) => {
+      if (!liste.length) return; zone.appendChild(h("h4", { style: "margin:16px 0 0;font-size:15px;color:#2E2A20" }, titre));
+      liste.forEach(a => { const st = AO_STATUTS.find(s => s[0] === a.statut);
+        const c = h("div", { class: "card", style: "padding:12px 14px;margin-top:8px;cursor:pointer" }, h("div", { style: "display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap" }, h("span", { style: "font-weight:700;font-size:14.5px;color:#2E2A20" }, a.titre), h("span", { style: "font-size:12.5px;color:#9C7A2E;font-weight:700" }, st ? st[1] : "")),
+          h("div", { style: "font-size:12.5px;color:#6B6355;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center" }, h("span", {}, a.acheteur || "Acheteur non renseigné"), badge(a)));
+        c.addEventListener("click", () => { AO_UI.a = a.id; AO_UI.sub = "resume"; dessiner(); }); zone.appendChild(c); });
+    });
+  }
+  // ───── Banque de textes ─────
+  function vueBanque(D) {
+    zone.appendChild(h("div", { style: "margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center" }, bs("← Appels d'offres", () => { AO_UI.banque = false; dessiner(); }), h("span", { style: "font-size:18px;font-weight:700;color:#2E2A20" }, "Banque de textes")));
+    zone.appendChild(note("Textes réutilisables dans tes mémoires techniques. Relis-les et adapte-les : ils t'appartiennent."));
+    D.banque.forEach(t => {
+      const c = h("div", { class: "card", style: cardStyle + ";display:grid;gap:8px" });
+      c.appendChild(entChamp("Titre", t.titre, v => { t.titre = v; maj(); })); c.appendChild(entChamp("Texte", t.texte, v => { t.texte = v; maj(); }, { lignes: 4 }));
+      const s = h("button", { class: "btn-sm", style: "color:#A33;justify-self:start" }, "Supprimer ce texte"); s.addEventListener("click", () => { if (!confirm("Supprimer ce texte ?")) return; D.banque = D.banque.filter(x => x.id !== t.id); maj(); dessiner(); }); c.appendChild(s); zone.appendChild(c);
+    });
+    zone.appendChild(h("div", { style: "margin-top:8px" }, bs("+ Ajouter un texte", () => { D.banque.push({ id: entId("b"), titre: "", texte: "" }); maj(); dessiner(); })));
+  }
+  // ───── Fiche d'un appel d'offres ─────
+  function vueAO(D, a) {
+    zone.appendChild(h("div", { style: "margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center" }, bs("← Tous les appels d'offres", () => { AO_UI.a = null; dessiner(); }), h("span", { style: "font-size:18px;font-weight:700;color:#2E2A20" }, a.titre), badge(a)));
+    const onglets = [["resume", "Résumé"], ["analyse", "Analyse"], ["gonogo", "Go / No-go"], ["pieces", "Pièces"], ["memoire", "Mémoire technique"], ["prix", "Prix"], ["suivi", "Suivi"]];
+    const bar = h("div", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:10px" }); onglets.forEach(([id, l]) => bar.appendChild(bs(l, () => { AO_UI.sub = id; dessiner(); }, AO_UI.sub === id))); zone.appendChild(bar);
+    const box = h("div", { class: "card", style: cardStyle + ";display:grid;gap:10px;grid-template-columns:minmax(0,1fr)" }); zone.appendChild(box); const sub = AO_UI.sub;
+    if (sub === "resume") {
+      box.style.gridTemplateColumns = "repeat(auto-fit,minmax(220px,1fr))";
+      box.appendChild(entChamp("Titre", a.titre, v => { if (v.trim()) { a.titre = v.trim(); maj(); } }));
+      box.appendChild(entChamp("Acheteur", a.acheteur, v => { a.acheteur = v; maj(); }));
+      box.appendChild(entChamp("Référence de la consultation", a.reference, v => { a.reference = v; maj(); }));
+      box.appendChild(entChamp("Plateforme ou source", a.source, v => { a.source = v; maj(); }, { placeholder: "Plateforme de l'acheteur, BOAMP, PLACE…" }));
+      box.appendChild(entChamp("Statut", a.statut, v => { a.statut = v; maj(); dessiner(); }, { choix: AO_STATUTS }));
+      box.appendChild(entChamp("Type d'acheteur", a.typeAcheteur, v => { a.typeAcheteur = v; maj(); dessiner(); }, { choix: AO_ACHETEURS }));
+      box.appendChild(entChamp("Montant estimé (€ HT)", a.montantEstime, v => { a.montantEstime = aoNum(v, 0, 1e12); maj(); dessiner(); }, { type: "number" }));
+      box.appendChild(entChamp("Date limite de remise", a.dateLimite, v => { a.dateLimite = v; maj(); dessiner(); }, { type: "date" }));
+      box.appendChild(entChamp("Heure limite", a.heureLimite, v => { a.heureLimite = v; maj(); dessiner(); }, { type: "time" }));
+      box.appendChild(entChamp("Date limite des questions à l'acheteur", a.dateQuestions, v => { a.dateQuestions = v; maj(); }, { type: "date" }));
+      const lien = entChamp("Lien vers la consultation", a.lien, v => { a.lien = v; maj(); dessiner(); }, { placeholder: "https://…" }); box.appendChild(lien);
+      if (/^https?:\/\//i.test(a.lien)) { const o = bs("Ouvrir la consultation", () => { window.open(a.lien, "_blank", "noopener"); }); o.style.alignSelf = "end"; o.style.justifySelf = "start"; box.appendChild(o); }
+      const pr = h("div", { style: "grid-column:1 / -1;background:#F7F2E7;border:1px solid #E4DAC0;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.5;color:#2E2A20" }, h("b", {}, "Procédure indicative : "), aoProcedure(a.typeAcheteur, a.montantEstime),
+        h("div", { style: "font-size:11.5px;color:#6B6355;margin-top:4px" }, "Seuils en vigueur pour les consultations lancées depuis 2026, vérifiés en décembre 2026 sur economie.gouv.fr et collectivites-locales.gouv.fr (révisés tous les deux ans). Indication générale : l'acheteur et le règlement de la consultation font foi."));
+      box.appendChild(pr);
+      const n = entChamp("Notes", a.notes, v => { a.notes = v; maj(); }, { lignes: 3 }); n.style.gridColumn = "1 / -1"; box.appendChild(n);
+      const sup = h("button", { class: "btn-sm", style: "color:#A33;justify-self:start" }, "Supprimer cet appel d'offres"); sup.addEventListener("click", () => { if (!confirm("Supprimer cet appel d'offres ?")) return; D.ao = D.ao.filter(x => x.id !== a.id); maj(); AO_UI.a = null; dessiner(); }); box.appendChild(sup);
+    } else if (sub === "analyse") {
+      box.appendChild(note("À remplir en lisant le règlement de la consultation (RC) et le cahier des charges."));
+      AO_ANALYSE.forEach(([k, l, aide]) => box.appendChild(entChamp(l, a.analyse[k], v => { a.analyse[k] = v; maj(); }, { lignes: ["objet", "questions", "explicite", "implicite", "latente"].indexOf(k) > -1 ? 3 : 2, aide: aide })));
+      box.appendChild(h("h4", { style: "margin:8px 0 0;font-size:15px;color:#9C7A2E" }, "Critères de jugement des offres"));
+      const somme = a.criteres.reduce((t, c) => t + (Number(c.poids) || 0), 0);
+      box.appendChild(note(a.criteres.length ? "Total des pondérations : " + somme + " %" + (somme !== 100 ? " (vérifie : le total attendu est généralement 100 %)" : "") : "Recopie les critères et leur pondération indiqués dans le règlement de la consultation."));
+      a.criteres.forEach(c => { const l = h("div", { style: "display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;border-top:1px solid #EFE7D4;padding-top:8px" });
+        l.appendChild(entChamp("Critère", c.libelle, v => { c.libelle = v; maj(); })); l.appendChild(entChamp("Pondération (%)", c.poids, v => { c.poids = aoNum(v, 0, 100); maj(); dessiner(); }, { type: "number" }));
+        l.appendChild(entChamp("Nature", c.type, v => { c.type = v; maj(); }, { choix: [["technique", "Valeur technique"], ["prix", "Prix"], ["autre", "Autre"]] }));
+        const s = h("button", { class: "btn-sm", style: "color:#A33" }, "Supprimer"); s.addEventListener("click", () => { a.criteres = a.criteres.filter(x => x.id !== c.id); maj(); dessiner(); }); l.appendChild(s); box.appendChild(l); });
+      box.appendChild(bs("+ Ajouter un critère", () => { a.criteres.push({ id: entId("k"), libelle: "", poids: "", type: "technique" }); maj(); dessiner(); }));
+    } else if (sub === "gonogo") {
+      box.appendChild(note("Aide à la décision : réponds honnêtement à chaque critère. Le total donne un avis indicatif, la décision t'appartient."));
+      AO_GONOGO.forEach(c => { const v = a.gonogo.scores[c.id]; box.appendChild(entChamp(c.titre, v === undefined ? "" : String(v), val => { if (val === "") delete a.gonogo.scores[c.id]; else a.gonogo.scores[c.id] = Number(val); maj(); dessiner(); }, { choix: [["", "Non évalué"], ["0", "Non"], ["1", "En partie"], ["2", "Oui"]] })); });
+      const r = aoGoNoGo(a.gonogo.scores);
+      box.appendChild(h("div", { id: "ao-avis", style: "background:#F7F2E7;border:1px solid #E4DAC0;border-radius:8px;padding:10px 12px;font-size:14px;color:#2E2A20" }, h("b", {}, "Score : " + r.total + " / " + r.max + " · "), r.avis));
+      box.appendChild(entChamp("Ma décision", a.gonogo.decision, v => { a.gonogo.decision = v; maj(); dessiner(); }, { choix: [["", "Pas encore décidé"], ["go", "Go : je réponds"], ["nogo", "No-go : je ne réponds pas"]] }));
+      box.appendChild(entChamp("Justification", a.gonogo.note, v => { a.gonogo.note = v; maj(); }, { lignes: 3 }));
+      if (a.gonogo.decision === "go" && a.statut !== "preparation" && a.statut !== "depose") box.appendChild(bs("Passer en préparation", () => { a.statut = "preparation"; maj(); dessiner(); }));
+      if (a.gonogo.decision === "nogo" && a.statut !== "abandonne") box.appendChild(bs("Marquer comme abandonné", () => { a.statut = "abandonne"; maj(); dessiner(); }));
+    } else if (sub === "pieces") {
+      const bl = aoPiecesBilan(a); box.appendChild(note("La liste exacte des pièces figure dans le règlement de la consultation : coche « Non demandée » ce qui ne l'est pas. " + bl.pretes + " pièce(s) prête(s) sur " + bl.demandees + " demandée(s)."));
+      ["Candidature", "Offre"].forEach(g => { box.appendChild(h("h4", { style: "margin:8px 0 0;font-size:15px;color:#9C7A2E" }, g));
+        AO_PIECES.filter(p => p.groupe === g).forEach(p => { const q = a.pieces[p.id] = a.pieces[p.id] || { etat: "a_faire", note: "" };
+          const l = h("div", { style: "border-top:1px solid #EFE7D4;padding-top:8px;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end" });
+          const t = h("div", { style: "grid-column:1 / -1" }, h("div", { style: "font-weight:700;font-size:14px;color:#2E2A20" }, p.titre), h("div", { style: "font-size:12px;color:#6B6355;line-height:1.4" }, p.aide)); l.appendChild(t);
+          l.appendChild(entChamp("État", q.etat, v => { q.etat = v; maj(); dessiner(); }, { choix: AO_ETATS_PIECE })); l.appendChild(entChamp("Note", q.note, v => { q.note = v; maj(); })); box.appendChild(l); }); });
+      box.appendChild(h("h4", { style: "margin:8px 0 0;font-size:15px;color:#9C7A2E" }, "Autres pièces demandées"));
+      a.extras.forEach(x => { const l = h("div", { style: "display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end;border-top:1px solid #EFE7D4;padding-top:8px" });
+        l.appendChild(entChamp("Pièce", x.label, v => { x.label = v; maj(); })); l.appendChild(entChamp("État", x.etat, v => { x.etat = v; maj(); dessiner(); }, { choix: AO_ETATS_PIECE }));
+        const s = h("button", { class: "btn-sm", style: "color:#A33" }, "Supprimer"); s.addEventListener("click", () => { a.extras = a.extras.filter(y => y.id !== x.id); maj(); dessiner(); }); l.appendChild(s); box.appendChild(l); });
+      box.appendChild(bs("+ Ajouter une pièce", () => { a.extras.push({ id: entId("x"), label: "", etat: "a_faire" }); maj(); dessiner(); }));
+    } else if (sub === "memoire") {
+      box.appendChild(note("Plan d'après la fiche « Le plan de la proposition » de MHD Formation, adapté à une consultation. Réponds aux critères de jugement (onglet Analyse) et relis le cadre de réponse imposé par l'acheteur, s'il en fournit un."));
+      AO_MEMOIRE.forEach(s => { const bloc = h("div", {}); const champ = entChamp(s.titre, a.memoire[s.id], v => { a.memoire[s.id] = v; maj(); }, { lignes: 6, aide: s.aide });
+        const ta = champ.querySelector("textarea"); bloc.appendChild(champ);
+        if (D.banque.length) { const sel = h("select", { style: "margin-top:6px;padding:6px 8px;border:1px solid #E4DAC0;border-radius:8px;font-size:13px;background:#fff;width:100%;max-width:100%;box-sizing:border-box" }); sel.appendChild(h("option", { value: "" }, "Insérer un texte de la banque…")); D.banque.forEach(t => sel.appendChild(h("option", { value: t.id }, t.titre || "(sans titre)")));
+          sel.addEventListener("change", () => { const t = D.banque.find(x => x.id === sel.value); if (!t) return; a.memoire[s.id] = (a.memoire[s.id] ? a.memoire[s.id] + "\n\n" : "") + t.texte; maj(); ta.value = a.memoire[s.id]; sel.value = ""; }); bloc.appendChild(sel); }
+        box.appendChild(bloc); });
+      const mots = aoMemoireSections(a).filter(([, t]) => t !== "À compléter").reduce((t, [, x]) => t + x.split(/\s+/).filter(Boolean).length, 0);
+      box.appendChild(note(mots + " mot(s) rédigé(s). Vérifie la limite de pages ou de caractères du règlement de la consultation."));
+      const rb = h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }); const aper = h("div", { style: "display:none;white-space:pre-wrap;background:#FFFDF7;border:1px solid #E4DAC0;border-radius:10px;padding:12px;font-size:13px;line-height:1.5" });
+      rb.appendChild(bs("Voir le mémoire", () => { aper.textContent = aoMemoireTexte(a); aper.style.display = aper.style.display === "none" ? "block" : "none"; }));
+      rb.appendChild(bs("Copier le texte", () => { try { navigator.clipboard.writeText(aoMemoireTexte(a)); etat.textContent = "Mémoire copié."; } catch (err) { etat.textContent = "Copie impossible : ouvre l'aperçu et copie à la main."; } }));
+      rb.appendChild(bs("Ouvrir pour imprimer ou enregistrer en PDF", () => { const w = window.open("", "_blank"); if (!w) { etat.textContent = "Ton navigateur a bloqué l'ouverture : autorise les fenêtres pour ce site."; return; } w.document.open(); w.document.write(aoMemoireHtml(a)); w.document.close(); }));
+      box.appendChild(rb); box.appendChild(aper);
+    } else if (sub === "prix") {
+      box.appendChild(note("Décompose ton offre. Si l'acheteur fournit un bordereau de prix ou une décomposition, reporte ces chiffres dans son modèle."));
+      a.prix.lignes.forEach(l => { const g = h("div", { style: "display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end;border-top:1px solid #EFE7D4;padding-top:8px" });
+        g.appendChild(entChamp("Prestation", l.libelle, v => { l.libelle = v; maj(); })); g.appendChild(entChamp("Jours", l.jours, v => { l.jours = aoNum(v, 0, 1e6); maj(); dessiner(); }, { type: "number" }));
+        g.appendChild(entChamp("Tarif journalier (€)", l.tarif, v => { l.tarif = aoNum(v, 0, 1e9); maj(); dessiner(); }, { type: "number" })); g.appendChild(entChamp("Frais (€)", l.frais, v => { l.frais = aoNum(v, 0, 1e9); maj(); dessiner(); }, { type: "number" }));
+        const s = h("button", { class: "btn-sm", style: "color:#A33" }, "Supprimer"); s.addEventListener("click", () => { a.prix.lignes = a.prix.lignes.filter(x => x.id !== l.id); maj(); dessiner(); }); g.appendChild(s); box.appendChild(g); });
+      const bp = h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" });
+      bp.appendChild(bs("+ Ajouter une prestation", () => { a.prix.lignes.push({ id: entId("l"), libelle: "", jours: "", tarif: "", frais: "" }); maj(); dessiner(); }));
+      bp.appendChild(bs("+ Modèle : préparation et animation", () => { a.prix.lignes.push({ id: entId("l"), libelle: "Préparation : réunions de cadrage, interviews des participants, plan d'animation, supports", jours: "", tarif: "", frais: "" }, { id: entId("l"), libelle: "Animation", jours: "", tarif: "", frais: "" }); maj(); dessiner(); }));
+      box.appendChild(bp);
+      box.appendChild(note("Dans un marché public, les pièces contractuelles de l'acheteur priment : ne joins tes conditions générales de vente que si le règlement de la consultation le permet, et reporte tes prix dans son cadre de réponse s'il en fournit un."));
+      box.appendChild(entChamp("Taux de TVA (%)", a.prix.tva, v => { a.prix.tva = aoNum(v, 0, 100) === "" ? 0 : aoNum(v, 0, 100); maj(); dessiner(); }, { type: "number", aide: "0 si la TVA ne s'applique pas à ton activité." }));
+      const t = aoPrix(a.prix.lignes, a.prix.tva);
+      box.appendChild(h("div", { id: "ao-total", style: "background:#F7F2E7;border:1px solid #E4DAC0;border-radius:8px;padding:10px 12px;font-size:14px;color:#2E2A20" }, h("b", {}, "Total HT : " + entEur(t.ht)), "   ·   TVA : " + entEur(t.tva) + "   ·   Total TTC : " + entEur(t.ttc)));
+      box.appendChild(h("h4", { style: "margin:8px 0 0;font-size:15px;color:#9C7A2E" }, "Simulation de note"));
+      box.appendChild(note("Indicatif : la note du prix est calculée proportionnellement au prix le plus bas. La formule réelle figure dans le règlement de la consultation."));
+      box.appendChild(entChamp("Prix le plus bas estimé chez les concurrents (€ HT)", a.prix.prixMin, v => { a.prix.prixMin = aoNum(v, 0, 1e12); maj(); dessiner(); }, { type: "number" }));
+      box.appendChild(entChamp("Poids du prix dans le jugement (%)", a.prix.poidsPrix, v => { a.prix.poidsPrix = aoNum(v, 0, 100) === "" ? 40 : aoNum(v, 0, 100); maj(); dessiner(); }, { type: "number" }));
+      box.appendChild(entChamp("Note technique estimée (sur 100)", a.prix.noteTech, v => { a.prix.noteTech = aoNum(v, 0, 100); maj(); dessiner(); }, { type: "number" }));
+      const sim = aoSimulation(t.ht, a.prix.prixMin, a.prix.poidsPrix, a.prix.noteTech);
+      box.appendChild(h("div", { id: "ao-sim", style: "background:#FFF8E6;border:1px solid #E8D49A;border-radius:8px;padding:10px 12px;font-size:13.5px;color:#2E2A20" }, sim ? "Note du prix : " + sim.notePrix.toFixed(1) + " / 100 · Note totale estimée : " + sim.total.toFixed(1) + " / 100" : "Renseigne ton total HT, le prix le plus bas estimé et ta note technique pour obtenir une simulation."));
+    } else if (sub === "suivi") {
+      box.appendChild(note("À remplir après la réponse de l'acheteur : c'est ce qui te fait progresser pour les prochaines consultations."));
+      const ch = h("label", { style: "font-size:14px;color:#2E2A20;cursor:pointer" }); const cb = h("input", { type: "checkbox", style: "width:18px;height:18px;margin-right:8px;vertical-align:middle" }); cb.checked = a.suivi.debrief; cb.addEventListener("change", () => { a.suivi.debrief = cb.checked; maj(); }); ch.appendChild(cb); ch.appendChild(document.createTextNode("J'ai demandé un débriefing à l'acheteur")); box.appendChild(ch);
+      box.appendChild(entChamp("Rang obtenu", a.suivi.rang, v => { a.suivi.rang = v; maj(); })); box.appendChild(entChamp("Note obtenue", a.suivi.note, v => { a.suivi.note = v; maj(); }));
+      box.appendChild(entChamp("Motifs communiqués par l'acheteur", a.suivi.motif, v => { a.suivi.motif = v; maj(); }, { lignes: 3 })); box.appendChild(entChamp("Ce que j'en retiens", a.suivi.enseignements, v => { a.suivi.enseignements = v; maj(); }, { lignes: 4 }));
+    }
+  }
+  dessiner(); return wrap;
+}
+
 // ══════════════════════════════════════════
 //  NAVIGATION
 // ══════════════════════════════════════════
@@ -7514,6 +7850,7 @@ const TABS = [
   {id:"journal",      icon:"📓", label:"Journal réflexif",          pole:"Gestion", cat:"Finances"},
   {id:"conformite",   icon:"🛡️", label:"Conformité (RGPD)",         pole:"Gestion", cat:"Finances"},
   {id:"entreprises",  icon:"🏢", label:"Entreprises",              pole:"Gestion", cat:"Entreprises"},
+  {id:"appelsoffres", icon:"📑", label:"Appels d'offres",         pole:"Gestion", cat:"Entreprises"},
   {id:"statistiques", icon:"📊", label:"Statistiques",             pole:"Gestion", cat:"Statistiques"},
   {id:"reglages",     icon:"⚙️", label:"Site internet & réglages", pole:"Gestion", cat:"Site internet"},
   {id:"notes",        icon:"◻", label:"Journal de bord",           pole:"Gestion", cat:"Administratif"},
@@ -11069,6 +11406,7 @@ function renderNow() {
   else if (state.tab==="clients") content = renderClients();
   else if (state.tab==="pipeline") content = renderPipelineTab();
   else if (state.tab==="entreprises") content = renderEntreprisesTab();
+  else if (state.tab==="appelsoffres") content = renderAppelsOffresTab();
   else if (state.tab==="agenda") content = renderAgendaTab();
   else if (state.tab==="finances") content = renderFinancesTab();
   else if (state.tab==="heures") content = renderHeuresTab();
