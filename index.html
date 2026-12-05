@@ -7172,7 +7172,7 @@ const ENT_PHASES = [
   { id: "bilan", titre: "Bilan", aide: "Bilan avec le commanditaire au regard des critères d'évaluation, suites possibles." }
 ];
 const ENT_REGLES = ["La confidentialité", "La présence", "Parler en « je » plutôt qu'en « on »", "Donner des retours sur les comportements, pas sur les personnes", "Partir du principe que chaque comportement a une intention positive"];
-// Grille de diagnostic (d'après la fiche MHD Formation « Exemple de grille de diagnostic », 07/2025)
+// Grille de diagnostic
 const ENT_DIAG = {
   manager: [
     { id: "culture", titre: "Culture d'entreprise", aide: "Croyances et valeurs, relation avec l'environnement, histoire (mythe fondateur), ruptures, habitudes : statuts et différences de statut, attributs, vocabulaire, lieux, rythmes, pratiques managériales, expression émotionnelle, pratiques exclues." },
@@ -7434,13 +7434,13 @@ function renderEntreprisesTab() {
       box.appendChild(entChamp("Problème tel qu'il a été exprimé", m.demande.probleme, v => { m.demande.probleme = v; maj(); }, { lignes: 4 }));
       box.appendChild(entChamp("Attentes du commanditaire", m.demande.attentes, v => { m.demande.attentes = v; maj(); }, { lignes: 3 }));
     } else if (sub === "diagnostic") {
-      box.appendChild(h("p", { style: "font-size:12.5px;color:#6B6355;margin:0;line-height:1.45" }, "Grille d'après la fiche « Exemple de grille de diagnostic » de MHD Formation (07/2025). Chaque rubrique rappelle les points à explorer."));
+      box.appendChild(h("p", { style: "font-size:12.5px;color:#6B6355;margin:0;line-height:1.45" }, "Chaque rubrique de la grille rappelle les points à explorer."));
       [["manager", "Avec le manager"], ["equipe", "Avec l'équipe"]].forEach(([cle, titre]) => {
         box.appendChild(h("h4", { style: "margin:8px 0 0;font-size:15px;color:#9C7A2E" }, titre));
         ENT_DIAG[cle].forEach(r => box.appendChild(entChamp(r.titre, m.diagnostic[cle][r.id], v => { m.diagnostic[cle][r.id] = v; maj(); }, { lignes: 3, aide: r.aide })));
       });
     } else if (sub === "proposition") {
-      box.appendChild(h("p", { style: "font-size:12.5px;color:#6B6355;margin:0;line-height:1.45" }, "Plan-type d'après la fiche « Le plan de la proposition » de MHD Formation : demande, objectifs, méthodologie, programme, budget, intervenants. Le montant et les dates se remplissent dans l'onglet Résumé."));
+      box.appendChild(h("p", { style: "font-size:12.5px;color:#6B6355;margin:0;line-height:1.45" }, "Plan-type d'une proposition : demande, objectifs, méthodologie, programme, budget, intervenants. Le montant et les dates se remplissent dans l'onglet Résumé."));
       box.appendChild(entChamp("But à atteindre", m.objectifs.but, v => { m.objectifs.but = v; maj(); }, { lignes: 3 }));
       box.appendChild(entChamp("Critères d'évaluation du résultat", m.objectifs.criteres, v => { m.objectifs.criteres = v; maj(); }, { lignes: 3 }));
       box.appendChild(entChamp("Modalités d'action", m.methodo.modalites, v => { m.methodo.modalites = v; maj(); }, { lignes: 3, aide: "Séminaire, séances individuelles, projets à conduire…" }));
@@ -7524,7 +7524,7 @@ const AO_GONOGO = [
   { id: "criteres", titre: "Les critères de choix me sont favorables (valeur technique plutôt que prix seul)" },
   { id: "temps", titre: "Le temps de réponse est raisonnable au regard du gain possible" }
 ];
-// Plan du mémoire d'après la fiche MHD Formation « Le plan de la proposition », complété pour une consultation.
+// Plan du mémoire, adapté à une consultation.
 const AO_MEMOIRE = [
   { id: "besoin", titre: "Le contexte de la demande", aide: "L'organisation, sa situation et ce qui motive la consultation, avec tes mots." },
   { id: "eclairage", titre: "Notre éclairage sur la demande", aide: "Attentes de l'acheteur, personnes concernées, enjeux. Montre que tu as compris la demande, y compris ce qu'elle laisse entendre." },
@@ -7543,7 +7543,7 @@ const AO_ANALYSE = [
   ["latente", "Demande latente : le problème réel possible (hypothèse)", "La cause profonde des symptômes, dont personne n'est vraiment conscient au départ. À vérifier avec l'acheteur plutôt qu'à affirmer."],
   ["objet", "Objet du marché et lots"], ["duree", "Durée, reconductions"], ["lieu", "Lieu d'exécution"], ["visite", "Visite ou réunion préalable obligatoire ?"],
   ["validite", "Durée de validité des offres"], ["remise", "Mode de remise (plateforme, signature électronique, format des fichiers)"], ["variantes", "Variantes ou options autorisées ?"],
-  ["questions", "Questions à poser à l'acheteur", "Questionnaire de cadrage MHD : Qui ? Quand ? Quoi ? Où ? Comment ? Quelles difficultés, et dans quel ordre de priorité ? Quel impact (pour l'équipe, l'entreprise, les clients) ? Qu'a-t-on déjà tenté ? Comment voudriez-vous que ce soit ? Qu'est-ce qui vous ferait dire que le problème est réglé ? Pour quel résultat (précis, mesurable) ? Les questions se posent par écrit avant la date limite de l'acheteur."]
+  ["questions", "Questions à poser à l'acheteur", "Questionnaire de cadrage : Qui ? Quand ? Quoi ? Où ? Comment ? Quelles difficultés, et dans quel ordre de priorité ? Quel impact (pour l'équipe, l'entreprise, les clients) ? Qu'a-t-on déjà tenté ? Comment voudriez-vous que ce soit ? Qu'est-ce qui vous ferait dire que le problème est réglé ? Pour quel résultat (précis, mesurable) ? Les questions se posent par écrit avant la date limite de l'acheteur."]
 ];
 const AO_BANQUE_DEFAUT = [
   { id: "b_presentation", titre: "Présentation de l'intervenant", texte: "Julien Tieufri, coach professionnel indépendant. Champion de France de basket fauteuil, il a travaillé pendant vingt ans au service technique du leader européen du cinéma (maîtrise du matériel, qualité de projection, sécurité incendie et sécurité des personnes), avant de se consacrer au coaching." },
@@ -7600,7 +7600,7 @@ const AO_ID_STATUTS = AO_STATUTS.map(s => s[0]), AO_ID_ACHETEURS = AO_ACHETEURS.
 const aoNum = (v, min, max) => { const n = Number(v); if (v === "" || v === null || v === undefined || !isFinite(n)) return ""; return Math.max(min, Math.min(max, n)); };
 function aoNouveau(titre) {
   return { id: entId("ao"), titre: titre, acheteur: "", reference: "", lien: "", source: "", typeAcheteur: "", montantEstime: "", statut: "veille", dateLimite: "", heureLimite: "", dateQuestions: "", notes: "",
-    gonogo: { scores: {}, decision: "", note: "" }, pieces: {}, extras: [], analyse: {}, criteres: [], memoire: {}, prix: { lignes: [], tva: 0, prixMin: "", poidsPrix: 40, noteTech: "" }, suivi: { note: "", rang: "", motif: "", enseignements: "", debrief: false }, creeLe: new Date().toISOString() };
+    gonogo: { scores: {}, decision: "", note: "" }, pieces: {}, extras: [], analyse: {}, criteres: [], memoire: {}, prix: { lignes: [], tva: 20, prixMin: "", poidsPrix: 40, noteTech: "" }, suivi: { note: "", rang: "", motif: "", enseignements: "", debrief: false }, creeLe: new Date().toISOString() };
 }
 function aoNormAO(x) {
   const b = aoNouveau(entTxt(x.titre).trim() || "Sans titre");
@@ -7619,7 +7619,7 @@ function aoNormAO(x) {
   const me = x.memoire && typeof x.memoire === "object" ? x.memoire : {}; AO_MEMOIRE.forEach(s => { if (me[s.id] !== undefined && me[s.id] !== null) b.memoire[s.id] = entTxt(me[s.id]); });
   const pr = x.prix && typeof x.prix === "object" ? x.prix : {};
   b.prix.lignes = entTab(pr.lignes).map(l => ({ id: entTxt(l.id) || entId("l"), libelle: entTxt(l.libelle), jours: aoNum(l.jours, 0, 1e6), tarif: aoNum(l.tarif, 0, 1e9), frais: aoNum(l.frais, 0, 1e9) }));
-  b.prix.tva = aoNum(pr.tva, 0, 100) === "" ? 0 : aoNum(pr.tva, 0, 100); b.prix.prixMin = aoNum(pr.prixMin, 0, 1e12);
+  b.prix.tva = aoNum(pr.tva, 0, 100) === "" ? 20 : aoNum(pr.tva, 0, 100); b.prix.prixMin = aoNum(pr.prixMin, 0, 1e12);
   const pp = aoNum(pr.poidsPrix, 0, 100); b.prix.poidsPrix = pp === "" ? 40 : pp; b.prix.noteTech = aoNum(pr.noteTech, 0, 100);
   const su = x.suivi && typeof x.suivi === "object" ? x.suivi : {}; ["note", "rang", "motif", "enseignements"].forEach(k => { b.suivi[k] = entTxt(su[k]); }); b.suivi.debrief = su.debrief === true;
   return b;
@@ -7783,7 +7783,7 @@ function renderAppelsOffresTab() {
         const s = h("button", { class: "btn-sm", style: "color:#A33" }, "Supprimer"); s.addEventListener("click", () => { a.extras = a.extras.filter(y => y.id !== x.id); maj(); dessiner(); }); l.appendChild(s); box.appendChild(l); });
       box.appendChild(bs("+ Ajouter une pièce", () => { a.extras.push({ id: entId("x"), label: "", etat: "a_faire" }); maj(); dessiner(); }));
     } else if (sub === "memoire") {
-      box.appendChild(note("Plan d'après la fiche « Le plan de la proposition » de MHD Formation, adapté à une consultation. Réponds aux critères de jugement (onglet Analyse) et relis le cadre de réponse imposé par l'acheteur, s'il en fournit un."));
+      box.appendChild(note("Plan adapté à une consultation. Réponds aux critères de jugement (onglet Analyse) et relis le cadre de réponse imposé par l'acheteur, s'il en fournit un."));
       AO_MEMOIRE.forEach(s => { const bloc = h("div", {}); const champ = entChamp(s.titre, a.memoire[s.id], v => { a.memoire[s.id] = v; maj(); }, { lignes: 6, aide: s.aide });
         const ta = champ.querySelector("textarea"); bloc.appendChild(champ);
         if (D.banque.length) { const sel = h("select", { style: "margin-top:6px;padding:6px 8px;border:1px solid #E4DAC0;border-radius:8px;font-size:13px;background:#fff;width:100%;max-width:100%;box-sizing:border-box" }); sel.appendChild(h("option", { value: "" }, "Insérer un texte de la banque…")); D.banque.forEach(t => sel.appendChild(h("option", { value: t.id }, t.titre || "(sans titre)")));
@@ -7807,7 +7807,7 @@ function renderAppelsOffresTab() {
       bp.appendChild(bs("+ Modèle : préparation et animation", () => { a.prix.lignes.push({ id: entId("l"), libelle: "Préparation : réunions de cadrage, interviews des participants, plan d'animation, supports", jours: "", tarif: "", frais: "" }, { id: entId("l"), libelle: "Animation", jours: "", tarif: "", frais: "" }); maj(); dessiner(); }));
       box.appendChild(bp);
       box.appendChild(note("Dans un marché public, les pièces contractuelles de l'acheteur priment : ne joins tes conditions générales de vente que si le règlement de la consultation le permet, et reporte tes prix dans son cadre de réponse s'il en fournit un."));
-      box.appendChild(entChamp("Taux de TVA (%)", a.prix.tva, v => { a.prix.tva = aoNum(v, 0, 100) === "" ? 0 : aoNum(v, 0, 100); maj(); dessiner(); }, { type: "number", aide: "0 si la TVA ne s'applique pas à ton activité." }));
+      box.appendChild(entChamp("Taux de TVA (%)", a.prix.tva, v => { a.prix.tva = aoNum(v, 0, 100) === "" ? 20 : aoNum(v, 0, 100); maj(); dessiner(); }, { type: "number", aide: "20 % : taux normal, applicable aux prestations de coaching. Mets 0 si tu es en franchise en base de TVA (micro-entreprise sous les seuils : 37 500 € en 2026, tolérance jusqu'à 41 250 €) : tes factures portent alors la mention « TVA non applicable, article 293 B du CGI »." }));
       const t = aoPrix(a.prix.lignes, a.prix.tva);
       box.appendChild(h("div", { id: "ao-total", style: "background:#F7F2E7;border:1px solid #E4DAC0;border-radius:8px;padding:10px 12px;font-size:14px;color:#2E2A20" }, h("b", {}, "Total HT : " + entEur(t.ht)), "   ·   TVA : " + entEur(t.tva) + "   ·   Total TTC : " + entEur(t.ttc)));
       box.appendChild(h("h4", { style: "margin:8px 0 0;font-size:15px;color:#9C7A2E" }, "Simulation de note"));
