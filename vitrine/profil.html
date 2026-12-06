@@ -18,8 +18,8 @@
     --brown:#4A4030;
     --tan:#E4DAC0;
     --tan-dark:#C9B896;
-    --accent:#8B7355;
-    --muted:#6B6355;
+    --accent:#6E5B43;
+    --muted:#5A5346;
     --ink:#2E2A20;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -147,7 +147,7 @@
   .chapter p{font-size:15px;color:var(--ink)}
 
   /* Mentions légales */
-  .mentions{max-width:1040px;margin:0 auto;padding:22px 24px 0;border-top:1px solid #00000012;margin-top:24px;font-size:11.5px;color:#8a8478;line-height:1.6;text-align:left}
+  .mentions{max-width:1040px;margin:0 auto;padding:22px 24px 0;border-top:1px solid #00000012;margin-top:24px;font-size:11.5px;color:#5A5346;line-height:1.6;text-align:left}
   .mentions b{color:var(--muted)}
 
   footer{padding:50px 24px 30px;text-align:center;color:var(--muted);font-size:13.5px}
@@ -176,20 +176,21 @@
     <a class="cta-nav" href="rdv-booking.html">Prendre rendez-vous</a>
   </nav>
 </header>
+<main>
 
 <div id="infoBanner"></div>
 
 <section>
   <div class="wrap">
     <div class="subtitle" id="profSubtitle">Mon profil</div>
-    <h2 style="margin-bottom:8px" id="profH2">Mon histoire</h2>
+    <h2 role="heading" aria-level="1" style="margin-bottom:8px" id="profH2">Mon histoire</h2>
     <p class="lead" id="profLead" style="margin-bottom:40px">Cinq étapes de ma vie, racontées simplement.</p>
 
     <div class="chapter">
       <div class="chapter-illus">🧗</div>
       <div>
         <div class="chapter-num">Chapitre 1</div>
-        <h3 id="ch1Titre">Le départ</h3>
+        <h3 aria-level="2" id="ch1Titre">Le départ</h3>
         <p id="ch1Texte">Je suis né avec un handicap physique. Très tôt, j'ai compris que rien ne me serait donné tout cuit. À seize ans, j'ai subi une grosse opération, suivie de six mois de rééducation intensive. Il a fallu tout réapprendre, un geste après l'autre. C'est là que j'ai découvert une ténacité dont je ne me croyais pas capable.</p>
       </div>
     </div>
@@ -198,7 +199,7 @@
       <div class="chapter-illus">🏀</div>
       <div>
         <div class="chapter-num">Chapitre 2</div>
-        <h3 id="ch2Titre">Se dépasser</h3>
+        <h3 aria-level="2" id="ch2Titre">Se dépasser</h3>
         <p id="ch2Texte">Après des années de travail, de chutes et de victoires durement gagnées, je suis devenu champion de France de basket fauteuil. J'ai compris à ce moment-là que l'intensité qui me débordait parfois pouvait aussi me porter, à condition de la canaliser.</p>
       </div>
     </div>
@@ -207,7 +208,7 @@
       <div class="chapter-illus">💡</div>
       <div>
         <div class="chapter-num">Chapitre 3</div>
-        <h3 id="ch3Titre">Me comprendre enfin</h3>
+        <h3 aria-level="2" id="ch3Titre">Me comprendre enfin</h3>
         <p id="ch3Texte">Ce que je ne savais pas, c'est que cette pensée qui s'emballe, cette hypersensibilité, ce besoin d'aller toujours plus loin avaient un nom : j'ai un TDAH et un HPI (haut potentiel intellectuel). Les deux se mélangent, se contredisent parfois, et ensemble ils expliquent beaucoup de choses.</p>
       </div>
     </div>
@@ -216,7 +217,7 @@
       <div class="chapter-illus">👨‍👧</div>
       <div>
         <div class="chapter-num">Chapitre 4</div>
-        <h3 id="ch4Titre">Devenir père</h3>
+        <h3 aria-level="2" id="ch4Titre">Devenir père</h3>
         <p id="ch4Texte">Il y a six ans, ma fille est née. En la regardant grandir, j'ai reconnu chez elle quelque chose de très familier : le même feu intérieur, la même vivacité que j'avais appris à canaliser.</p>
       </div>
     </div>
@@ -225,7 +226,7 @@
       <div class="chapter-illus"><img src="img/histoire-coach-client.jpg" alt="Julien en séance de coaching avec une cliente"></div>
       <div>
         <div class="chapter-num">Chapitre 5</div>
-        <h3 id="ch5Titre">Ma vocation</h3>
+        <h3 aria-level="2" id="ch5Titre">Ma vocation</h3>
         <p id="ch5Texte">Je ne voulais pas qu'elle mette autant de temps que moi à se comprendre. J'ai alors décidé de mettre au service des autres ce que la rééducation et le sport de haut niveau m'ont appris.</p>
         <div class="pull-quote">"Je ne suis pas devenu champion malgré mon handicap. J'y suis arrivé en m'appuyant sur ce que j'étais, sans chercher à l'effacer."</div>
         <p>C'est sur cette idée que repose mon accompagnement des personnes TDAH, HPI et HPE (haut potentiel émotionnel) : partir de ce que vous êtes, pas de ce que vous devriez être.</p>
@@ -241,10 +242,10 @@
     <div class="pull-quote" style="margin-bottom:40px">« The show must go on. »</div>
 
     <div class="cards4">
-      <div class="card-tan"><h3>TDAH</h3><p>Faire de l'impulsivité, de l'hyperactivité et d'une pensée qui part dans tous les sens une énergie utile.</p></div>
-      <div class="card-tan"><h3>HPI, haut potentiel intellectuel</h3><p>Mettre au service de vos projets une pensée en arborescence, un besoin de sens et un vrai talent d'analyse.</p></div>
-      <div class="card-tan"><h3>HPE, haut potentiel émotionnel</h3><p>Apprendre à vivre avec une hypersensibilité et une empathie fortes, et en faire un atout dans les relations.</p></div>
-      <div class="card-tan"><h3>Profils 2e, doublement atypiques</h3><p>Pour les profils qui cumulent (TDAH et HPI, ou HPI et HPE) et ont donc des forces et des difficultés particulières.</p></div>
+      <div class="card-tan"><h3 aria-level="2">TDAH</h3><p>Faire de l'impulsivité, de l'hyperactivité et d'une pensée qui part dans tous les sens une énergie utile.</p></div>
+      <div class="card-tan"><h3 aria-level="2">HPI, haut potentiel intellectuel</h3><p>Mettre au service de vos projets une pensée en arborescence, un besoin de sens et un vrai talent d'analyse.</p></div>
+      <div class="card-tan"><h3 aria-level="2">HPE, haut potentiel émotionnel</h3><p>Apprendre à vivre avec une hypersensibilité et une empathie fortes, et en faire un atout dans les relations.</p></div>
+      <div class="card-tan"><h3 aria-level="2">Profils 2e, doublement atypiques</h3><p>Pour les profils qui cumulent (TDAH et HPI, ou HPI et HPE) et ont donc des forces et des difficultés particulières.</p></div>
     </div>
 
     <div class="hero-ctas">
@@ -254,6 +255,7 @@
   </div>
 </section>
 
+</main>
 <footer>
   <div class="brand" style="display:flex;align-items:center;justify-content:center"><img src="img/logo.png" alt="Julien Coaching" style="height:72px;width:auto"></div>
   <div>Julien Tieufri — Coach spécialisé profils neuroatypiques</div>

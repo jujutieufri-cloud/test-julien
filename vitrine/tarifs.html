@@ -18,8 +18,8 @@
     --brown:#4A4030;
     --tan:#E4DAC0;
     --tan-dark:#C9B896;
-    --accent:#8B7355;
-    --muted:#6B6355;
+    --accent:#6E5B43;
+    --muted:#5A5346;
     --ink:#2E2A20;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -148,7 +148,7 @@
   .chapter p{font-size:15px;color:var(--ink)}
 
   /* Mentions légales */
-  .mentions{max-width:1040px;margin:0 auto;padding:22px 24px 0;border-top:1px solid #00000012;margin-top:24px;font-size:11.5px;color:#8a8478;line-height:1.6;text-align:left}
+  .mentions{max-width:1040px;margin:0 auto;padding:22px 24px 0;border-top:1px solid #00000012;margin-top:24px;font-size:11.5px;color:#5A5346;line-height:1.6;text-align:left}
   .mentions b{color:var(--muted)}
 
   footer{padding:50px 24px 30px;text-align:center;color:var(--muted);font-size:13.5px}
@@ -177,48 +177,49 @@
     <a class="cta-nav" href="rdv-booking.html">Prendre rendez-vous</a>
   </nav>
 </header>
+<main>
 
 <div id="infoBanner"></div>
 
 <section>
   <div class="wrap">
     <div class="subtitle">Tarifs</div>
-    <h2>Une offre claire, par forfait</h2>
+    <h2 role="heading" aria-level="1">Une offre claire, par forfait</h2>
     <p class="lead" style="margin-top:10px">Séance Découverte offerte pour poser le cadre ensemble, sans engagement.</p>
     <div class="pricing">
       <div class="price-card">
-        <h3>Séance Découverte</h3>
+        <h3 aria-level="2">Séance Découverte</h3>
         <div class="amount">Offerte</div>
         <p>Un échange d'1h pour comprendre votre besoin et poser un premier levier concret.</p>
         <a class="btn-secondary" style="text-align:center;padding:10px" href="rdv-booking.html">Réserver ma séance découverte gratuite</a>
       </div>
       <div class="price-card">
-        <h3>Séance à l'unité</h3>
+        <h3 aria-level="2">Séance à l'unité</h3>
         <div class="amount"><span class="price-num" data-tarif="unite">70</span><span class="price-eur">€</span><span> / séance</span></div>
         <p>Pour un accompagnement ponctuel, sans engagement de durée.</p>
         <a class="btn-secondary" style="text-align:center;padding:10px" href="rdv-booking.html">On en parle ?</a>
       </div>
       <div class="price-card flagship">
         <span class="flag-badge">Le plus complet</span>
-        <h3>Programme Sérénité</h3>
+        <h3 aria-level="2">Programme Sérénité</h3>
         <div class="amount"><span class="price-num" data-tarif="codeChaine">520</span><span class="price-eur">€</span><span> / 8 séances</span></div>
         <p>L'accompagnement complet, maillon par maillon, sur la durée.</p>
         <a class="btn-secondary" style="text-align:center;padding:10px" href="rdv-booking.html">On en parle ?</a>
       </div>
       <div class="price-card">
-        <h3>Forfait Déclic</h3>
+        <h3 aria-level="2">Forfait Déclic</h3>
         <div class="amount"><span class="price-num" data-tarif="declic">190</span><span class="price-eur">€</span><span> / 3 séances</span></div>
         <p>Amorcer un changement ciblé sur un point précis.</p>
         <a class="btn-secondary" style="text-align:center;padding:10px" href="rdv-booking.html">On en parle ?</a>
       </div>
       <div class="price-card">
-        <h3>Famille Hérisson 🦔</h3>
+        <h3 aria-level="2">Famille Hérisson 🦔</h3>
         <div class="amount"><span class="price-num" data-tarif="famille">340</span><span class="price-eur">€</span><span> / 4 séances</span></div>
         <p>Coaching pensé pour toute la famille, quand les profils s'entremêlent. <em>Pourquoi le hérisson ? Un profil attachant, piquant au premier abord, mais d'une grande sensibilité quand on apprend à l'apprivoiser.</em></p>
         <a class="btn-secondary" style="text-align:center;padding:10px" href="rdv-booking.html">On en parle ?</a>
       </div>
       <div class="price-card">
-        <h3>Club des Hérissons 🦔</h3>
+        <h3 aria-level="2">Club des Hérissons 🦔</h3>
         <div class="amount"><span class="price-num" data-tarif="club">20</span><span class="price-eur">€</span><span> / mois</span></div>
         <p>Communauté d'entraide entre les séances, entre personnes qui se comprennent sans avoir à tout expliquer.</p>
         <a class="btn-secondary" style="text-align:center;padding:10px" href="rdv-booking.html">Je rejoins le Club</a>
@@ -228,6 +229,7 @@
   </div>
 </section>
 
+</main>
 <footer>
   <div class="brand" style="display:flex;align-items:center;justify-content:center"><img src="img/logo.png" alt="Julien Coaching" style="height:72px;width:auto"></div>
   <div>Julien Tieufri — Coach spécialisé profils neuroatypiques</div>

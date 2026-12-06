@@ -15,7 +15,7 @@
   :root{
     --cream:#F5F1E8;
     --navy:#1B2A4A;
-    --teal:#2E7D7B;
+    --teal:#2A7270;
     --teal-soft:#DCEBE9;
     --ink:#2A2F3A;
   }
@@ -60,7 +60,7 @@
     transition:background .15s;
   }
   button:hover{background:var(--teal)}
-  .note{font-size:12px;color:#8a8f9a;margin-top:14px;line-height:1.5}
+  .note{font-size:12px;color:#5F6572;margin-top:14px;line-height:1.5}
   .hog{font-size:22px;margin-left:6px}
   .confirm{
     display:none;margin-top:20px;background:var(--teal-soft);border-radius:10px;
@@ -80,7 +80,7 @@
   .jour-header .chev{color:var(--teal);font-size:13px;transition:transform .15s}
   .jour-header .chev.up{transform:rotate(180deg)}
   .jour-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 18px 16px}
-  .jour-vide{padding:0 18px 16px;font-size:13px;color:#8a8f9a}
+  .jour-vide{padding:0 18px 16px;font-size:13px;color:#5F6572}
   .btn-voir-plus{
     width:100%;background:transparent;color:var(--teal);border:1.5px solid var(--teal);
     padding:12px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;margin-top:4px;
@@ -93,7 +93,7 @@
 </head>
 <body>
 <div id="infoBanner" style="display:none;background:#D97B4F;color:#fff;padding:10px 0;font-size:13.5px;font-weight:600;overflow:hidden;white-space:nowrap;text-align:center"></div>
-<div class="page-center">
+<div class="page-center" role="main">
 <div class="wrap">
   <a class="back-link" href="index.html">← Retour à l'accueil</a>
   <div class="eyebrow">Julien Coaching</div>
@@ -143,8 +143,8 @@
       <input type="hidden" id="date">
       <input type="hidden" id="heure">
     </div>
-    <p id="slotsMsg" style="font-size:13px;color:#8a8f9a;margin:6px 0 4px"></p>
-    <p id="horairesHint" style="font-size:12px;color:#8a8f9a;margin-bottom:14px"></p>
+    <p id="slotsMsg" style="font-size:13px;color:#5F6572;margin:6px 0 4px"></p>
+    <p id="horairesHint" style="font-size:12px;color:#5F6572;margin-bottom:14px"></p>
     <div class="field"><label for="msg">Message (optionnel)</label><textarea id="msg" placeholder="Précisez votre besoin si vous le souhaitez"></textarea></div>
     <button type="submit">Envoyer la demande</button>
     <p class="note">En envoyant ce formulaire, votre messagerie s'ouvrira avec un email pré-rempli à destination de Julien Tieufri — Julien Coaching.</p>

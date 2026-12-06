@@ -15,7 +15,7 @@
 <style>
   :root{
     --cream:#F7F2E7; --brown:#4A4030; --tan:#E4DAC0; --tan-dark:#C9B896;
-    --accent:#8B7355; --muted:#6B6355; --ink:#2E2A20;
+    --accent:#6E5B43; --muted:#5A5346; --ink:#2E2A20;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--cream);color:var(--ink);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7}
@@ -45,7 +45,7 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" role="main">
   <div class="brand"><img src="img/logo.png" alt="Julien Coaching"></div>
   <a href="neuro.html" style="display:inline-block;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none;margin-bottom:18px">← Retour au site</a>
   <div class="subtitle">Avant notre premier échange</div>
@@ -54,46 +54,46 @@
 
   <form id="questForm">
     <div class="field">
-      <label>Votre prénom et nom</label>
+      <label for="nom">Votre prénom et nom</label>
       <input id="nom" required>
     </div>
     <div class="field">
-      <label>Email</label>
+      <label for="email">Email</label>
       <input id="email" type="email" required>
     </div>
     <div class="field">
-      <label>Téléphone (optionnel)</label>
+      <label for="tel">Téléphone (optionnel)</label>
       <input id="tel" type="tel">
     </div>
 
     <div class="divider"></div>
 
     <div class="field">
-      <label>Qu'est-ce qui vous amène à consulter aujourd'hui ?</label>
+      <label for="q1">Qu'est-ce qui vous amène à consulter aujourd'hui ?</label>
       <div class="hint">Ce que vous vivez en ce moment, avec vos mots.</div>
       <textarea id="q1"></textarea>
     </div>
 
     <div class="field">
-      <label>Qu'est-ce qui est important pour vous dans cet accompagnement ?</label>
+      <label for="q2">Qu'est-ce qui est important pour vous dans cet accompagnement ?</label>
       <div class="hint">Ce dont vous auriez besoin pour vous sentir bien accompagné·e.</div>
       <textarea id="q2"></textarea>
     </div>
 
     <div class="field">
-      <label>Qu'attendez-vous concrètement de nos échanges ?</label>
+      <label for="q3">Qu'attendez-vous concrètement de nos échanges ?</label>
       <div class="hint">Un changement, une clarté, un soutien... tout est légitime.</div>
       <textarea id="q3"></textarea>
     </div>
 
     <div class="field">
-      <label>Y a-t-il quelque chose que vous aimeriez que je sache avant notre premier rendez-vous ?</label>
+      <label for="q4">Y a-t-il quelque chose que vous aimeriez que je sache avant notre premier rendez-vous ?</label>
       <div class="hint">Un contexte, une sensibilité, une chose à éviter ou à privilégier — comme vous voulez.</div>
       <textarea id="q4"></textarea>
     </div>
 
     <div class="field">
-      <label>Comment préférez-vous être accompagné·e ?</label>
+      <label for="q5">Comment préférez-vous être accompagné·e ?</label>
       <div class="hint">Facultatif — cochez ce qui vous parle, ou laissez vide.</div>
       <select id="q5">
         <option value="">— Pas de préférence particulière —</option>

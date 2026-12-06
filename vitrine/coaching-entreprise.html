@@ -141,6 +141,20 @@
   details[open] summary::after{content:"–"}
   details p{margin-top:10px;color:var(--muted);max-width:70ch;font-size:15px}
 
+
+  /* Postures d'accompagnement (illustrations) */
+  .postures{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;margin-top:8px}
+  .posture{flex:1 1 230px;max-width:calc(25% - 15px);background:var(--blanc);border-radius:16px;overflow:hidden;box-shadow:0 6px 20px rgba(27,41,67,.08);border-bottom:5px solid var(--ocre);display:flex;flex-direction:column;margin:0}
+  .posture:nth-child(4n+2){border-bottom-color:var(--sauge)}
+  .posture:nth-child(4n+3){border-bottom-color:var(--brun)}
+  .posture:nth-child(4n){border-bottom-color:var(--marine2)}
+  .posture img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 18%;display:block}
+  .posture figcaption{padding:14px 16px 18px}
+  .posture h3{font-size:16px;margin-bottom:6px}
+  .posture p{font-size:14px;color:var(--muted);line-height:1.55}
+  @media(max-width:1000px){.posture{max-width:calc(50% - 10px)}}
+  @media(max-width:560px){.posture{max-width:100%}}
+
   .contact{background:radial-gradient(700px 320px at 90% 0%,rgba(215,164,107,.25),transparent 60%),linear-gradient(135deg,var(--marine),var(--marine2));color:#fff}
   .contact h2{color:#fff;max-width:20ch}
   .contact .kicker{color:var(--bois)}
@@ -153,7 +167,7 @@
 </head>
 <body>
 
-<div class="topbar">
+<header class="topbar">
   <div class="wrap">
     <a class="brand" href="index.html" aria-label="Retour au site Julien Coaching"><img src="img/logo-entreprise.jpg" alt="Julien Coaching, bâtir des collectifs durables"></a>
     <div class="links">
@@ -164,9 +178,10 @@
       <a class="btn" href="#contact">Prendre contact</a>
     </div>
   </div>
-</div>
+</header>
 
-<header class="hero">
+<main>
+<section class="hero">
   <div class="wrap">
     <div>
       <div class="eyebrow">Coaching en entreprise</div>
@@ -179,7 +194,7 @@
     </div>
     <div class="logo-card"><img src="img/logo-entreprise.jpg" alt="Julien Coaching, bâtir des collectifs durables"></div>
   </div>
-</header>
+</section>
 
 <section>
   <div class="wrap need">
@@ -283,6 +298,20 @@
       </ul>
     </div>
   </div>
+  <div class="wrap" style="margin-top:64px">
+    <div class="kicker">Mes postures</div>
+    <h2>Une posture adaptée à chaque situation</h2>
+    <p class="intro">Selon le moment, j'écoute, je structure, je donne l'élan ou je laisse l'équipe s'exprimer. Voici, en illustrations, les différentes postures que je prends pendant un accompagnement.</p>
+    <div class="postures">
+      <figure class="posture"><img src="img/avatars/ecoute.jpg" alt="Illustration : Julien, la main au menton, écoutant attentivement son interlocuteur" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>À l'écoute</h3><p>Prendre le temps d'entendre ce qui se joue, avant de proposer quoi que ce soit.</p></figcaption></figure>
+      <figure class="posture"><img src="img/avatars/strategie.jpg" alt="Illustration : Julien devant un tableau blanc, traçant un schéma d'étapes" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Stratège</h3><p>Poser un cadre clair : les étapes, le plan d'action, ce qui se décide et par qui.</p></figcaption></figure>
+      <figure class="posture"><img src="img/avatars/motivation.jpg" alt="Illustration : Julien, les bras ouverts, face à un groupe en salle de réunion" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Qui donne l'élan</h3><p>Aider un groupe à passer à l'action, avec énergie et bienveillance.</p></figcaption></figure>
+      <figure class="posture"><img src="img/avatars/visio.jpg" alt="Illustration : Julien avec un casque-micro pendant une séance en visioconférence" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>À distance</h3><p>Des séances en visioconférence, partout en France.</p></figcaption></figure>
+      <figure class="posture"><img src="img/avatars/empathie.jpg" alt="Illustration : Julien, la main tendue, au milieu d'un échange à plusieurs" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Empathique</h3><p>Accueillir ce que chacun vit, sans jugement.</p></figcaption></figure>
+      <figure class="posture"><img src="img/avatars/equipe.jpg" alt="Illustration : Julien, les mains ouvertes, avec une équipe en arrière-plan" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Avec l'équipe</h3><p>Faire dialoguer les membres d'une équipe et retrouver une façon de travailler ensemble.</p></figcaption></figure>
+      <figure class="posture"><img src="img/avatars/leader.jpg" alt="Illustration : Julien, les bras croisés, devant une équipe réunie autour d'une table" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Une posture de leader</h3><p>Incarner une présence claire et posée, pour entraîner sans imposer.</p></figcaption></figure>
+    </div>
+  </div>
 </section>
 
 <section class="alt" id="deroule">
@@ -354,6 +383,8 @@
     </div>
   </div>
 </div>
+
+</main>
 
 <footer>
   <div class="wrap">
