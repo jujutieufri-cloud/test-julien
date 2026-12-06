@@ -98,7 +98,7 @@
   <a class="back-link" href="index.html">← Retour à l'accueil</a>
   <div class="eyebrow">Julien Coaching</div>
   <h1>Prendre rendez-vous<span class="hog">🦔</span></h1>
-  <p class="intro">Remplissez ce formulaire pour demander un créneau. Vous recevrez une confirmation par email sous 48h.</p>
+  <p class="intro">Remplissez ce formulaire pour demander un créneau. Vous recevrez une confirmation par email sous 48 heures.</p>
 
   <form id="rdvForm">
     <div class="row">
@@ -108,13 +108,15 @@
     <div class="field"><label for="email">Email</label><input id="email" type="email" required></div>
     <div class="field"><label for="tel">Téléphone</label><input id="tel" type="tel"></div>
     <div class="field">
-      <label for="motif">Choix du forfait</label>
+      <label for="motif">Type d'accompagnement ou forfait</label>
       <select id="motif">
         <option>Séance Découverte (gratuite)</option>
         <option>Séance à l'unité</option>
         <option>Forfait Déclic</option>
         <option>Programme Sérénité</option>
         <option>Forfait Famille Hérisson</option>
+        <option>Coaching de vie : premier échange</option>
+        <option>Coaching professionnel : premier échange</option>
         <option>Autre</option>
       </select>
     </div>
@@ -128,6 +130,9 @@
         <option>Défis à relever</option>
         <option>Gestion de son profil neuro-atypique</option>
         <option>Gestion d'un handicap</option>
+        <option>Changement de vie, orientation, projet</option>
+        <option>Leadership, cohésion d'équipe, situation bloquée</option>
+        <option>Accueil d'un collaborateur en situation de handicap</option>
         <option>Autre</option>
       </select>
     </div>
@@ -459,7 +464,7 @@ document.getElementById("rdvForm").addEventListener("submit", function(e){
         if (result === null) return; // créneau déjà pris, message déjà affiché
         const confirmBox = document.getElementById("confirm");
         confirmBox.style.display = "block";
-        confirmBox.textContent = "✅ Votre demande a bien été envoyée. Vous recevrez une confirmation sous 48h.";
+        confirmBox.textContent = "✅ Votre demande a bien été envoyée. Vous recevrez une confirmation sous 48 heures.";
         document.getElementById("rdvForm").reset();
         document.getElementById("slotsField").style.display = "none";
         submitBtn.disabled = false;
@@ -482,7 +487,7 @@ document.getElementById("rdvForm").addEventListener("submit", function(e){
       .then(() => {
         const confirmBox = document.getElementById("confirm");
         confirmBox.style.display = "block";
-        confirmBox.textContent = "✅ Votre demande a bien été envoyée. Vous recevrez une confirmation sous 48h.";
+        confirmBox.textContent = "✅ Votre demande a bien été envoyée. Vous recevrez une confirmation sous 48 heures.";
         document.getElementById("rdvForm").reset();
         document.getElementById("slotsField").style.display = "none";
         submitBtn.disabled = false;
@@ -501,6 +506,18 @@ document.getElementById("rdvForm").addEventListener("submit", function(e){
       });
   }
 });
+
+// Pré-remplissage selon la page d'origine : rdv-booking.html?type=vie ou ?type=pro
+(function(){
+  const type = new URLSearchParams(location.search).get("type");
+  const choix = { vie: ["Coaching de vie : premier échange", "Changement de vie, orientation, projet"],
+                  pro: ["Coaching professionnel : premier échange", "Leadership, cohésion d'équipe, situation bloquée"] }[type];
+  if (!choix) return;
+  [["motif", choix[0]], ["theme", choix[1]]].forEach(([id, valeur]) => {
+    const sel = document.getElementById(id);
+    if (sel) Array.from(sel.options).forEach(o => { if (o.text === valeur) sel.value = o.value || o.text; });
+  });
+})();
 </script>
 </body>
 </html>
