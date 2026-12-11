@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<script>document.documentElement.className+=" js"</script>
 <link rel="icon" type="image/png" href="img/logo.png"/>
 <title>Julien Coaching — Qu'est-ce que le coaching familial ?</title>
 <meta name="description" content="Videos pour comprendre le coaching familial TDAH et decouvrir le parcours de votre coach, a regarder seul ou en famille avant votre premier rendez-vous."/>
@@ -63,7 +64,7 @@
   .btn-primary{background:var(--brown);color:#fff;padding:14px 26px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;display:inline-block;margin-top:26px}
   .btn-primary:hover{background:var(--accent)}
 
-  .mentions{max-width:1040px;margin:0 auto;padding:22px 24px 0;border-top:1px solid #00000012;margin-top:24px;font-size:11.5px;color:#5A5346;line-height:1.6;text-align:left}
+  .mentions{max-width:1040px;margin:0 auto;padding:22px 24px 0;border-top:1px solid #00000012;margin-top:24px;font-size:12.5px;color:#5A5346;line-height:1.6;text-align:left}
   .mentions b{color:var(--muted)}
   footer{padding:50px 24px 30px;text-align:center;color:var(--muted);font-size:13.5px}
   footer .brand{margin-bottom:8px;justify-content:center;display:flex}
@@ -77,29 +78,57 @@
   .cg-av{width:96px;height:auto;flex:none;border-radius:0;filter:drop-shadow(0 6px 10px rgba(40,30,15,.16))}
   .cg-bulle{position:relative;background:#fff;border:1px solid rgba(40,30,15,.08);border-radius:18px 18px 18px 6px;padding:11px 16px 13px;box-shadow:0 6px 18px rgba(40,30,15,.08);margin-bottom:20px}
   .cg-bulle::before{content:"";position:absolute;left:-7px;bottom:13px;width:13px;height:13px;background:#fff;border-left:1px solid rgba(40,30,15,.08);border-bottom:1px solid rgba(40,30,15,.08);transform:rotate(45deg);border-bottom-left-radius:3px}
-  .cg-nom{display:block;font-family:'Inter',sans-serif;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:2px}
+  .cg-nom{display:block;font-family:'Inter',sans-serif;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:2px}
   .cg-bulle p{margin:0;font-family:'Inter',sans-serif;font-size:14.5px;line-height:1.55;color:#33302A}
   @media(max-width:560px){.cg-av{width:78px}.cg-bulle{padding:10px 13px 12px}.cg-bulle p{font-size:14px}}
+
+  /* Navigation commune, menu mobile, lien d'évitement (guide UI/UX : accessibilité, cibles tactiles, navigation) */
+  html{scroll-padding-top:96px}
+  .skip{position:absolute;left:12px;top:-64px;background:#fff;color:#1B1B1B;padding:11px 16px;border-radius:8px;z-index:200;font:600 14px/1.2 'Inter',sans-serif;border:2px solid #1B1B1B;text-decoration:none}
+  .skip:focus{top:10px}
+  .menu-btn{display:none;width:44px;height:44px;border:1px solid rgba(0,0,0,.2);background:#fff;color:var(--menu-ink,#4A4030);border-radius:10px;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;flex:none}
+  .menu-ico,.menu-ico::before,.menu-ico::after{display:block;width:20px;height:2px;background:currentColor;border-radius:2px;position:relative}
+  .menu-ico::before,.menu-ico::after{content:"";position:absolute;left:0}
+  .menu-ico::before{top:-6px}.menu-ico::after{top:6px}
+  .menu-panel{position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid rgba(0,0,0,.12);box-shadow:0 14px 26px rgba(0,0,0,.10);padding:6px 20px 14px;z-index:60}
+  .menu-panel[hidden]{display:none}
+  .menu-panel ul{list-style:none;margin:0;padding:0;max-width:1040px;margin:0 auto}
+  .menu-panel a{display:flex;align-items:center;min-height:48px;padding:8px 4px;text-decoration:none;font:600 15px/1.3 'Inter',sans-serif;color:var(--menu-ink,#4A4030);border-bottom:1px solid rgba(0,0,0,.08)}
+  .menu-panel li:last-child a{border-bottom:0}
+  .menu-panel a[aria-current]{color:var(--menu-accent,#6E5B43);box-shadow:inset 3px 0 0 var(--menu-accent,#6E5B43);padding-left:12px}
+  .subnav{max-width:1040px;margin:0 auto;padding:6px 24px 0;display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font:500 13.5px/1.3 'Inter',sans-serif;color:var(--menu-ink,#4A4030)}
+  .subnav-t{font-weight:700;margin-right:2px}
+  .subnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--menu-ink,#4A4030);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(0,0,0,.25)}
+  .subnav a[aria-current]{font-weight:700;text-decoration-color:var(--menu-accent,#6E5B43)}
+  @media(max-width:900px){.js .menu-btn{display:inline-flex}.js .navlinks,.js .links .nav-p{display:none}}
+  @media(max-width:560px){.subnav{padding:4px 16px 0}}
+
+  /* Ajustements UI/UX : cibles tactiles, curseur, images */
+  img{height:auto}
+  label[for]{cursor:pointer}
+  .cta-nav{display:inline-flex;align-items:center;min-height:44px}
 </style>
 </head>
 <body>
+<a class="skip" href="#contenu">Aller au contenu</a>
 
 <header>
   <nav>
-    <div class="brand"><a href="index.html" aria-label="Tous les accompagnements Julien Coaching"><img src="img/logo.png" alt="Julien Coaching" style="height:50px;width:auto"></a></div>
+    <div class="brand"><a href="index.html" aria-label="Tous les accompagnements Julien Coaching"><img width="420" height="272" src="img/logo.webp" alt="Julien Coaching" style="height:50px;width:auto"></a></div>
     <div class="navlinks">
-      <a href="neuro.html">Accueil</a>
-      <a href="profil.html">Mon profil</a>
-      <a href="tarifs.html">Tarifs</a>
-      <a href="video.html" class="active">Vidéo</a>
+      <a href="index.html">Accueil</a>
       <a href="coaching-de-vie.html">Coaching de vie</a>
       <a href="coaching-entreprise.html">Coaching professionnel</a>
-      <a href="version-simple.html">Version simple</a>
+      <a href="neuro.html" class="active" aria-current="true">Coaching neuroatypique</a>
+      <a href="profil.html">Mon profil</a>
     </div>
     <a class="cta-nav" href="rdv-booking.html">Prendre rendez-vous</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="menu-ico" aria-hidden="true"></span></button>
   </nav>
+  <div id="menu-mobile" class="menu-panel" hidden><ul><li><a href="index.html">Accueil</a></li><li><a href="coaching-de-vie.html">Coaching de vie</a></li><li><a href="coaching-entreprise.html">Coaching professionnel</a></li><li><a href="neuro.html" aria-current="true">Coaching neuroatypique</a></li><li><a href="profil.html">Mon profil</a></li></ul></div>
 </header>
-<main>
+<nav class="subnav" aria-label="Rubrique coaching neuroatypique"><span class="subnav-t">Coaching neuroatypique :</span><a href="neuro.html">Présentation</a><a href="tarifs.html">Tarifs</a><a href="video.html" aria-current="page">Vidéo</a><a href="version-simple.html">Version simple</a></nav>
+<main id="contenu" tabindex="-1">
 
 <div id="infoBanner"></div>
 
@@ -146,7 +175,7 @@
 
 </main>
 <footer>
-  <div class="brand" style="display:flex;align-items:center;justify-content:center"><img src="img/logo.png" alt="Julien Coaching" style="height:72px;width:auto"></div>
+  <div class="brand" style="display:flex;align-items:center;justify-content:center"><img loading="lazy" decoding="async" width="420" height="272" src="img/logo.webp" alt="Julien Coaching" style="height:72px;width:auto"></div>
   <div>Julien Tieufri — Coach spécialisé profils neuroatypiques</div>
   <div style="margin-top:6px">Senlis · Baron · Pontarmé · Thiers-sur-Thève — Oise</div>
   <div class="mentions">
@@ -175,6 +204,18 @@ firebase.auth().signInAnonymously().then(() => {
     } else if (banner) banner.style.display = "none";
   }, e => console.error("lecture settings:", e));
 }).catch(e => console.error("auth anonyme:", e));
+</script>
+<script>
+(function(){
+  var b=document.querySelector('.menu-btn'),p=document.getElementById('menu-mobile');
+  if(!b||!p)return;
+  function fermer(rendre){p.hidden=true;b.setAttribute('aria-expanded','false');if(rendre)b.focus();}
+  b.addEventListener('click',function(){var ouvre=p.hidden;p.hidden=!ouvre;b.setAttribute('aria-expanded',String(ouvre));if(ouvre){var a=p.querySelector('a');if(a)a.focus();}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)fermer(true);});
+  p.addEventListener('click',function(e){if(e.target.closest('a'))fermer(false);});
+  document.addEventListener('click',function(e){if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target))fermer(false);});
+  if(window.matchMedia){var m=window.matchMedia('(min-width:901px)');var f=function(e){if(e.matches)fermer(false);};if(m.addEventListener)m.addEventListener('change',f);}
+})();
 </script>
 </body>
 </html>

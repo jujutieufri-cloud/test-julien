@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<script>document.documentElement.className+=" js"</script>
 <link rel="icon" type="image/png" href="img/favicon-entreprise.png"/>
 <title>Coaching en entreprise | Julien Coaching, bâtir des collectifs durables</title>
 <meta name="description" content="Coaching en entreprise : place de leader, cohésion d'équipe, situations bloquées, accueil d'un collaborateur en situation de handicap (RQTH) et neurodiversité. Oise, Roissy et alentours, ou en visioconférence. Sur devis."/>
@@ -169,27 +170,58 @@
   .cg-av{width:96px;height:auto;flex:none;border-radius:0;filter:drop-shadow(0 6px 10px rgba(40,30,15,.16))}
   .cg-bulle{position:relative;background:#fff;border:1px solid rgba(40,30,15,.08);border-radius:18px 18px 18px 6px;padding:11px 16px 13px;box-shadow:0 6px 18px rgba(40,30,15,.08);margin-bottom:20px}
   .cg-bulle::before{content:"";position:absolute;left:-7px;bottom:13px;width:13px;height:13px;background:#fff;border-left:1px solid rgba(40,30,15,.08);border-bottom:1px solid rgba(40,30,15,.08);transform:rotate(45deg);border-bottom-left-radius:3px}
-  .cg-nom{display:block;font-family:'Inter',sans-serif;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--brun);margin-bottom:2px}
+  .cg-nom{display:block;font-family:'Inter',sans-serif;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--brun);margin-bottom:2px}
   .cg-bulle p{margin:0;font-family:'Inter',sans-serif;font-size:14.5px;line-height:1.55;color:#33302A}
   @media(max-width:560px){.cg-av{width:78px}.cg-bulle{padding:10px 13px 12px}.cg-bulle p{font-size:14px}}
+
+  /* Navigation commune, menu mobile, lien d'évitement (guide UI/UX : accessibilité, cibles tactiles, navigation) */
+  html{scroll-padding-top:96px}
+  .skip{position:absolute;left:12px;top:-64px;background:#fff;color:#1B1B1B;padding:11px 16px;border-radius:8px;z-index:200;font:600 14px/1.2 'Inter',sans-serif;border:2px solid #1B1B1B;text-decoration:none}
+  .skip:focus{top:10px}
+  .menu-btn{display:none;width:44px;height:44px;border:1px solid rgba(0,0,0,.2);background:#fff;color:var(--menu-ink,#1B2943);border-radius:10px;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;flex:none}
+  .menu-ico,.menu-ico::before,.menu-ico::after{display:block;width:20px;height:2px;background:currentColor;border-radius:2px;position:relative}
+  .menu-ico::before,.menu-ico::after{content:"";position:absolute;left:0}
+  .menu-ico::before{top:-6px}.menu-ico::after{top:6px}
+  .menu-panel{position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid rgba(0,0,0,.12);box-shadow:0 14px 26px rgba(0,0,0,.10);padding:6px 20px 14px;z-index:60}
+  .menu-panel[hidden]{display:none}
+  .menu-panel ul{list-style:none;margin:0;padding:0;max-width:1040px;margin:0 auto}
+  .menu-panel a{display:flex;align-items:center;min-height:48px;padding:8px 4px;text-decoration:none;font:600 15px/1.3 'Inter',sans-serif;color:var(--menu-ink,#1B2943);border-bottom:1px solid rgba(0,0,0,.08)}
+  .menu-panel li:last-child a{border-bottom:0}
+  .menu-panel a[aria-current]{color:var(--menu-accent,#6E5B43);box-shadow:inset 3px 0 0 var(--menu-accent,#6E5B43);padding-left:12px}
+  .subnav{max-width:1040px;margin:0 auto;padding:6px 24px 0;display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font:500 13.5px/1.3 'Inter',sans-serif;color:var(--menu-ink,#1B2943)}
+  .subnav-t{font-weight:700;margin-right:2px}
+  .subnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--menu-ink,#1B2943);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(0,0,0,.25)}
+  .subnav a[aria-current]{font-weight:700;text-decoration-color:var(--menu-accent,#6E5B43)}
+  @media(max-width:900px){.js .menu-btn{display:inline-flex}.js .navlinks,.js .links .nav-p{display:none}}
+  @media(max-width:560px){.subnav{padding:4px 16px 0}}
+
+  /* Ajustements UI/UX : cibles tactiles, curseur, images */
+  img{height:auto}
+  label[for]{cursor:pointer}
+  summary{min-height:44px;align-items:center}
 </style>
 </head>
 <body>
+<a class="skip" href="#contenu">Aller au contenu</a>
 
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="Retour au site Julien Coaching"><img src="img/logo-entreprise.jpg" alt="Julien Coaching, bâtir des collectifs durables"></a>
+    <a class="brand" href="index.html" aria-label="Retour au site Julien Coaching"><img width="854" height="514" src="img/logo-entreprise.webp" srcset="img/logo-entreprise-480.webp 480w, img/logo-entreprise.webp 854w" sizes="(max-width: 800px) 92vw, 520px" alt="Julien Coaching, bâtir des collectifs durables"></a>
     <div class="links">
-      <a class="hide-m" href="#offres">Accompagnements</a>
-      <a class="hide-m" href="#equipes">Équipes</a>
-      <a class="hide-m" href="#handicap">Handicap</a>
-      <a class="hide-m" href="#questions">Questions</a>
+      <a class="nav-p" href="index.html">Accueil</a>
+      <a class="nav-p" href="coaching-de-vie.html">Coaching de vie</a>
+      <a class="nav-p" href="coaching-entreprise.html" aria-current="page">Coaching professionnel</a>
+      <a class="nav-p" href="neuro.html">Coaching neuroatypique</a>
+      <a class="nav-p" href="profil.html">Mon profil</a>
       <a class="btn" href="#contact">Prendre contact</a>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="menu-ico" aria-hidden="true"></span></button>
     </div>
   </div>
+  <div id="menu-mobile" class="menu-panel" hidden><ul><li><a href="index.html">Accueil</a></li><li><a href="coaching-de-vie.html">Coaching de vie</a></li><li><a href="coaching-entreprise.html" aria-current="page">Coaching professionnel</a></li><li><a href="neuro.html">Coaching neuroatypique</a></li><li><a href="profil.html">Mon profil</a></li></ul></div>
 </header>
+<nav class="subnav" aria-label="Sur cette page"><span class="subnav-t">Sur cette page :</span><a href="#offres">Accompagnements</a><a href="#equipes">Équipes</a><a href="#handicap">Handicap</a><a href="#questions">Questions</a></nav>
 
-<main>
+<main id="contenu" tabindex="-1">
 <section class="hero">
   <div class="wrap">
     <div>
@@ -201,7 +233,7 @@
         <a class="btn ghost" href="#offres">Découvrir les accompagnements</a>
       </div>
     </div>
-    <div class="logo-card"><img src="img/logo-entreprise.jpg" alt="Julien Coaching, bâtir des collectifs durables"></div>
+    <div class="logo-card"><img loading="lazy" decoding="async" width="854" height="514" src="img/logo-entreprise.webp" srcset="img/logo-entreprise-480.webp 480w, img/logo-entreprise.webp 854w" sizes="(max-width: 800px) 92vw, 520px" alt="Julien Coaching, bâtir des collectifs durables"></div>
   </div>
 </section>
 <div class="wrap"><div class="cg" role="note" aria-label="Un mot de Julien"><img class="cg-av" src="img/avatars/bulle/leader.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><div class="cg-bulle"><span class="cg-nom">Julien</span><p>Parlez-moi de votre équipe ou de votre rôle : nous cherchons ensemble ce qui peut aider.</p></div></div></div>
@@ -314,13 +346,13 @@
     <h2>Une posture adaptée à chaque situation</h2>
     <p class="intro">Selon le moment, j'écoute, je structure, je donne l'élan ou je laisse l'équipe s'exprimer. Voici, en illustrations, les différentes postures que je prends pendant un accompagnement.</p>
     <div class="postures">
-      <figure class="posture"><img src="img/avatars/ecoute.jpg" alt="Illustration : Julien, la main au menton, écoutant attentivement son interlocuteur" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>À l'écoute</h3><p>Prendre le temps d'entendre ce qui se joue, avant de proposer quoi que ce soit.</p></figcaption></figure>
-      <figure class="posture"><img src="img/avatars/strategie.jpg" alt="Illustration : Julien devant un tableau blanc, traçant un schéma d'étapes" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Stratège</h3><p>Poser un cadre clair : les étapes, le plan d'action, ce qui se décide et par qui.</p></figcaption></figure>
-      <figure class="posture"><img src="img/avatars/motivation.jpg" alt="Illustration : Julien, les bras ouverts, face à un groupe en salle de réunion" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Qui donne l'élan</h3><p>Aider un groupe à passer à l'action, avec énergie et bienveillance.</p></figcaption></figure>
-      <figure class="posture"><img src="img/avatars/visio.jpg" alt="Illustration : Julien avec un casque-micro pendant une séance en visioconférence" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>À distance</h3><p>Des séances en visioconférence, partout en France.</p></figcaption></figure>
-      <figure class="posture"><img src="img/avatars/empathie.jpg" alt="Illustration : Julien, la main tendue, au milieu d'un échange à plusieurs" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Empathique</h3><p>Accueillir ce que chacun vit, sans jugement.</p></figcaption></figure>
-      <figure class="posture"><img src="img/avatars/equipe.jpg" alt="Illustration : Julien, les mains ouvertes, avec une équipe en arrière-plan" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Avec l'équipe</h3><p>Faire dialoguer les membres d'une équipe et retrouver une façon de travailler ensemble.</p></figcaption></figure>
-      <figure class="posture"><img src="img/avatars/leader.jpg" alt="Illustration : Julien, les bras croisés, devant une équipe réunie autour d'une table" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Une posture de leader</h3><p>Incarner une présence claire et posée, pour entraîner sans imposer.</p></figcaption></figure>
+      <figure class="posture"><img src="img/avatars/ecoute.webp" alt="Illustration : Julien, la main au menton, écoutant attentivement son interlocuteur" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>À l'écoute</h3><p>Prendre le temps d'entendre ce qui se joue, avant de proposer quoi que ce soit.</p></figcaption></figure>
+      <figure class="posture"><img src="img/avatars/strategie.webp" alt="Illustration : Julien devant un tableau blanc, traçant un schéma d'étapes" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Stratège</h3><p>Poser un cadre clair : les étapes, le plan d'action, ce qui se décide et par qui.</p></figcaption></figure>
+      <figure class="posture"><img src="img/avatars/motivation.webp" alt="Illustration : Julien, les bras ouverts, face à un groupe en salle de réunion" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Qui donne l'élan</h3><p>Aider un groupe à passer à l'action, avec énergie et bienveillance.</p></figcaption></figure>
+      <figure class="posture"><img src="img/avatars/visio.webp" alt="Illustration : Julien avec un casque-micro pendant une séance en visioconférence" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>À distance</h3><p>Des séances en visioconférence, partout en France.</p></figcaption></figure>
+      <figure class="posture"><img src="img/avatars/empathie.webp" alt="Illustration : Julien, la main tendue, au milieu d'un échange à plusieurs" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Empathique</h3><p>Accueillir ce que chacun vit, sans jugement.</p></figcaption></figure>
+      <figure class="posture"><img src="img/avatars/equipe.webp" alt="Illustration : Julien, les mains ouvertes, avec une équipe en arrière-plan" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Avec l'équipe</h3><p>Faire dialoguer les membres d'une équipe et retrouver une façon de travailler ensemble.</p></figcaption></figure>
+      <figure class="posture"><img src="img/avatars/leader.webp" alt="Illustration : Julien, les bras croisés, devant une équipe réunie autour d'une table" width="335" height="251" loading="lazy" decoding="async"><figcaption><h3>Une posture de leader</h3><p>Incarner une présence claire et posée, pour entraîner sans imposer.</p></figcaption></figure>
     </div>
   </div>
 </section>
@@ -406,5 +438,17 @@
   </div>
 </footer>
 
+<script>
+(function(){
+  var b=document.querySelector('.menu-btn'),p=document.getElementById('menu-mobile');
+  if(!b||!p)return;
+  function fermer(rendre){p.hidden=true;b.setAttribute('aria-expanded','false');if(rendre)b.focus();}
+  b.addEventListener('click',function(){var ouvre=p.hidden;p.hidden=!ouvre;b.setAttribute('aria-expanded',String(ouvre));if(ouvre){var a=p.querySelector('a');if(a)a.focus();}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)fermer(true);});
+  p.addEventListener('click',function(e){if(e.target.closest('a'))fermer(false);});
+  document.addEventListener('click',function(e){if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target))fermer(false);});
+  if(window.matchMedia){var m=window.matchMedia('(min-width:901px)');var f=function(e){if(e.matches)fermer(false);};if(m.addEventListener)m.addEventListener('change',f);}
+})();
+</script>
 </body>
 </html>

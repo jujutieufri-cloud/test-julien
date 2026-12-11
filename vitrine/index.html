@@ -3,119 +3,173 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<script>document.documentElement.className+=" js"</script>
 <link rel="icon" type="image/png" href="img/favicon-entreprise.png"/>
 <title>Julien Coaching | Coaching de vie, professionnel et neuroatypique</title>
 <meta name="description" content="Julien Coaching : un coach, trois façons de vous accompagner. Coaching de vie, coaching professionnel et coaching neuroatypique (TDAH, haut potentiel). Oise, Roissy et alentours, ou en visioconférence."/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --nuit:#22304A; --muted:#566074; --ligne:#E6E1D6;
-    --foret:#1F4B43; --sauge:#6AA392; --aube:#F3B58E; --ciel:#DCEBF2; --sable:#FBF6EE;
-    --marine:#1B2943; --marine2:#2A4570; --ocre:#D7A46B;
-    --cream:#F7F2E7; --brown:#4A4030; --tan:#E4DAC0; --accent:#6E5B43;
-  }
+  :root{--nuit:#22304A;--muted:#566074;--marine2:#2A4570;}
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;scroll-padding-top:24px}
   body{font-family:'Inter',sans-serif;color:var(--nuit);line-height:1.7;min-height:100vh;display:flex;flex-direction:column;
-    background:radial-gradient(700px 380px at 8% 0%,rgba(106,163,146,.20),transparent 60%),radial-gradient(700px 380px at 95% 8%,rgba(215,164,107,.20),transparent 60%),radial-gradient(800px 420px at 50% 100%,rgba(220,235,242,.7),transparent 60%),#FFFDF9}
+    background:radial-gradient(700px 380px at 8% 0%,rgba(106,163,146,.18),transparent 60%),radial-gradient(700px 380px at 95% 8%,rgba(215,164,107,.20),transparent 60%),radial-gradient(800px 420px at 50% 100%,rgba(220,235,242,.7),transparent 60%),#FFFDF9}
   a{color:inherit}
   :focus-visible{outline:3px solid var(--marine2);outline-offset:3px}
-  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-  h1,h2{font-family:'Montserrat',sans-serif;line-height:1.2;letter-spacing:-.005em}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 24px}
+  h1,h2,h3{font-family:'Montserrat',sans-serif;line-height:1.2;letter-spacing:-.005em}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .skip{position:absolute;left:12px;top:-64px;background:#fff;color:#1B1B1B;padding:11px 16px;border-radius:8px;z-index:200;font:600 14px/1.2 'Inter',sans-serif;border:2px solid #1B1B1B;text-decoration:none}
+  .skip:focus{top:10px}
+  header{padding:42px 0 6px;text-align:center}
+  .mark{font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;letter-spacing:.22em;text-transform:uppercase}
+  .mark::after{content:"";display:block;width:46px;height:3px;border-radius:3px;margin:12px auto 0;background:linear-gradient(90deg,#6AA392,#D7A46B)}
+  h1{font-size:clamp(28px,4.4vw,46px);margin:30px auto 12px;max-width:20ch}
+  .lead{color:var(--muted);font-size:17.5px;max-width:54ch;margin:0 auto}
+  main{flex:1;padding:26px 0 36px}
 
-  header{padding:44px 0 8px;text-align:center}
-  .mark{font-family:'Montserrat',sans-serif;font-weight:700;font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:var(--nuit)}
-  .mark::after{content:"";display:block;width:46px;height:3px;border-radius:3px;margin:12px auto 0;background:linear-gradient(90deg,var(--sauge),var(--ocre))}
-  h1{font-size:clamp(30px,4.6vw,48px);margin:34px auto 14px;max-width:20ch}
-  .lead{color:var(--muted);font-size:18px;max-width:52ch;margin:0 auto}
+  /* ─────────  Julien vous parle  ───────── */
+  .cg{display:flex;align-items:flex-end;gap:4px;max-width:640px;margin:10px 0 18px}
+  .cg-av{width:96px;height:auto;flex:none;filter:drop-shadow(0 6px 10px rgba(40,30,15,.16))}
+  .cg-bulle{position:relative;background:#fff;border:1px solid rgba(40,30,15,.08);border-radius:18px 18px 18px 6px;padding:11px 16px 13px;box-shadow:0 6px 18px rgba(40,30,15,.08);margin-bottom:20px}
+  .cg-bulle::before{content:"";position:absolute;left:-7px;bottom:13px;width:13px;height:13px;background:#fff;border-left:1px solid rgba(40,30,15,.08);border-bottom:1px solid rgba(40,30,15,.08);transform:rotate(45deg);border-bottom-left-radius:3px}
+  .cg-nom{display:block;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:#6E5B43;margin-bottom:2px}
+  .cg-bulle p{font-size:14.5px;line-height:1.55;color:#33302A}
+  @media(max-width:560px){.cg-av{width:78px}.cg-bulle{padding:10px 13px 12px}.cg-bulle p{font-size:14px}}
 
-  main{flex:1;padding:44px 0 36px}
-  .doors{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-  .door{position:relative;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(34,48,74,.10);transition:transform .3s,box-shadow .3s}
-  .door:hover,.door:focus-within{transform:translateY(-5px);box-shadow:0 16px 38px rgba(34,48,74,.16)}
-  .visual{height:190px;display:flex;align-items:center;justify-content:center;padding:20px}
-  .visual img{max-height:100%;max-width:82%;width:auto;height:auto;display:block}
-  .vie .visual{background:var(--cream);padding:0}
-  .pro .visual{background:#F4F3EE}
-  .neuro .visual{background:var(--cream)}
-  .body{padding:26px 26px 30px;display:flex;flex-direction:column;gap:12px;flex:1}
-  .door h2{font-size:23px}
-  .door p{font-size:15.5px;color:var(--muted);flex:1}
-  .go{align-self:flex-start;display:inline-block;margin-top:8px;padding:12px 24px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none}
-  .go::after{content:"";position:absolute;inset:0}
-  .vie h2{color:var(--brown)} .vie .go{background:#76603F;color:#fff}
-  .pro h2{color:var(--marine)} .pro .go{background:var(--marine);color:#fff}
-  .neuro h2{color:var(--brown)} .neuro .go{background:#4A4030;color:#fff}
-  .vie{border-bottom:6px solid var(--accent)} .pro{border-bottom:6px solid var(--ocre)} .neuro{border-bottom:6px solid var(--tan)}
-  @media(max-width:920px){.doors{grid-template-columns:1fr;max-width:520px;margin:0 auto}}
+  /* ─────────  Intercalaires empilés  ───────── */
+  .deck{--herisson-bg:#F1E8D2;--vie-bg:#F3DCCB;--pro-bg:#1B2943;margin-top:6px}
+  .d-panel[data-k=neuro],.d-tab[data-k=neuro]{--bg:#F1E8D2;--ink:#3F3526;--soft:#5A4C38;--accent:#6E5B43;--cta:#4A4030;--cta-ink:#fff}
+  .d-panel[data-k=vie],.d-tab[data-k=vie]{--bg:#F3DCCB;--ink:#4A2E20;--soft:#6A4331;--accent:#8A4F32;--cta:#7A4A32;--cta-ink:#fff}
+  .d-panel[data-k=pro],.d-tab[data-k=pro]{--bg:#1B2943;--ink:#F4F3EE;--soft:#C9D3E2;--accent:#D7A46B;--cta:#D7A46B;--cta-ink:#1B2943}
+  .d-tablist{display:none}
+  .d-panel{min-width:0;background:var(--bg);color:var(--ink);border-radius:20px;padding:24px 26px 28px;margin-bottom:18px;box-shadow:0 10px 28px rgba(34,48,74,.12)}
+  .js .d-tablist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;margin:0 0 -1px;position:relative;z-index:6}
+  .d-tab{--glyphe-fond:var(--bg);appearance:none;border:0;cursor:pointer;touch-action:manipulation;font:inherit;background:var(--bg);color:var(--ink);text-align:left;border-radius:16px 16px 0 0;padding:10px 14px 9px;min-height:56px;display:flex;align-items:center;gap:10px;position:relative;transition:min-height .45s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1),box-shadow .3s;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+  .d-tab[aria-selected=true]{min-height:70px;box-shadow:none;transform:translateY(0)}
+  .d-tab:not([aria-selected=true]):hover{transform:translateY(-3px)}
+  .d-ico{width:38px;height:29px;flex:none;color:var(--accent)}
+  .d-txt{display:flex;flex-direction:column;min-width:0}
+  .d-nom{font:700 15px/1.2 'Montserrat',sans-serif}
+  .d-sur{font-size:12.5px;line-height:1.3;color:var(--soft);margin-top:2px}
+  .js .d-stage{display:grid;grid-template-columns:minmax(0,1fr);position:relative;padding-bottom:40px}
+  .js .d-panel{grid-area:1/1;border-radius:0 0 22px 22px;margin:0;transform-origin:50% 100%;transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .4s ease,box-shadow .4s}
+  .js .d-panel[data-pos="0"]{transform:translateY(0) scale(1);z-index:3}
+  .js .d-panel[data-pos="1"]{transform:translateY(15px) scale(.955);z-index:2;box-shadow:0 8px 20px rgba(34,48,74,.10)}
+  .js .d-panel[data-pos="2"]{transform:translateY(30px) scale(.91);z-index:1;box-shadow:0 6px 16px rgba(34,48,74,.08)}
+  .js .d-panel:not([data-pos="0"]){pointer-events:none}
+  .d-entete{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+  .d-entete h3{font-size:clamp(21px,3vw,28px);min-width:0;overflow-wrap:anywhere}
+  .d-logo{flex:none;height:auto;border-radius:14px}
+  .d-logo.puce{background:#F4F3EE;padding:6px}
+  .d-gros{width:108px;height:81px;color:var(--accent);flex:none}
+  .d-liste{list-style:none;display:grid;gap:10px;margin:0 0 22px;padding:0}
+  .d-liste li{display:flex;align-items:flex-start;gap:12px;font-size:16.5px;line-height:1.45}
+  .coche{flex:none;width:24px;height:24px;margin-top:1px;color:var(--accent)}
+  .coche circle{fill:none;stroke:currentColor;stroke-width:1.6;opacity:.45}
+  .coche path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .d-cta{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:var(--cta);color:var(--cta-ink);font-weight:600;font-size:15.5px;text-decoration:none;transition:transform .25s,box-shadow .25s}
+  .d-cta:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.2)}
+  .d-cta:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+  .d-panel[data-k=pro] .d-cta:focus-visible{outline-color:#fff}
+  /* coches : apparition en cascade quand l'intercalaire passe devant */
+  .js .d-panel[data-pos="0"] .d-liste li{animation:entre .55s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*70ms + 120ms)}
+  .js .d-panel[data-pos="0"] .coche path{stroke-dasharray:24;stroke-dashoffset:24;animation:trace .45s ease-out forwards;animation-delay:calc(var(--i)*70ms + 260ms)}
+  @keyframes entre{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+  @keyframes trace{to{stroke-dashoffset:0}}
+  @media(max-width:640px){
+    .wrap{padding:0 16px}
+    .d-tab{flex-direction:column;justify-content:center;gap:4px;padding:8px 4px;text-align:center;min-height:62px}
+    .d-tab[aria-selected=true]{min-height:76px}
+    .d-ico{width:34px;height:26px}.d-nom{font-size:13px}.d-sur{display:none}
+    .d-panel{padding:20px 18px 24px}.d-liste li{font-size:16px}
+    .d-cta{display:flex;justify-content:center;text-align:center;line-height:1.3;padding:12px 18px;border-radius:28px;font-size:15px}
+    .d-logo{width:86px!important}.d-logo.puce{width:104px!important}.d-gros{width:84px;height:63px}
+  }
+  @media(max-width:360px){.d-tab{padding:8px 2px}.d-nom{font-size:12px;letter-spacing:-.015em}.d-ico{width:28px;height:22px}.wrap{padding:0 12px}}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .d-panel[data-pos="0"] .coche path{stroke-dasharray:none}}
 
-  .about{margin-top:52px;text-align:center;color:var(--muted);font-size:15.5px}
-  .about a{color:var(--marine2);font-weight:600}
-  .about p+p{margin-top:6px}
-
+  .about{margin-top:44px;text-align:center;color:var(--muted);font-size:15.5px}
+  .about a{color:var(--marine2);font-weight:600;display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+  .about p+p{margin-top:2px}
   footer{background:#162036;color:#A9B6CB;padding:30px 0;font-size:12.5px;line-height:1.75}
   footer b{color:#DCE4F0}
   footer p+p{margin-top:8px}
-
-  /* Julien vous parle : avatar à gauche + bulle douce */
-  .cg{display:flex;align-items:flex-end;gap:4px;max-width:640px;margin:26px 0 8px}
-  .cg-av{width:96px;height:auto;flex:none;border-radius:0;filter:drop-shadow(0 6px 10px rgba(40,30,15,.16))}
-  .cg-bulle{position:relative;background:#fff;border:1px solid rgba(40,30,15,.08);border-radius:18px 18px 18px 6px;padding:11px 16px 13px;box-shadow:0 6px 18px rgba(40,30,15,.08);margin-bottom:20px}
-  .cg-bulle::before{content:"";position:absolute;left:-7px;bottom:13px;width:13px;height:13px;background:#fff;border-left:1px solid rgba(40,30,15,.08);border-bottom:1px solid rgba(40,30,15,.08);transform:rotate(45deg);border-bottom-left-radius:3px}
-  .cg-nom{display:block;font-family:'Inter',sans-serif;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:#6E5B43;margin-bottom:2px}
-  .cg-bulle p{margin:0;font-family:'Inter',sans-serif;font-size:14.5px;line-height:1.55;color:#33302A}
-  @media(max-width:560px){.cg-av{width:78px}.cg-bulle{padding:10px 13px 12px}.cg-bulle p{font-size:14px}}
 </style>
 </head>
 <body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+ <symbol id="g-herisson" viewBox="0 0 64 48"><path fill="currentColor" d="M5 33 L8 30 C9 25 13 21 18 19 L16 12 L23 15 L25 8 L30 14 L34 7 L37 14 L42 9 L43 17 L49 14 L48 22 L54 22 L51 28 L56 32 L51 36 L45 38 L40 40 L22 40 C13 40 7 38 5 33 Z"/><rect fill="currentColor" x="20" y="38" width="6" height="6" rx="2.4"/><rect fill="currentColor" x="38" y="38" width="6" height="6" rx="2.4"/><circle fill="var(--glyphe-fond,#fff)" cx="12.5" cy="29" r="1.6"/><circle fill="var(--glyphe-fond,#fff)" cx="6.6" cy="32.6" r="1.7"/></symbol>
+ <symbol id="g-castor" viewBox="0 0 64 48"><path fill="currentColor" d="M46 31 C52 24 62 26 62 34 C62 41 54 45 47 41 Z"/><path stroke="var(--glyphe-fond,#fff)" stroke-width="1.4" stroke-linecap="round" fill="none" d="M52 30 L58 38 M56 28 L61 35 M50 35 L55 41"/><ellipse fill="currentColor" cx="30" cy="32" rx="19" ry="12.5"/><circle fill="currentColor" cx="15" cy="22" r="10"/><circle fill="currentColor" cx="9.5" cy="13.5" r="3.4"/><circle fill="var(--glyphe-fond,#fff)" cx="12" cy="20.5" r="1.5"/><circle fill="var(--glyphe-fond,#fff)" cx="5.8" cy="24.5" r="2"/><rect fill="var(--glyphe-fond,#fff)" x="9" y="27.5" width="4.4" height="5" rx="1.2"/><rect fill="currentColor" x="18" y="41" width="7" height="5" rx="2.2"/><rect fill="currentColor" x="34" y="41" width="7" height="5" rx="2.2"/></symbol>
+ <symbol id="g-oiseau" viewBox="0 0 64 48"><circle fill="currentColor" cx="19" cy="19" r="7.5"/><path fill="currentColor" d="M12 17.5 L1 13.6 L12.6 21 Z"/><path fill="currentColor" d="M22 23 C32 21 43 28 53 38 L61 43 L48 44 C38 44 28 38 22 30 Z"/><path fill="currentColor" d="M29 25 C32 10 45 5 57 7 C52 17 45 25 34 30 Z"/><path stroke="var(--glyphe-fond,#fff)" stroke-width="1.3" stroke-linecap="round" fill="none" d="M36 24 C41 17 46 13 52 10"/><circle fill="var(--glyphe-fond,#fff)" cx="17.5" cy="17.5" r="1.5"/></symbol>
+</svg>
 
 <header>
   <div class="wrap">
     <div class="mark">Julien Coaching</div>
     <h1>Un coach, trois façons de vous accompagner.</h1>
-    <p class="lead">Choisissez l'accompagnement qui correspond à votre situation. Chacun a sa propre page, avec sa façon de travailler.</p>
+    <p class="lead">Choisissez un intercalaire pour découvrir ce sur quoi je travaille avec chacun.</p>
   </div>
 </header>
 
-<main>
+<main id="contenu" tabindex="-1">
   <div class="wrap">
-<div class="cg" role="note" aria-label="Un mot de Julien"><img class="cg-av" src="img/avatars/bulle/motivation.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><div class="cg-bulle"><span class="cg-nom">Julien</span><p>Bonjour, je suis Julien. Dites-moi ce qui vous amène : je vous aide à choisir l'accompagnement qui vous convient.</p></div></div>
-    <div class="doors">
+    <div class="cg" role="note" aria-label="Un mot de Julien"><img class="cg-av" src="img/avatars/bulle/motivation.webp" alt="" width="96" height="96" decoding="async"><div class="cg-bulle"><span class="cg-nom">Julien</span><p>Bonjour, je suis Julien. Dites-moi ce qui vous amène : je vous aide à choisir l'accompagnement qui vous convient.</p></div></div>
 
-      <article class="door vie">
-        <div class="visual"><img src="img/coaching-seance.jpg" alt="Julien en séance de coaching avec une cliente" style="max-width:none;width:100%;height:100%;object-fit:cover;object-position:50% 38%;border-radius:0"></div>
-        <div class="body">
-          <h2>Coaching de vie</h2>
-          <p>Faire le point, retrouver du sens, franchir un cap ou donner vie à un projet qui vous tient à cœur.</p>
-          <a class="go" href="coaching-de-vie.html">Découvrir le coaching de vie</a>
+    <section class="deck" aria-labelledby="deck-titre">
+      <h2 id="deck-titre" class="sr-only">Les trois accompagnements</h2>
+
+      <div class="d-tablist" role="tablist" aria-label="Choisir un accompagnement">
+        <button type="button" class="d-tab" role="tab" id="tab-neuro" data-k="neuro" aria-controls="p-neuro" aria-selected="true"><svg class="d-ico" aria-hidden="true" focusable="false"><use href="#g-herisson"/></svg><span class="d-txt"><span class="d-nom">Neuroatypique</span><span class="d-sur">Haut potentiel, TDAH</span></span></button>
+        <button type="button" class="d-tab" role="tab" id="tab-vie" data-k="vie" aria-controls="p-vie" aria-selected="false" tabindex="-1"><svg class="d-ico" aria-hidden="true" focusable="false"><use href="#g-oiseau"/></svg><span class="d-txt"><span class="d-nom">De vie</span><span class="d-sur">Choisir, avancer, changer</span></span></button>
+        <button type="button" class="d-tab" role="tab" id="tab-pro" data-k="pro" aria-controls="p-pro" aria-selected="false" tabindex="-1"><svg class="d-ico" aria-hidden="true" focusable="false"><use href="#g-castor"/></svg><span class="d-txt"><span class="d-nom">Professionnel</span><span class="d-sur">Équipes et dirigeants</span></span></button>
+      </div>
+
+      <div class="d-stage">
+        <div class="d-panel" id="p-neuro" role="tabpanel" aria-labelledby="tab-neuro" data-k="neuro" data-pos="0">
+          <div class="d-entete"><h3>Coaching neuroatypique</h3><img class="d-logo" src="img/logo.webp" alt="" width="420" height="272" style="width:116px" decoding="async"></div>
+          <ul class="d-liste">
+            <li style="--i:0"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Comprendre son fonctionnement</span></li>
+            <li style="--i:1"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Organisation et gestion du temps</span></li>
+            <li style="--i:2"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Émotions et impulsivité</span></li>
+            <li style="--i:3"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Confiance en soi et forces</span></li>
+            <li style="--i:4"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Accompagnement des familles</span></li>
+          </ul>
+          <a class="d-cta" href="neuro.html">Découvrir le coaching neuroatypique</a>
         </div>
-      </article>
 
-      <article class="door pro">
-        <div class="visual"><img src="img/logo-entreprise.jpg" alt="Julien Coaching, bâtir des collectifs durables" style="border-radius:10px"></div>
-        <div class="body">
-          <h2>Coaching professionnel</h2>
-          <p>Pour les dirigeants, les managers et les équipes : leadership, cohésion d'équipe, situations bloquées et accueil d'un collaborateur en situation de handicap.</p>
-          <a class="go" href="coaching-entreprise.html">Découvrir le coaching professionnel</a>
+        <div class="d-panel" id="p-vie" role="tabpanel" aria-labelledby="tab-vie" data-k="vie" data-pos="1">
+          <div class="d-entete"><h3>Coaching de vie</h3><svg class="d-gros" aria-hidden="true" focusable="false" style="--glyphe-fond:#F3DCCB"><use href="#g-oiseau"/></svg></div>
+          <ul class="d-liste">
+            <li style="--i:0"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Faire le point sur sa situation</span></li>
+            <li style="--i:1"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Prendre une décision</span></li>
+            <li style="--i:2"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Traverser un changement</span></li>
+            <li style="--i:3"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Retrouver du sens</span></li>
+            <li style="--i:4"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Lancer un projet</span></li>
+          </ul>
+          <a class="d-cta" href="coaching-de-vie.html">Découvrir le coaching de vie</a>
         </div>
-      </article>
 
-      <article class="door neuro">
-        <div class="visual"><img src="img/logo.png" alt="Julien Coaching, coaching neuroatypique"></div>
-        <div class="body">
-          <h2>Coaching neuroatypique</h2>
-          <p>Pour les enfants, les adultes et les familles concernés par un trouble du déficit de l'attention avec ou sans hyperactivité (TDAH) ou par un haut potentiel : comprendre son fonctionnement et s'appuyer dessus.</p>
-          <a class="go" href="neuro.html">Découvrir le coaching neuroatypique</a>
+        <div class="d-panel" id="p-pro" role="tabpanel" aria-labelledby="tab-pro" data-k="pro" data-pos="2">
+          <div class="d-entete"><h3>Coaching professionnel</h3><img class="d-logo puce" src="img/logo-entreprise.webp" alt="" width="854" height="514" style="width:132px" decoding="async"></div>
+          <ul class="d-liste">
+            <li style="--i:0"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Leadership et posture</span></li>
+            <li style="--i:1"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Cohésion d'équipe</span></li>
+            <li style="--i:2"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Situations bloquées</span></li>
+            <li style="--i:3"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Accueil d'un collaborateur en situation de handicap</span></li>
+            <li style="--i:4"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Neurodiversité au travail</span></li>
+          </ul>
+          <a class="d-cta" href="coaching-entreprise.html">Découvrir le coaching professionnel</a>
         </div>
-      </article>
-
-    </div>
+      </div>
+    </section>
 
     <div class="about">
       <p><b>Julien Tieufri</b>, coach professionnel indépendant. Séances dans l'Oise, à Roissy et dans ses alentours, ou en visioconférence.</p>
-      <p><a href="profil.html">Découvrir mon parcours</a> &nbsp;·&nbsp; <a href="rdv-booking.html">Prendre rendez-vous</a></p>
+      <p><a href="profil.html">Découvrir mon parcours</a> · <a href="rdv-booking.html">Prendre rendez-vous</a></p>
     </div>
   </div>
 </main>
@@ -127,5 +181,26 @@
   </div>
 </footer>
 
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.d-tab')), panels=[].slice.call(document.querySelectorAll('.d-panel')), n=tabs.length;
+  if(!tabs.length) return;
+  function activer(i,focus,maj){
+    tabs.forEach(function(t,k){var on=k===i;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;});
+    panels.forEach(function(p,k){var pos=(k-i+n)%n;p.setAttribute('data-pos',pos);if(pos===0){p.removeAttribute('inert');p.setAttribute('aria-hidden','false');}else{p.setAttribute('inert','');p.setAttribute('aria-hidden','true');}});
+    if(focus) tabs[i].focus();
+    if(maj&&history.replaceState) history.replaceState(null,'','#'+tabs[i].getAttribute('data-k'));
+  }
+  tabs.forEach(function(t,k){
+    t.addEventListener('click',function(){activer(k,false,true);});
+    t.addEventListener('keydown',function(e){
+      var j=null; if(e.key==='ArrowRight')j=(k+1)%n; else if(e.key==='ArrowLeft')j=(k-1+n)%n; else if(e.key==='Home')j=0; else if(e.key==='End')j=n-1;
+      if(j!==null){e.preventDefault();activer(j,true,true);}
+    });
+  });
+  var h=(location.hash||'').replace('#',''), d=tabs.map(function(t){return t.getAttribute('data-k');}).indexOf(h);
+  activer(d>-1?d:0,false,false);
+})();
+</script>
 </body>
 </html>

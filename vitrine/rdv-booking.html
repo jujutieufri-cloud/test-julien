@@ -95,28 +95,43 @@
   .cg-av{width:96px;height:auto;flex:none;border-radius:0;filter:drop-shadow(0 6px 10px rgba(40,30,15,.16))}
   .cg-bulle{position:relative;background:#fff;border:1px solid rgba(40,30,15,.08);border-radius:18px 18px 18px 6px;padding:11px 16px 13px;box-shadow:0 6px 18px rgba(40,30,15,.08);margin-bottom:20px}
   .cg-bulle::before{content:"";position:absolute;left:-7px;bottom:13px;width:13px;height:13px;background:#fff;border-left:1px solid rgba(40,30,15,.08);border-bottom:1px solid rgba(40,30,15,.08);transform:rotate(45deg);border-bottom-left-radius:3px}
-  .cg-nom{display:block;font-family:'Inter',sans-serif;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--teal);margin-bottom:2px}
+  .cg-nom{display:block;font-family:'Inter',sans-serif;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--teal);margin-bottom:2px}
   .cg-bulle p{margin:0;font-family:'Inter',sans-serif;font-size:14.5px;line-height:1.55;color:#33302A}
   @media(max-width:560px){.cg-av{width:78px}.cg-bulle{padding:10px 13px 12px}.cg-bulle p{font-size:14px}}
+
+  /* Navigation commune, menu mobile, lien d'évitement (guide UI/UX : accessibilité, cibles tactiles, navigation) */
+  html{scroll-padding-top:96px}
+  .skip{position:absolute;left:12px;top:-64px;background:#fff;color:#1B1B1B;padding:11px 16px;border-radius:8px;z-index:200;font:600 14px/1.2 'Inter',sans-serif;border:2px solid #1B1B1B;text-decoration:none}
+  .skip:focus{top:10px}
+  
+  /* Ajustements UI/UX : cibles tactiles, curseur, images */
+  img{height:auto}
+  label[for]{cursor:pointer}
+  input,select,textarea{font-size:16px;min-height:44px}
+  textarea{min-height:96px}
+  .back-link{display:inline-flex;align-items:center;min-height:44px}
+
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<a class="skip" href="#contenu">Aller au contenu</a>
 <div id="infoBanner" style="display:none;background:#D97B4F;color:#fff;padding:10px 0;font-size:13.5px;font-weight:600;overflow:hidden;white-space:nowrap;text-align:center"></div>
-<div class="page-center" role="main">
+<div class="page-center" role="main" id="contenu" tabindex="-1">
 <div class="wrap">
   <a class="back-link" href="index.html">← Retour à l'accueil</a>
   <div class="eyebrow">Julien Coaching</div>
-  <h1>Prendre rendez-vous<span class="hog">🦔</span></h1>
+  <h1>Prendre rendez-vous<span class="hog"><span aria-hidden="true">🦔</span></span></h1>
   <p class="intro">Remplissez ce formulaire pour demander un créneau. Vous recevrez une confirmation par email sous 48 heures.</p>
 
   <div class="cg" role="note" aria-label="Un mot de Julien"><img class="cg-av" src="img/avatars/bulle/equipe.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><div class="cg-bulle"><span class="cg-nom">Julien</span><p>Dites-moi l'essentiel. Vous recevrez une confirmation sous 48 heures.</p></div></div>
 <form id="rdvForm">
     <div class="row">
-      <div class="field"><label for="prenom">Prénom</label><input id="prenom" required></div>
-      <div class="field"><label for="nom">Nom</label><input id="nom" required></div>
+      <div class="field"><label for="prenom">Prénom</label><input id="prenom" autocomplete="given-name" required></div>
+      <div class="field"><label for="nom">Nom</label><input id="nom" autocomplete="family-name" required></div>
     </div>
-    <div class="field"><label for="email">Email</label><input id="email" type="email" required></div>
-    <div class="field"><label for="tel">Téléphone</label><input id="tel" type="tel"></div>
+    <div class="field"><label for="email">Email</label><input id="email" autocomplete="email" type="email" required></div>
+    <div class="field"><label for="tel">Téléphone</label><input id="tel" autocomplete="tel" type="tel"></div>
     <div class="field">
       <label for="motif">Type d'accompagnement ou forfait</label>
       <select id="motif">
