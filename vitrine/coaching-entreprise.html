@@ -199,10 +199,21 @@
   img{height:auto}
   label[for]{cursor:pointer}
   summary{min-height:44px;align-items:center}
+  #infoBanner{display:none;background:#8B7355;color:#fff;padding:10px 0;font-size:13.5px;font-weight:600;overflow:hidden;white-space:nowrap}
+  #infoBanner .mq-track{display:inline-block;white-space:nowrap;animation:marqueeScroll 16s linear infinite}
+  #infoBanner .mq-track span{padding:0 40px}
+  @keyframes marqueeScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion: reduce){#infoBanner .mq-track{animation:none}}
+  .ft-tarifs{text-align:center;margin:0 0 14px}
+  .ft-tarifs a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
 </style>
 <style>details.lire{margin:6px 0 14px}details.lire summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:flex;align-items:center;width:max-content}section *:not(:focus-visible){box-shadow:none!important}</style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
+<div id="infoBanner" role="status" aria-live="polite"></div>
 <a class="skip" href="#contenu">Aller au contenu</a>
 
 <header class="topbar">
@@ -213,13 +224,12 @@
       <a class="nav-p" href="coaching-de-vie.html">Coaching de vie</a>
       <a class="nav-p" href="coaching-entreprise.html" aria-current="page">Coaching professionnel</a>
       <a class="nav-p" href="neuro.html">Coaching neuroatypique</a>
-      <a href="tarifs.html" class="nav-p">Tarifs</a>
       <a class="nav-p" href="profil.html">Mon profil</a>
       <a class="btn" href="#contact">Prendre contact</a>
       <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="menu-ico" aria-hidden="true"></span></button>
     </div>
   </div>
-  <div id="menu-mobile" class="menu-panel" hidden><ul><li><a href="index.html">Accueil</a></li><li><a href="coaching-de-vie.html">Coaching de vie</a></li><li><a href="coaching-entreprise.html" aria-current="page">Coaching professionnel</a></li><li><a href="neuro.html">Coaching neuroatypique</a></li><li><a href="tarifs.html">Tarifs</a></li><li><a href="profil.html">Mon profil</a></li></ul></div>
+  <div id="menu-mobile" class="menu-panel" hidden><ul><li><a href="index.html">Accueil</a></li><li><a href="coaching-de-vie.html">Coaching de vie</a></li><li><a href="coaching-entreprise.html" aria-current="page">Coaching professionnel</a></li><li><a href="neuro.html">Coaching neuroatypique</a></li><li><a href="profil.html">Mon profil</a></li></ul></div>
 </header>
 <nav class="subnav" aria-label="Sur cette page"><span class="subnav-t">Sur cette page :</span><a href="#offres">Accompagnements</a><a href="#equipes">Équipes</a><a href="#handicap">Handicap</a><a href="#questions">Questions</a></nav>
 
@@ -425,7 +435,6 @@
     <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px">
       <a class="btn line" href="coaching-de-vie.html">Coaching de vie</a>
       <a class="btn line" href="neuro.html">Coaching neuroatypique</a>
-      <a href="tarifs.html">Tarifs</a>
       <a class="btn line" href="index.html">Tous les accompagnements</a>
     </div>
   </div>
@@ -434,6 +443,7 @@
 </main>
 
 <footer>
+<p class="ft-tarifs"><a href="tarifs.html">Voir les tarifs</a></p>
   <div class="wrap">
     <p><b>Julien Tieufri</b>, coach professionnel indépendant. Senlis, Baron, Pontarmé, Thiers-sur-Thève (Oise).</p>
     <p><b>Sigles utilisés</b> : TDAH, trouble du déficit de l'attention avec ou sans hyperactivité. HPI, haut potentiel intellectuel. RQTH, reconnaissance de la qualité de travailleur handicapé. MDPH, Maison départementale des personnes handicapées.</p>
@@ -452,6 +462,26 @@
   document.addEventListener('click',function(e){if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target))fermer(false);});
   if(window.matchMedia){var m=window.matchMedia('(min-width:901px)');var f=function(e){if(e.matches)fermer(false);};if(m.addEventListener)m.addEventListener('change',f);}
 })();
+</script>
+<script>
+try { firebase.initializeApp({
+  apiKey: "AIzaSyDMV0s1MPRzjswK_WFKO7VrV3rxl0p4xdM",
+  authDomain: "la-clairiere-3e804.firebaseapp.com",
+  projectId: "la-clairiere-3e804",
+  storageBucket: "la-clairiere-3e804.firebasestorage.app",
+  messagingSenderId: "674974632077",
+  appId: "1:674974632077:web:ffdc647c053c944fb6bac4"
+}); } catch(e) {}
+firebase.auth().signInAnonymously().then(() => {
+  firebase.firestore().collection("settings").doc("coach").onSnapshot(snap => {
+    if (!snap.exists) return;
+    const s = snap.data(), banner = document.getElementById("infoBanner");
+    if (s.messageInfo && s.messageInfo.actif && s.messageInfo.texte) {
+      banner.innerHTML = '<span class="mq-track"><span>🦔 ' + s.messageInfo.texte + '</span><span>🦔 ' + s.messageInfo.texte + '</span></span>';
+      banner.style.display = "block";
+    } else { banner.style.display = "none"; }
+  });
+}).catch(() => {});
 </script>
 </body>
 </html>
