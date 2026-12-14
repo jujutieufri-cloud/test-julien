@@ -150,7 +150,7 @@
   label[for]{cursor:pointer}
   .cta-nav{display:inline-flex;align-items:center;min-height:44px}
   summary{min-height:44px;align-items:center}
-  #infoBanner{display:none;background:#8B7355;color:#fff;padding:10px 0;font-size:13.5px;font-weight:600;overflow:hidden;white-space:nowrap}
+  #infoBanner{display:none;background:#6E5B43;color:#fff;padding:10px 0;font-size:13.5px;font-weight:600;overflow:hidden;white-space:nowrap}
   #infoBanner .mq-track{display:inline-block;white-space:nowrap;animation:marqueeScroll 16s linear infinite}
   #infoBanner .mq-track span{padding:0 40px}
   @keyframes marqueeScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -164,8 +164,10 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
+<div role="region" aria-label="Information et accès rapide">
 <div id="infoBanner" role="status" aria-live="polite"></div>
 <a class="skip" href="#contenu">Aller au contenu</a>
+</div>
 
 <header>
   <nav>
