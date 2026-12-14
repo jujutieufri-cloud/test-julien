@@ -164,25 +164,13 @@
       <h2 id="deck-titre" class="sr-only">Les trois accompagnements</h2>
 
       <div class="d-tablist" role="tablist" aria-label="Choisir un accompagnement">
-        <button type="button" class="d-tab" role="tab" id="tab-neuro" data-k="neuro" aria-controls="p-neuro" aria-selected="true"><svg class="d-ico" aria-hidden="true" focusable="false"><use href="#g-herisson"/></svg><span class="d-txt"><span class="d-nom">Neuroatypique</span><span class="d-sur">TDAH et HPI, adultes</span></span></button>
-        <button type="button" class="d-tab" role="tab" id="tab-vie" data-k="vie" aria-controls="p-vie" aria-selected="false" tabindex="-1"><svg class="d-ico" aria-hidden="true" focusable="false"><use href="#g-oiseau"/></svg><span class="d-txt"><span class="d-nom">De vie</span><span class="d-sur">Choisir, avancer, changer</span></span></button>
+        <button type="button" class="d-tab" role="tab" id="tab-vie" data-k="vie" aria-controls="p-vie" aria-selected="true" tabindex="0"><svg class="d-ico" aria-hidden="true" focusable="false"><use href="#g-oiseau"/></svg><span class="d-txt"><span class="d-nom">De vie</span><span class="d-sur">Choisir, avancer, changer</span></span></button>
         <button type="button" class="d-tab" role="tab" id="tab-pro" data-k="pro" aria-controls="p-pro" aria-selected="false" tabindex="-1"><svg class="d-ico" aria-hidden="true" focusable="false"><use href="#g-castor"/></svg><span class="d-txt"><span class="d-nom">Professionnel</span><span class="d-sur">Équipes et dirigeants</span></span></button>
+        <button type="button" class="d-tab" tabindex="-1" role="tab" id="tab-neuro" data-k="neuro" aria-controls="p-neuro" aria-selected="false"><svg class="d-ico" aria-hidden="true" focusable="false"><use href="#g-herisson"/></svg><span class="d-txt"><span class="d-nom">Neuroatypique</span><span class="d-sur">TDAH et HPI, adultes</span></span></button>
       </div>
 
       <div class="d-stage">
-        <div class="d-panel" id="p-neuro" role="tabpanel" aria-labelledby="tab-neuro" data-k="neuro" data-pos="0">
-          <div class="d-entete"><h3>Coaching neuroatypique</h3><img class="d-logo" src="img/logo.webp" alt="" width="420" height="272" style="width:116px" decoding="async"></div>
-          <ul class="d-liste">
-            <li style="--i:0"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Comprendre son fonctionnement</span></li>
-            <li style="--i:1"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Organisation et gestion du temps</span></li>
-            <li style="--i:2"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Émotions et impulsivité</span></li>
-            <li style="--i:3"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Confiance en soi et forces</span></li>
-            <li style="--i:4"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Accompagnement des familles</span></li>
-          </ul>
-          <a class="d-cta" href="neuro.html">Voir l'accompagnement TDAH et HPI</a>
-        </div>
-
-        <div class="d-panel" id="p-vie" role="tabpanel" aria-labelledby="tab-vie" data-k="vie" data-pos="1">
+        <div class="d-panel" id="p-vie" role="tabpanel" aria-labelledby="tab-vie" data-k="vie" data-pos="0">
           <div class="d-entete"><h3>Coaching de vie</h3><svg class="d-gros" aria-hidden="true" focusable="false" style="--glyphe-fond:#F3DCCB"><use href="#g-oiseau"/></svg></div>
           <ul class="d-liste">
             <li style="--i:0"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Faire le point sur sa situation</span></li>
@@ -193,8 +181,7 @@
           </ul>
           <a class="d-cta" href="coaching-de-vie.html">Voir le coaching de vie</a>
         </div>
-
-        <div class="d-panel" id="p-pro" role="tabpanel" aria-labelledby="tab-pro" data-k="pro" data-pos="2">
+      <div class="d-panel" id="p-pro" role="tabpanel" aria-labelledby="tab-pro" data-k="pro" data-pos="1">
           <div class="d-entete"><h3>Coaching professionnel</h3><img class="d-logo puce" src="img/logo-entreprise.webp" alt="" width="854" height="514" style="width:132px" decoding="async"></div>
           <ul class="d-liste">
             <li style="--i:0"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Leadership et posture</span></li>
@@ -204,6 +191,17 @@
             <li style="--i:4"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Neurodiversité au travail</span></li>
           </ul>
           <a class="d-cta" href="coaching-entreprise.html">Voir le coaching professionnel</a>
+        </div>
+      <div class="d-panel" id="p-neuro" role="tabpanel" aria-labelledby="tab-neuro" data-k="neuro" data-pos="2">
+          <div class="d-entete"><h3>Coaching neuroatypique</h3><img class="d-logo" src="img/logo.webp" alt="" width="420" height="272" style="width:116px" decoding="async"></div>
+          <ul class="d-liste">
+            <li style="--i:0"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Comprendre son fonctionnement</span></li>
+            <li style="--i:1"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Organisation et gestion du temps</span></li>
+            <li style="--i:2"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Émotions et impulsivité</span></li>
+            <li style="--i:3"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Confiance en soi et forces</span></li>
+            <li style="--i:4"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Accompagnement des familles</span></li>
+          </ul>
+          <a class="d-cta" href="neuro.html">Voir l'accompagnement TDAH et HPI</a>
         </div>
       </div>
     </section>
