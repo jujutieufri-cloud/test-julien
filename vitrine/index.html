@@ -38,7 +38,15 @@
   .cg-bulle p{font-size:14.5px;line-height:1.55;color:#33302A}
   @media(max-width:560px){.cg-av{width:78px}.cg-bulle{padding:10px 13px 12px}.cg-bulle p{font-size:14px}}
 
+  .qui{margin:6px 0 18px;text-align:center}
+  .qui-t{font-family:'Montserrat',sans-serif;font-weight:600;font-size:15px;color:var(--nuit);margin-bottom:10px}
+  .qui-b{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .qui-o{appearance:none;border:1px solid rgba(34,48,74,.18);background:#fff;color:var(--nuit);font:600 14.5px 'Inter',sans-serif;border-radius:999px;padding:0 18px;min-height:46px;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 12px rgba(34,48,74,.06);transition:transform .25s,box-shadow .25s,border-color .25s}
+  .qui-o:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(34,48,74,.12);border-color:var(--marine2)}
+  .qui-o:focus-visible{outline:3px solid var(--marine2);outline-offset:3px}
+  .qui-o.on{border-color:var(--marine2);background:var(--marine2);color:#fff}
   /* ─────────  Intercalaires empilés  ───────── */
+
   .deck{--herisson-bg:#F1E8D2;--vie-bg:#F3DCCB;--pro-bg:#1B2943;margin-top:6px}
   .d-panel[data-k=neuro],.d-tab[data-k=neuro]{--bg:#F1E8D2;--ink:#3F3526;--soft:#5A4C38;--accent:#6E5B43;--cta:#4A4030;--cta-ink:#fff}
   .d-panel[data-k=vie],.d-tab[data-k=vie]{--bg:#F3DCCB;--ink:#4A2E20;--soft:#6A4331;--accent:#8A4F32;--cta:#7A4A32;--cta-ink:#fff}
@@ -120,7 +128,15 @@
     <div class="cg" role="note" aria-label="Un mot de Julien"><img class="cg-av" src="img/avatars/bulle/motivation.webp" alt="" width="96" height="96" decoding="async"><div class="cg-bulle"><span class="cg-nom">Julien</span><p>Bonjour, je suis Julien, coach à Senlis, Baron, Pontarmé, Thiers-sur-Thève et Roissy, ou en visio. Dites-moi ce qui vous amène.</p></div></div>
 
     <nav id="acces-rapide" aria-label="Accès rapide" style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 20px;padding:0;position:static;background:none"><a href="tarifs.html" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;flex:1 1 140px;padding:8px 14px;border:2px solid currentColor;border-radius:12px;font-weight:700;text-decoration:none;color:inherit">Mes forfaits</a><a href="version-simple.html" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;flex:1 1 140px;padding:8px 14px;border:2px solid currentColor;border-radius:12px;font-weight:700;text-decoration:none;color:inherit"><span aria-hidden="true">🦔</span> J’ai du mal à lire</a></nav>
-<section class="deck" aria-labelledby="deck-titre">
+<div class="qui" role="group" aria-labelledby="qui-t">
+      <p id="qui-t" class="qui-t">Qu'est-ce qui vous amène ?</p>
+      <div class="qui-b">
+        <button type="button" class="qui-o" data-k="vie"><span aria-hidden="true">🌱</span> Ma vie personnelle</button>
+        <button type="button" class="qui-o" data-k="pro"><span aria-hidden="true">🤝</span> Mon équipe ou mon rôle</button>
+        <button type="button" class="qui-o" data-k="neuro"><span aria-hidden="true">🧭</span> Un fonctionnement TDAH ou HPI</button>
+      </div>
+    </div>
+    <section class="deck" aria-labelledby="deck-titre">
       <h2 id="deck-titre" class="sr-only">Les trois accompagnements</h2>
 
       <div class="d-tablist" role="tablist" aria-label="Choisir un accompagnement">
@@ -201,6 +217,17 @@
   });
   var h=(location.hash||'').replace('#',''), d=tabs.map(function(t){return t.getAttribute('data-k');}).indexOf(h);
   activer(d>-1?d:0,false,false);
+})();
+(function(){
+  var deck=document.querySelector('.deck'); if(!deck) return;
+  var boutons=[].slice.call(document.querySelectorAll('.qui-o'));
+  boutons.forEach(function(b){
+    b.addEventListener('click',function(){
+      boutons.forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});
+      var t=document.getElementById('tab-'+b.getAttribute('data-k')); if(t) t.click();
+      deck.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
 })();
 </script>
 </body>
