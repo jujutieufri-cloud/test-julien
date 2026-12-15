@@ -209,11 +209,27 @@
   .mot-fin{max-width:760px;margin:0 auto;padding:22px 24px;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.06);font-size:15px;line-height:1.7}
   .mot-fin p{margin:0 0 8px}
   .mot-fin a{font-weight:600;color:inherit}
+
+  /* Harmonisation : même barre, même pied de page, même police sur toutes les pages */
+  .site-top{background:#FFFFFF;border-bottom:1px solid #E2E8F0;position:sticky;top:0;z-index:50}
+  .site-top .top-nav{display:flex;flex-wrap:nowrap;justify-content:center;gap:4px 14px;max-width:1100px;margin:0 auto;padding:10px 16px;font:600 14px/1.3 'Atkinson Hyperlegible',sans-serif;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+  .site-top .top-nav::-webkit-scrollbar{display:none}
+  .site-top .top-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#1E293B;text-decoration:none;border-bottom:2px solid transparent}
+  .site-top .top-nav a:hover{border-color:#1A2238}
+  .site-top .nav-logo{min-height:44px}.site-top .nav-logo img{height:44px;width:auto}
+  .site-top .top-cta{background:#1A2238;color:#FFFFFF!important;border-radius:10px;padding:0 14px}
+  .site-foot{background:#F9FAFB;border-top:1px solid #E2E8F0;padding:26px 0;font-size:15px;color:#1E293B;font-family:'Atkinson Hyperlegible',sans-serif;text-align:left}
+  .site-foot .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+  .site-foot p{margin:0 0 10px}.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#1A2238;font-weight:700}
+  .site-foot b,.site-foot p{color:#1E293B!important}
+  body{font-family:'Atkinson Hyperlegible','Inter',sans-serif}
+  h1,h2,h3{font-family:'Atkinson Hyperlegible',sans-serif}
 </style>
 <style>details.lire{margin:6px 0 14px}details.lire summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:flex;align-items:center;width:max-content}section *:not(:focus-visible){box-shadow:none!important}</style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div role="region" aria-label="Information et accès rapide">
@@ -221,21 +237,7 @@
 <a class="skip" href="#contenu">Aller au contenu</a>
 </div>
 
-<header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="index.html" aria-label="Retour au site Julien Coaching"><img width="854" height="514" src="img/logo-entreprise.webp" srcset="img/logo-entreprise-480.webp 480w, img/logo-entreprise.webp 854w" sizes="(max-width: 800px) 92vw, 520px" alt="Julien Coaching, bâtir des collectifs durables"></a>
-    <div class="links">
-      <a class="nav-p" href="index.html">Accueil</a>
-      <a class="nav-p" href="coaching-de-vie.html">Coaching de vie</a>
-      <a class="nav-p" href="coaching-entreprise.html" aria-current="page">Coaching professionnel</a>
-      <a class="nav-p" href="neuro.html">Coaching neuroatypique</a>
-      <a class="nav-p" href="profil.html">Mon profil</a>
-      <a class="btn" href="#contact">Prendre contact</a>
-      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu"><span class="menu-ico" aria-hidden="true"></span></button>
-    </div>
-  </div>
-  <div id="menu-mobile" class="menu-panel" hidden><ul><li><a href="index.html">Accueil</a></li><li><a href="coaching-de-vie.html">Coaching de vie</a></li><li><a href="coaching-entreprise.html" aria-current="page">Coaching professionnel</a></li><li><a href="neuro.html">Coaching neuroatypique</a></li><li><a href="profil.html">Mon profil</a></li></ul></div>
-</header>
+<header class="site-top"><nav class="top-nav" aria-label="Navigation principale"><a class="nav-logo" href="index.html"><img src="img/logo-cerf.webp" alt="Julien Coaching" width="236" height="260"></a><a href="index.html">Accueil</a><a href="coaching-de-vie.html">Coaching de vie</a><a href="coaching-entreprise.html">Coaching professionnel</a><a href="neuro.html">Coaching neuroatypique</a><a href="coaching-performance.html">Performance</a><a href="profil.html">Mon profil</a><a class="top-cta" href="rdv-booking.html">Réserver un appel découverte</a></nav></header>
 <nav class="subnav" aria-label="Sur cette page"><span class="subnav-t">Sur cette page :</span><a href="#offres">Accompagnements</a><a href="#equipes">Équipes</a><a href="#handicap">Handicap</a><a href="#questions">Questions</a></nav>
 
 <main id="contenu" tabindex="-1">
@@ -449,14 +451,7 @@
 </main>
 
 <section class="mot-fin" aria-label="En bref"><p>Champion de France avec l'équipe Nord-Pas-de-Calais Picardie, puis, avec l'IEM de Rang-du-Fliers, champion de France au Jeu de l'avenir avec l'équipe que j'ai créée moi-même, en tant que joueur, capitaine puis coach. J'ai appris ce que demande la haute performance : des objectifs communs, la confiance et l'engagement de chacun. Je suis motivé à entraîner une équipe pour gagner. Il arrive à tout le monde de recommencer la même chose en espérant un autre résultat. Dans le coaching d'équipe, on prend le temps de regarder ensemble ce qui se répète, sans chercher de coupable, pour essayer autre chose. C'est ce que je transmets dans le coaching d'équipe, avec l'intelligence collective au cœur de la démarche. <a href="profil.html">Retrouvez mon parcours complet.</a></p></section>
-<footer>
-<p class="ft-tarifs"><a href="tarifs.html">Voir les tarifs</a></p>
-  <div class="wrap">
-    <p><b>Julien Tieufri</b>, coach professionnel indépendant. Senlis, Baron, Pontarmé, Thiers-sur-Thève (Oise).</p>
-    <p><b>Sigles utilisés</b> : TDAH, trouble du déficit de l'attention avec ou sans hyperactivité. HPI, haut potentiel intellectuel. RQTH, reconnaissance de la qualité de travailleur handicapé. MDPH, Maison départementale des personnes handicapées.</p>
-    <p><b>Mentions légales</b> : éditeur du site et directeur de la publication : Julien Tieufri. Statut juridique et numéro SIRET : à compléter. Hébergement : Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, USA. Les prestations proposées ne se substituent pas à un diagnostic, un traitement ou un suivi médical, psychologique ou psychiatrique.</p>
-  </div>
-</footer>
+<footer class="site-foot"><div class="wrap"><p><a href="index.html">Accueil</a> · <a href="coaching-de-vie.html">Coaching de vie</a> · <a href="coaching-entreprise.html">Coaching professionnel</a> · <a href="neuro.html">Coaching neuroatypique</a> · <a href="coaching-performance.html">Performance</a> · <a href="tarifs.html">Tarifs</a></p><p><b>Julien Tieufri</b>, coach professionnel indépendant. Séances dans l'Oise, à Roissy et dans ses alentours, ou en visioconférence.</p><p>Mentions légales : éditeur du site et directeur de la publication : Julien Tieufri. Statut juridique et numéro SIRET : à compléter. Hébergement : Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, USA. Les prestations proposées ne se substituent pas à un diagnostic, un traitement ou un suivi médical, psychologique ou psychiatrique.</p></div></footer>
 
 <script>
 (function(){
