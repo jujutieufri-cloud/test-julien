@@ -57,10 +57,10 @@
   .decouverte-btn:focus-visible{outline:3px solid var(--marine2);outline-offset:3px}
   /* ─────────  Intercalaires empilés  ───────── */
 
-  .deck{--herisson-bg:#F1E8D2;--vie-bg:#F3DCCB;--pro-bg:#1B2943;margin-top:6px}
-  .d-panel[data-k=neuro],.d-tab[data-k=neuro]{--bg:#F1E8D2;--ink:#3F3526;--soft:#5A4C38;--accent:#6E5B43;--cta:#4A4030;--cta-ink:#fff}
-  .d-panel[data-k=vie],.d-tab[data-k=vie]{--bg:#D7EAEE;--ink:#135E5B;--soft:#1F5F5C;--accent:#176F6C;--cta:#176F6C;--cta-ink:#FFFFFF}
-  .d-panel[data-k=pro],.d-tab[data-k=pro]{--bg:#1B2943;--ink:#F4F3EE;--soft:#C9D3E2;--accent:#D7A46B;--cta:#D7A46B;--cta-ink:#1B2943}
+  .deck{margin-top:6px}
+  .d-panel[data-k=neuro],.d-tab[data-k=neuro]{--bg:#FFF7ED;--ink:#1E293B;--soft:#44546A;--accent:#FDBA74;--badge:#9A3412;--cta:#1A2238;--cta-ink:#FFFFFF}
+  .d-panel[data-k=vie],.d-tab[data-k=vie]{--bg:#F0FDF4;--ink:#1E293B;--soft:#44546A;--accent:#86EFAC;--badge:#166534;--cta:#1A2238;--cta-ink:#FFFFFF}
+  .d-panel[data-k=pro],.d-tab[data-k=pro]{--bg:#EFF6FF;--ink:#1E293B;--soft:#44546A;--accent:#93C5FD;--badge:#1E40AF;--cta:#1A2238;--cta-ink:#FFFFFF}
   .d-tablist{display:none}
   .d-panel{min-width:0;background:var(--bg);color:var(--ink);border-radius:20px;padding:24px 26px 28px;margin-bottom:18px;box-shadow:0 10px 28px rgba(34,48,74,.12)}
   .js .d-tablist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;margin:0 0 -1px;position:relative;z-index:6}
@@ -121,6 +121,7 @@
   @media (prefers-reduced-motion: reduce){#infoBanner .mq-track{animation:none}}
   .ft-tarifs{text-align:center;margin:0 0 14px}
   .ft-tarifs a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
+  .d-panel[data-k] .d-entete h3{color:var(--badge)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
