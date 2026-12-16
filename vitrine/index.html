@@ -182,6 +182,29 @@
   .site-top .top-nav{display:none}
   @media(max-width:560px){.site-top .top-cta{font-size:13px;padding:0 10px}.cerf-deco{width:44px;top:70px;left:2%}.site-top .nav-logo img{height:38px}}
   .nav-logo .cerf-logo{height:56px;width:auto;display:block}
+
+  /* Intercalaires : fond crème, cerfs-volants de la couleur du thème, texte de la teinte du thème */
+  .kite-ico{display:block;height:auto}
+  .d-tab .d-ico.kite-ico{width:30px;height:39px}
+  .d-gros.kite-ico{width:84px;height:110px;flex:none}
+  .d-entete{align-items:flex-start}
+  .d-panel[data-k=vie],.d-tab[data-k=vie]{--bg:#FBF6EC;--ink:#166534;--soft:#166534;--accent:#86EFAC;--badge:#166534;--cta:#166534;--cta-ink:#FFFFFF}
+  .d-panel[data-k=vie] h3,.d-panel[data-k=vie] .d-liste li,.d-panel[data-k=vie] .d-liste .coche{color:#166534}
+  .d-panel[data-k=vie] .d-liste .coche{color:#166534}
+  .d-tab[data-k=vie]{border-top:4px solid #86EFAC}
+  .d-panel[data-k=pro],.d-tab[data-k=pro]{--bg:#FBF6EC;--ink:#1E40AF;--soft:#1E40AF;--accent:#93C5FD;--badge:#1E40AF;--cta:#1E40AF;--cta-ink:#FFFFFF}
+  .d-panel[data-k=pro] h3,.d-panel[data-k=pro] .d-liste li,.d-panel[data-k=pro] .d-liste .coche{color:#1E40AF}
+  .d-panel[data-k=pro] .d-liste .coche{color:#1E40AF}
+  .d-tab[data-k=pro]{border-top:4px solid #93C5FD}
+  .d-panel[data-k=neuro],.d-tab[data-k=neuro]{--bg:#FBF6EC;--ink:#9A3412;--soft:#9A3412;--accent:#FDBA74;--badge:#9A3412;--cta:#9A3412;--cta-ink:#FFFFFF}
+  .d-panel[data-k=neuro] h3,.d-panel[data-k=neuro] .d-liste li,.d-panel[data-k=neuro] .d-liste .coche{color:#9A3412}
+  .d-panel[data-k=neuro] .d-liste .coche{color:#9A3412}
+  .d-tab[data-k=neuro]{border-top:4px solid #FDBA74}
+  .d-panel[data-k=perf],.d-tab[data-k=perf]{--bg:#FBF6EC;--ink:#9F1239;--soft:#9F1239;--accent:#FDA4AF;--badge:#9F1239;--cta:#9F1239;--cta-ink:#FFFFFF}
+  .d-panel[data-k=perf] h3,.d-panel[data-k=perf] .d-liste li,.d-panel[data-k=perf] .d-liste .coche{color:#9F1239}
+  .d-panel[data-k=perf] .d-liste .coche{color:#9F1239}
+  .d-tab[data-k=perf]{border-top:4px solid #FDA4AF}
+  .d-panel .d-entete h3{color:var(--ink)!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -195,9 +218,6 @@
 <header class="site-top"><div class="site-top-in"><a class="nav-logo" href="index.html" aria-label="Accueil Julien Coaching"><svg class="cerf-logo" viewBox="0 0 100 200" aria-hidden="true" focusable="false"><path d="M50 4 L8 48 L50 48 Z" fill="#FDBA74"/><path d="M50 4 L92 48 L50 48 Z" fill="#93C5FD"/><path d="M92 48 L50 126 L50 48 Z" fill="#FDA4AF"/><path d="M8 48 L50 126 L50 48 Z" fill="#86EFAC"/><path d="M50 4 L50 126 M8 48 L92 48" stroke="#1A2238" stroke-width="1" stroke-opacity=".25"/><path d="M50 126 C52 160 40 178 46 198" fill="none" stroke="#1A2238" stroke-width="1.2" stroke-linecap="round"/></svg></a><a class="top-cta" href="rdv-booking.html">Réserver ma séance de découverte</a><button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-site"><span class="menu-ico" aria-hidden="true"></span><span class="menu-txt">Menu</span></button><nav id="menu-site" class="menu-site" aria-label="Menu du site" hidden><ul><li><a href="index.html">Accueil</a></li><li><a href="coaching-de-vie.html">Coaching de vie</a></li><li><a href="coaching-entreprise.html">Coaching professionnel</a></li><li><a href="neuro.html">Coaching neuroatypique</a></li><li><a href="coaching-performance.html">Performance</a></li><li><a href="profil.html">Mon profil</a></li><li><a href="tarifs.html">Tarifs</a></li></ul></nav></div></header>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
- <symbol id="g-herisson" viewBox="0 0 64 48"><path fill="currentColor" d="M5 33 L8 30 C9 25 13 21 18 19 L16 12 L23 15 L25 8 L30 14 L34 7 L37 14 L42 9 L43 17 L49 14 L48 22 L54 22 L51 28 L56 32 L51 36 L45 38 L40 40 L22 40 C13 40 7 38 5 33 Z"/><rect fill="currentColor" x="20" y="38" width="6" height="6" rx="2.4"/><rect fill="currentColor" x="38" y="38" width="6" height="6" rx="2.4"/><circle fill="var(--glyphe-fond,#fff)" cx="12.5" cy="29" r="1.6"/><circle fill="var(--glyphe-fond,#fff)" cx="6.6" cy="32.6" r="1.7"/></symbol>
- <symbol id="g-castor" viewBox="0 0 64 48"><path fill="currentColor" d="M46 31 C52 24 62 26 62 34 C62 41 54 45 47 41 Z"/><path stroke="var(--glyphe-fond,#fff)" stroke-width="1.4" stroke-linecap="round" fill="none" d="M52 30 L58 38 M56 28 L61 35 M50 35 L55 41"/><ellipse fill="currentColor" cx="30" cy="32" rx="19" ry="12.5"/><circle fill="currentColor" cx="15" cy="22" r="10"/><circle fill="currentColor" cx="9.5" cy="13.5" r="3.4"/><circle fill="var(--glyphe-fond,#fff)" cx="12" cy="20.5" r="1.5"/><circle fill="var(--glyphe-fond,#fff)" cx="5.8" cy="24.5" r="2"/><rect fill="var(--glyphe-fond,#fff)" x="9" y="27.5" width="4.4" height="5" rx="1.2"/><rect fill="currentColor" x="18" y="41" width="7" height="5" rx="2.2"/><rect fill="currentColor" x="34" y="41" width="7" height="5" rx="2.2"/></symbol>
- <symbol id="g-oiseau" viewBox="0 0 64 48"><circle fill="currentColor" cx="19" cy="19" r="7.5"/><path fill="currentColor" d="M12 17.5 L1 13.6 L12.6 21 Z"/><path fill="currentColor" d="M22 23 C32 21 43 28 53 38 L61 43 L48 44 C38 44 28 38 22 30 Z"/><path fill="currentColor" d="M29 25 C32 10 45 5 57 7 C52 17 45 25 34 30 Z"/><path stroke="var(--glyphe-fond,#fff)" stroke-width="1.3" stroke-linecap="round" fill="none" d="M36 24 C41 17 46 13 52 10"/><circle fill="var(--glyphe-fond,#fff)" cx="17.5" cy="17.5" r="1.5"/></symbol>
  <symbol id="g-phenix" viewBox="0 0 64 48">
  <path fill="currentColor" d="M22 27 C14 22 8 12 4 5 C12 8 18 14 22 20 C20 12 20 6 22 1 C26 8 28 14 28 21 Z"/>
  <path fill="currentColor" d="M42 27 C50 22 56 12 60 5 C52 8 46 14 42 20 C44 12 44 6 42 1 C38 8 36 14 36 21 Z"/>
@@ -242,15 +262,15 @@
       <h2 id="deck-titre" class="sr-only">Les trois accompagnements</h2>
 
       <div class="d-tablist" role="tablist" aria-label="Choisir un accompagnement">
-        <button type="button" class="d-tab" role="tab" id="tab-vie" data-k="vie" aria-controls="p-vie" aria-selected="true" tabindex="0"><img class="d-ico" src="img/phenix-petit.webp" alt="" width="38" height="29" style="object-fit:contain"><span class="d-txt"><span class="d-nom">De vie</span><span class="d-sur">Choisir, avancer, changer</span></span></button>
-        <button type="button" class="d-tab" role="tab" id="tab-pro" data-k="pro" aria-controls="p-pro" aria-selected="false" tabindex="-1"><img class="d-ico" src="img/castor-petit.webp" alt="" width="38" height="24" style="object-fit:contain;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)"><span class="d-txt"><span class="d-nom">Professionnel</span><span class="d-sur">Équipes et dirigeants</span></span></button>
-        <button type="button" class="d-tab" tabindex="-1" role="tab" id="tab-neuro" data-k="neuro" aria-controls="p-neuro" aria-selected="false"><svg class="d-ico" aria-hidden="true" focusable="false"><use href="#g-herisson"/></svg><span class="d-txt"><span class="d-nom">Neuroatypique</span><span class="d-sur">TDAH et HPI, adultes</span></span></button>
-        <button type="button" class="d-tab" role="tab" id="tab-perf" data-k="perf" aria-controls="p-perf" aria-selected="false" tabindex="-1"><svg class="d-ico" aria-hidden="true" focusable="false" viewBox="0 0 64 48"><path fill="currentColor" d="M32 4 L37 19 L52 24 L37 29 L32 44 L27 29 L12 24 L27 19 Z"/></svg><span class="d-txt"><span class="d-nom">Performance</span><span class="d-sur">Énergie, objectifs, sérénité</span></span></button>
+        <button type="button" class="d-tab" role="tab" id="tab-vie" data-k="vie" aria-controls="p-vie" aria-selected="true" tabindex="0"><svg class="d-ico kite-ico" viewBox="0 0 100 130" aria-hidden="true" focusable="false"><path d="M50 4 L92 48 L50 126 L8 48 Z" fill="#86EFAC"/><path d="M50 4 L50 126 M8 48 L92 48" stroke="#166534" stroke-width="1.2" stroke-opacity=".35"/></svg><span class="d-txt"><span class="d-nom">De vie</span><span class="d-sur">Choisir, avancer, changer</span></span></button>
+        <button type="button" class="d-tab" role="tab" id="tab-pro" data-k="pro" aria-controls="p-pro" aria-selected="false" tabindex="-1"><svg class="d-ico kite-ico" viewBox="0 0 100 130" aria-hidden="true" focusable="false"><path d="M50 4 L92 48 L50 126 L8 48 Z" fill="#93C5FD"/><path d="M50 4 L50 126 M8 48 L92 48" stroke="#1E40AF" stroke-width="1.2" stroke-opacity=".35"/></svg><span class="d-txt"><span class="d-nom">Professionnel</span><span class="d-sur">Équipes et dirigeants</span></span></button>
+        <button type="button" class="d-tab" tabindex="-1" role="tab" id="tab-neuro" data-k="neuro" aria-controls="p-neuro" aria-selected="false"><svg class="d-ico kite-ico" viewBox="0 0 100 130" aria-hidden="true" focusable="false"><path d="M50 4 L92 48 L50 126 L8 48 Z" fill="#FDBA74"/><path d="M50 4 L50 126 M8 48 L92 48" stroke="#9A3412" stroke-width="1.2" stroke-opacity=".35"/></svg><span class="d-txt"><span class="d-nom">Neuroatypique</span><span class="d-sur">TDAH et HPI, adultes</span></span></button>
+        <button type="button" class="d-tab" role="tab" id="tab-perf" data-k="perf" aria-controls="p-perf" aria-selected="false" tabindex="-1"><svg class="d-ico kite-ico" viewBox="0 0 100 130" aria-hidden="true" focusable="false"><path d="M50 4 L92 48 L50 126 L8 48 Z" fill="#FDA4AF"/><path d="M50 4 L50 126 M8 48 L92 48" stroke="#9F1239" stroke-width="1.2" stroke-opacity=".35"/></svg><span class="d-txt"><span class="d-nom">Performance</span><span class="d-sur">Énergie, objectifs, sérénité</span></span></button>
       </div>
 
       <div class="d-stage">
         <div class="d-panel" id="p-vie" role="tabpanel" aria-labelledby="tab-vie" data-k="vie" data-pos="0">
-          <div class="d-entete"><h3>Coaching de vie</h3><img class="d-gros" src="img/phenix.webp" alt="" width="108" height="81" style="object-fit:contain"></div>
+          <div class="d-entete"><h3>Coaching de vie</h3><svg class="d-gros kite-ico" viewBox="0 0 100 130" aria-hidden="true" focusable="false"><path d="M50 4 L92 48 L50 126 L8 48 Z" fill="#86EFAC"/><path d="M50 4 L50 126 M8 48 L92 48" stroke="#166534" stroke-width="1.2" stroke-opacity=".35"/></svg></div>
           <ul class="d-liste">
             <li style="--i:0"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Faire le point sur sa situation</span></li>
             <li style="--i:1"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Prendre une décision</span></li>
@@ -261,7 +281,7 @@
           <a class="d-cta" href="coaching-de-vie.html">Voir le coaching de vie</a>
         </div>
       <div class="d-panel" id="p-pro" role="tabpanel" aria-labelledby="tab-pro" data-k="pro" data-pos="1">
-          <div class="d-entete"><h3>Coaching professionnel</h3><img class="d-logo puce" src="img/logo-entreprise.webp" alt="" width="854" height="514" style="width:132px" decoding="async"></div>
+          <div class="d-entete"><h3>Coaching professionnel</h3><svg class="d-gros kite-ico" viewBox="0 0 100 130" aria-hidden="true" focusable="false"><path d="M50 4 L92 48 L50 126 L8 48 Z" fill="#93C5FD"/><path d="M50 4 L50 126 M8 48 L92 48" stroke="#1E40AF" stroke-width="1.2" stroke-opacity=".35"/></svg></div>
           <ul class="d-liste">
             <li style="--i:0"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Leadership et posture</span></li>
             <li style="--i:1"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Cohésion d'équipe</span></li>
@@ -272,7 +292,7 @@
           <a class="d-cta" href="coaching-entreprise.html">Voir le coaching professionnel</a>
         </div>
       <div class="d-panel" id="p-neuro" role="tabpanel" aria-labelledby="tab-neuro" data-k="neuro" data-pos="2">
-          <div class="d-entete"><h3>Coaching neuroatypique</h3><img class="d-logo" src="img/logo-atypique.webp" alt="" width="390" height="420" style="width:116px" decoding="async"></div>
+          <div class="d-entete"><h3>Coaching neuroatypique</h3><svg class="d-gros kite-ico" viewBox="0 0 100 130" aria-hidden="true" focusable="false"><path d="M50 4 L92 48 L50 126 L8 48 Z" fill="#FDBA74"/><path d="M50 4 L50 126 M8 48 L92 48" stroke="#9A3412" stroke-width="1.2" stroke-opacity=".35"/></svg></div>
           <ul class="d-liste">
             <li style="--i:0"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Comprendre son fonctionnement</span></li>
             <li style="--i:1"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Organisation et gestion du temps</span></li>
@@ -283,7 +303,7 @@
           <a class="d-cta" href="neuro.html">Voir l'accompagnement TDAH et HPI</a>
         </div>
       <div class="d-panel" id="p-perf" role="tabpanel" aria-labelledby="tab-perf" data-k="perf" data-pos="3">
-        <div class="d-entete"><h3>Coaching performance</h3><svg class="d-gros" aria-hidden="true" focusable="false" viewBox="0 0 64 48" style="--glyphe-fond:#FFF1F2"><path fill="currentColor" d="M32 4 L37 19 L52 24 L37 29 L32 44 L27 29 L12 24 L27 19 Z"/></svg></div>
+        <div class="d-entete"><h3>Coaching performance</h3><svg class="d-gros kite-ico" viewBox="0 0 100 130" aria-hidden="true" focusable="false"><path d="M50 4 L92 48 L50 126 L8 48 Z" fill="#FDA4AF"/><path d="M50 4 L50 126 M8 48 L92 48" stroke="#9F1239" stroke-width="1.2" stroke-opacity=".35"/></svg></div>
         <ul class="d-liste">
           <li style="--i:0"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Canaliser son énergie</span></li>
           <li style="--i:1"><svg class="coche" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2"/><path d="M7.2 12.4 L10.6 15.8 L16.8 8.6"/></svg><span>Préparation mentale</span></li>
