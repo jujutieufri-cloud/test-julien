@@ -288,6 +288,14 @@
   main > section.hero h1,main > section.hero h2,main > section.hero h3,main > section.hero h4,main > section.hero span,main > section.hero div,main > section.hero li,main > section.hero p{color:var(--ink)!important}
   main > section.hero p{color:var(--ink-2)!important}
   main > section.hero .eyebrow,main > section.hero .kicker,main > section.hero .subtitle{color:var(--accent-ink,var(--terra))!important}
+
+  /* Menu déroulant de l'en-tête (classe propre, indépendante des anciennes pages) */
+  .site-head .menu-panel{position:absolute;top:100%;right:22px;left:auto;width:auto;min-width:280px;max-width:calc(100vw - 28px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-hover);padding:8px;z-index:70;display:block;margin:0}
+  .site-head .menu-panel[hidden]{display:none!important}
+  .site-head .menu-panel ul{list-style:none;margin:0;padding:0}
+  .site-head .menu-panel a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;background:transparent;border:0}
+  .site-head .menu-panel a:hover,.site-head .menu-panel a:focus-visible{background:var(--sage-lt)}
+  .site-head .menu-panel hr{border:0;border-top:1px solid var(--line);margin:6px 0}
 </style>
 <style>details.lire{margin:6px 0 14px}details.lire summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:flex;align-items:center;width:max-content}section *:not(:focus-visible){box-shadow:none!important}</style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -311,7 +319,7 @@
     </a>
     <a class="btn btn-primary head-cta" href="rdv-booking.html">Réserver ma séance offerte</a>
     <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-site" aria-label="Menu"><span class="menu-ico" aria-hidden="true"></span></button>
-    <nav id="menu-site" class="menu" aria-label="Menu du site" hidden>
+    <nav id="menu-site" class="menu-panel" aria-label="Menu du site" hidden>
       <a href="index.html">Accueil</a>
       <a href="#portes">Mes accompagnements</a>
       <a href="#seance">Séance offerte</a>
