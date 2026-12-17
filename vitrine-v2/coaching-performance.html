@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Coaching performance | Julien Coaching</title>
+<meta name="description" content="Coaching performance avec Julien Coaching : sport de haut niveau, compétitions, stress des examens et concours publics. Séance découverte offerte, dans l'Oise, à Roissy ou en visio."/>
+<link rel="icon" type="image/png" href="../vitrine/img/favicon-entreprise.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--corail:#FDA4AF;--corail-bg:#FFF1F2;--badge:#9F1239;--ink:#1E293B;--bleu-nuit:#1A2238}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Atkinson Hyperlegible',sans-serif;color:var(--ink);background:#FFFFFF;font-size:17.5px;line-height:1.6;text-align:left}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--bleu-nuit);outline-offset:3px}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+  .skip{position:absolute;left:12px;top:-64px;background:#fff;color:#1B1B1B;padding:11px 16px;border-radius:8px;z-index:200;border:2px solid #1B1B1B;text-decoration:none;font-weight:700}
+  .skip:focus{top:10px}
+  .topbar{border-bottom:1px solid #E2E8F0;background:#F9FAFB;position:sticky;top:0;z-index:20}
+  .topbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;min-height:64px;padding-top:8px;padding-bottom:8px}
+  .topbar a{text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center;padding:0 4px;color:var(--ink)}
+  .topbar .retour{margin-right:auto}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;background:var(--bleu-nuit);color:#FFFFFF!important;font-weight:700;text-decoration:none}
+  .btn:hover{box-shadow:0 6px 14px rgba(26,34,56,.2)}
+  .hero{padding:56px 0 40px;background:linear-gradient(120deg,#FFF1F2 0%,#FFFFFF 70%)}
+  .past{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;background:var(--corail);color:var(--ink);font-weight:700;font-size:14px;margin-bottom:18px}
+  h1{font-size:clamp(30px,4.4vw,46px);line-height:1.2;color:var(--bleu-nuit);margin-bottom:16px;max-width:20ch}
+  h2{font-size:clamp(24px,3vw,32px);line-height:1.25;color:var(--bleu-nuit);margin-bottom:14px}
+  h3{font-size:19px;line-height:1.3;color:var(--badge);margin-bottom:8px}
+  p{margin-bottom:12px;max-width:66ch}
+  .lead{font-size:19px;max-width:60ch}
+  .cta-ligne{margin-top:22px}
+  section{padding:44px 0}
+  .alt{background:#F9FAFB}
+  .cartes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+  .carte{background:var(--corail-bg);border-radius:16px;padding:20px 22px;border-top:4px solid var(--corail)}
+  .carte p{font-size:16.5px;margin:0}
+  .extra{background:#FFFFFF;border:1px dashed #CBD5E1}
+  .liste{list-style:none;margin-top:16px;display:grid;gap:10px}
+  .liste li{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:14px 18px;font-size:17px}
+  .etapes{list-style:none;display:grid;gap:14px;margin-top:18px;counter-reset:e}
+  .etapes li{background:#FFFFFF;border-radius:14px;padding:16px 20px;border-left:4px solid var(--corail);counter-increment:e}
+  .etapes h3::before{content:counter(e) ". "}
+  .etapes p{margin:0}
+  details{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:14px 18px;margin-top:10px}
+  summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--bleu-nuit)}
+  details p{margin:10px 0 0}
+  .final{margin:26px 0 10px;padding:30px 26px;border-radius:20px;background:linear-gradient(120deg,#FFF1F2 0%,#EFF6FF 60%,#FFF7ED 100%)}
+  footer{padding:30px 0;border-top:1px solid #E2E8F0;font-size:14px;color:#334155}
+  footer p{font-size:14px;max-width:none}
+  footer a{font-weight:700;display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+  @media(max-width:700px){.cartes{grid-template-columns:1fr}.topbar .retour{margin-right:0}}
+
+  /* Harmonisation : même barre, même pied de page, même police sur toutes les pages */
+  .site-top{background:#FFFFFF;border-bottom:1px solid #E2E8F0;position:sticky;top:0;z-index:50}
+  .site-top .top-nav{display:flex;flex-wrap:nowrap;justify-content:center;gap:4px 14px;max-width:1100px;margin:0 auto;padding:10px 16px;font:600 14px/1.3 'Atkinson Hyperlegible',sans-serif;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+  .site-top .top-nav::-webkit-scrollbar{display:none}
+  .site-top .top-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#1E293B;text-decoration:none;border-bottom:2px solid transparent}
+  .site-top .top-nav a:hover{border-color:#1A2238}
+  .site-top .nav-logo{min-height:44px}.site-top .nav-logo img{height:44px;width:auto}
+  .site-top .top-cta{background:#1A2238;color:#FFFFFF!important;border-radius:10px;padding:0 14px}
+  .site-foot{background:#F9FAFB;border-top:1px solid #E2E8F0;padding:26px 0;font-size:15px;color:#1E293B;font-family:'Atkinson Hyperlegible',sans-serif;text-align:left}
+  .site-foot .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+  .site-foot p{margin:0 0 10px}.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#1A2238;font-weight:700}
+  .site-foot b,.site-foot p{color:#1E293B!important}
+  body{font-family:'Atkinson Hyperlegible','Inter',sans-serif}
+  h1,h2,h3{font-family:'Atkinson Hyperlegible',sans-serif}
+
+  /* Thème : fond crème, effets de couleur, cerf-volant */
+  :root{--theme:#FDA4AF;--theme-a:rgba(253,164,175,.22);--theme-b:rgba(253,164,175,.10)}
+  body{position:relative;background:radial-gradient(900px 520px at 92% 4%,var(--theme-a),transparent 62%),radial-gradient(760px 460px at 4% 96%,var(--theme-b),transparent 60%),#FBF6EC!important}
+  .cerf-deco{position:absolute;top:84px;left:3%;width:88px;pointer-events:none;z-index:1}
+  .cerf-svg{width:100%;height:auto;display:block}
+  .site-top{background:rgba(251,246,236,.96)!important;border-bottom:1px solid rgba(26,34,56,.08)!important}
+  .site-top-in{display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto;padding:8px 16px;position:relative;flex-wrap:nowrap}
+  .site-top .nav-logo{margin-right:auto}
+  .site-top .top-cta{margin-left:0;background:#1A2238;color:#FFFFFF!important;border-radius:10px;padding:0 16px;min-height:48px;display:inline-flex;align-items:center;text-align:center;line-height:1.2;font-size:15px;white-space:normal}
+  .menu-btn{width:48px;height:48px;border-radius:10px;border:1px solid #CBD5E1;background:#FFFFFF;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;flex:none}
+  .menu-btn .menu-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .menu-ico,.menu-ico::before,.menu-ico::after{display:block;width:20px;height:2px;background:#1A2238;border-radius:2px}
+  .menu-ico{position:relative}.menu-ico::before,.menu-ico::after{content:"";position:absolute;left:0}
+  .menu-ico::before{top:-6px}.menu-ico::after{top:6px}
+  .menu-site{position:absolute;top:calc(100% + 6px);right:16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;box-shadow:0 12px 28px rgba(26,34,56,.14);padding:8px;min-width:260px;z-index:70}
+  .menu-site[hidden]{display:none}
+  .menu-site ul{list-style:none;margin:0;padding:0}
+  .menu-site a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:10px;color:#1E293B;text-decoration:none;font-weight:700}
+  .menu-site a:hover,.menu-site a:focus-visible{background:#F1F5F9}
+  .site-top .top-nav{display:none}
+  @media(max-width:560px){.site-top .top-cta{font-size:13px;padding:0 10px}.cerf-deco{width:44px;top:70px;left:2%}.site-top .nav-logo img{height:38px}}
+  .nav-logo .cerf-logo{height:56px;width:auto;display:block}
+
+  /* Cerfs-volants penchés vers la droite */
+  .cerf-logo,.kite-ico,.cerf-svg{transform:rotate(20deg);transform-origin:50% 50%;overflow:visible}
+  img[src*="cerf-volant"]{transform:rotate(20deg);transform-origin:50% 50%}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#accueil">
+      <svg viewBox="0 0 100 200" aria-hidden="true" focusable="false">
+        <path d="M50 4 L8 48 L50 48 Z" fill="#FDBA74"/><path d="M50 4 L92 48 L50 48 Z" fill="#93C5FD"/>
+        <path d="M92 48 L50 126 L50 48 Z" fill="#FDA4AF"/><path d="M8 48 L50 126 L50 48 Z" fill="#86EFAC"/>
+        <path d="M50 4 L50 126 M8 48 L92 48" stroke="#1F2924" stroke-width="1" stroke-opacity=".25"/>
+        <path d="M50 126 C52 160 40 178 46 198" fill="none" stroke="#1F2924" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-txt">Julien Coaching<small>Oise · Roissy · Visio</small></span>
+    </a>
+    <a class="btn btn-primary head-cta" href="rdv-booking.html">Réserver ma séance offerte</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-site" aria-label="Menu"><span class="menu-ico" aria-hidden="true"></span></button>
+    <nav id="menu-site" class="menu" aria-label="Menu du site" hidden>
+      <a href="#portes">Mes accompagnements</a>
+      <a href="#seance">Séance offerte</a>
+      <a href="#methode">La méthode</a>
+      <a href="#profil">Mon profil</a>
+      <a href="#faq">Questions fréquentes</a>
+      <hr>
+      <a href="tarifs.html">Tarifs</a>
+      <a href="video.html">Mes vidéos</a>
+      <a href="version-simple.html">J'ai du mal à lire (version simple)</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu" tabindex="-1">
+  <section class="hero">
+    <div class="wrap">
+      <span class="past">Performance</span>
+      <h1>Performer sans vous épuiser.</h1>
+      <p class="lead">Un accompagnement pour canaliser votre énergie, gérer le stress et tenir un objectif exigeant, avec des repères concrets.</p>
+      <p class="cta-ligne"><a class="btn" href="rdv-booking.html">Réserver ma séance découverte offerte (1 h)</a></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Pour qui ?</h2>
+      <p>Pour toute personne qui doit tenir un objectif exigeant, dans un moment où la pression est forte.</p>
+      <div class="cartes">
+        <div class="carte"><h3>Performance sportive</h3><p>Préparation mentale, concentration pendant l'effort, gestion du stress avant une échéance, reprise après une période difficile.</p></div>
+        <div class="carte"><h3>Compétitions de haut niveau</h3><p>Garder sa lucidité dans les rendez-vous décisifs, gérer la pression de l'équipe et sa propre place.</p></div>
+        <div class="carte"><h3>Stress des examens</h3><p>Mieux gérer l'angoisse, organiser ses révisions sans s'épuiser, et tenir sur la durée.</p></div>
+        <div class="carte"><h3>Concours publics</h3><p>Structurer sa préparation, gérer le stress le jour J et tenir plusieurs épreuves sur plusieurs semaines.</p></div>
+      </div>
+      <div class="cartes">
+        <div class="carte extra"><h3>Artistes et musiciens</h3><p>Avant une scène, un enregistrement ou une audition.</p></div>
+        <div class="carte extra"><h3>Métiers à forte responsabilité</h3><p>Urgences, pilotage, interventions : décider vite et juste, sans s'user.</p></div>
+        <div class="carte extra"><h3>Projet intensif</h3><p>Lancer une entreprise, un événement ou un projet à échéance serrée.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>Ce que je travaille avec vous</h2>
+      <ul class="liste">
+        <li>Canaliser son énergie et sa concentration</li>
+        <li>Gérer le stress de performance et l'angoisse avant l'échéance</li>
+        <li>Fixer des objectifs ambitieux, mais réalistes</li>
+        <li>Préserver sa récupération et son équilibre sur la durée</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Comment on travaille</h2>
+      <ol class="etapes">
+        <li><h3>Faire le point</h3><p>On définit l'objectif, l'échéance et les ressources dont vous disposez.</p></li>
+        <li><h3>Construire le plan</h3><p>On prépare une méthode de préparation mentale adaptée à votre situation.</p></li>
+        <li><h3>Ajuster sans s'épuiser</h3><p>On revoit le plan au fil des échéances, pour tenir jusqu'au bout.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>Qui vous accompagne</h2>
+      <p>Champion de France de basket fauteuil, j'ai connu la pression des finales et la reprise après les moments difficiles. Je suis aussi champion de France au Jeu de l'avenir, avec une équipe que j'ai créée moi-même.</p>
+      <p><a href="profil.html">Retrouvez mon parcours complet sur ma page profil.</a></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Questions fréquentes</h2>
+      <details><summary>Est-ce réservé aux sportifs ?</summary><p>Non. Le coaching performance s'adresse à toute personne qui doit tenir un objectif exigeant : sport, examens, concours ou projet.</p></details>
+      <details><summary>Est-ce un suivi médical ?</summary><p>Non. Ce n'est ni un suivi médical ni une thérapie. En cas de souffrance psychique, il faut consulter un professionnel de santé.</p></details>
+      <details><summary>Combien de séances prévoir ?</summary><p>Cela dépend de l'échéance. Les formules sont sur la <a href="tarifs.html">page Tarifs</a>. La séance découverte est offerte, d'une heure.</p></details>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="final">
+      <h2>Parlons de votre objectif</h2>
+      <p>Réservez votre séance découverte offerte, sans engagement.</p>
+      <p class="cta-ligne"><a class="btn" href="rdv-booking.html">Prendre rendez-vous</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h2 class="foot-h">Julien Coaching</h2>
+        <p>Julien Tieufri · Coach indépendant · Oise, Roissy et environs · Visioconférence.</p>
+        <p>Séance découverte offerte (1 h), sans engagement.</p>
+      </div>
+      <div>
+        <h2 class="foot-h">Accompagnements</h2>
+        <ul>
+          <li><a href="coaching-de-vie.html">Coaching de vie</a></li>
+          <li><a href="neuro.html">Coaching neuroatypique (TDAH et HPI)</a></li>
+          <li><a href="#famille">Coaching famille</a></li>
+          <li><a href="coaching-entreprise.html">Coaching professionnel</a></li>
+          <li><a href="coaching-performance.html">Coaching performance</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="foot-h">Le site</h2>
+        <ul>
+          <li><a href="profil.html">Mon profil</a></li>
+          <li><a href="tarifs.html">Tarifs</a></li>
+          <li><a href="rdv-booking.html">Réserver une séance</a></li>
+          <li><a href="video.html">Mes vidéos</a></li>
+          <li><a href="version-simple.html">Version simple</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="avert">Avertissement : le coaching ne remplace en aucun cas un diagnostic, un bilan, un traitement ou un suivi médical, psychologique ou psychiatrique.</p>
+    <p class="avert" style="border:0;padding-top:0">Mentions légales : éditeur du site et directeur de la publication : Julien Tieufri. Statut juridique et numéro SIRET : à compléter. Hébergement : Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, USA.</p>
+  </div>
+</footer>
+<script>
+(function(){
+  // Menu
+  var b=document.querySelector('.menu-btn'), m=document.getElementById('menu-site');
+  function ferme(f){m.hidden=true;b.setAttribute('aria-expanded','false');if(f)b.focus();}
+  b.addEventListener('click',function(){var o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',String(o));if(o){var a=m.querySelector('a');if(a)a.focus();}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden)ferme(true);});
+  document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))ferme(false);});
+  m.addEventListener('click',function(e){if(e.target.closest('a'))ferme(false);});
+
+  // Texte simple
+  var falc=document.getElementById('btn-falc');
+  falc.addEventListener('click',function(){var on=document.body.classList.toggle('falc');falc.setAttribute('aria-pressed',String(on));});
+
+  // Écouter la page
+  var lire=document.getElementById('btn-lire'), parle=false;
+  lire.addEventListener('click',function(){
+    if(!('speechSynthesis' in window)){lire.textContent='Lecture non disponible sur cet appareil';return;}
+    if(parle){speechSynthesis.cancel();parle=false;lire.textContent='Écouter la page';return;}
+    var t=document.getElementById('contenu').innerText.replace(/\s+/g,' ').slice(0,4000);
+    var u=new SpeechSynthesisUtterance(t); u.lang='fr-FR'; u.rate=.95;
+    u.onend=function(){parle=false;lire.textContent='Écouter la page';};
+    speechSynthesis.speak(u); parle=true; lire.textContent='Arrêter la lecture';
+  });
+})();
+</script>
+</body>
+</html>
