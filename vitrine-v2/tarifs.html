@@ -399,7 +399,7 @@ firebase.auth().signInAnonymously().then(() => {
   firebase.firestore().collection("settings").doc("coach").onSnapshot(snap => {
     if (!snap.exists) return;
     const s = snap.data();
-    if (s.tarifs) {
+    if (false && s.tarifs) { // prix fixés dans le HTML (75 € la séance à l'unité)
       Object.keys(s.tarifs).forEach(k => {
         const el = document.querySelector(`[data-tarif="${k}"]`);
         if (el) el.textContent = s.tarifs[k];
