@@ -1,14 +1,15 @@
 <!DOCTYPE html>
+
 <html lang="fr">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
 <script>document.documentElement.className+=" js"</script>
-<link rel="icon" type="image/png" href="../vitrine/img/logo.png"/>
+<link href="../vitrine/img/logo.png" rel="icon" type="image/png"/>
 <title>Julien Coaching | Coaching de vie</title>
-<meta name="description" content="Coaching de vie avec Julien Coaching : faire le point, retrouver du sens, franchir un cap ou donner vie à un projet. Séances individuelles à Senlis, Baron, Pontarmé, Thiers-sur-Thève ou en visioconférence."/>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta content="Coaching de vie avec Julien Coaching : faire le point, retrouver du sens, franchir un cap ou donner vie à un projet. Séances individuelles à Senlis, Baron, Pontarmé, Thiers-sur-Thève ou en visioconférence." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <style>
   :root{
     --cream:#EFECE4;
@@ -253,194 +254,151 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="site.css" rel="stylesheet"/>
 </head>
 <body>
 <header class="site-head">
-  <div class="wrap">
-    <a class="brand" href="#accueil">
-      <svg viewBox="0 0 100 200" aria-hidden="true" focusable="false">
-        <path d="M50 4 L8 48 L50 48 Z" fill="#A84E33"/><path d="M50 4 L92 48 L50 48 Z" fill="#1E40AF"/>
-        <path d="M92 48 L50 126 L50 48 Z" fill="#9F1239"/><path d="M8 48 L50 126 L50 48 Z" fill="#166534"/>
-        <path d="M50 4 L50 126 M8 48 L92 48" stroke="#1F2924" stroke-width="1" stroke-opacity=".25"/>
-        <path d="M50 126 C52 160 40 178 46 198" fill="none" stroke="#1F2924" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>
-      <span class="brand-txt">Julien Coaching<small>Oise · Roissy · Visio</small></span>
-    </a>
-    <a class="btn btn-primary head-cta" href="rdv-booking.html">Réserver ma séance offerte</a>
-    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-site" aria-label="Menu"><span class="menu-ico" aria-hidden="true"></span></button>
-    <nav id="menu-site" class="menu-panel" aria-label="Menu du site" hidden>
-      <a href="index.html">Accueil</a>
-      <a href="#portes">Mes accompagnements</a>
-      <a href="#seance">Séance offerte</a>
-      <a href="#methode">La méthode</a>
-      <a href="#profil">Mon profil</a>
-      <a href="#faq">Questions fréquentes</a>
-      <hr>
-      <a href="tarifs.html">Tarifs</a>
-      <a href="video.html">Mes vidéos</a>
-      <a href="version-simple.html">J'ai du mal à lire (version simple)</a>
-    </nav>
-  </div>
+<div class="wrap">
+<a class="brand" href="#accueil">
+<svg aria-hidden="true" focusable="false" viewbox="0 0 100 200">
+<path d="M50 4 L8 48 L50 48 Z" fill="#A84E33"></path><path d="M50 4 L92 48 L50 48 Z" fill="#1E40AF"></path>
+<path d="M92 48 L50 126 L50 48 Z" fill="#9F1239"></path><path d="M8 48 L50 126 L50 48 Z" fill="#166534"></path>
+<path d="M50 4 L50 126 M8 48 L92 48" stroke="#1F2924" stroke-opacity=".25" stroke-width="1"></path>
+<path d="M50 126 C52 160 40 178 46 198" fill="none" stroke="#1F2924" stroke-linecap="round" stroke-width="1.6"></path>
+</svg>
+<span class="brand-txt">Julien Coaching<small>Oise · Roissy · Visio</small></span>
+</a>
+<a class="btn btn-primary head-cta" href="rdv-booking.html">Réserver ma séance offerte</a>
+<button aria-controls="menu-site" aria-expanded="false" aria-label="Menu" class="menu-btn" type="button"><span aria-hidden="true" class="menu-ico"></span></button>
+<nav aria-label="Menu du site" class="menu-panel" hidden="" id="menu-site">
+<a href="index.html">Accueil</a>
+<a href="#portes">Mes accompagnements</a>
+<a href="#seance">Séance offerte</a>
+<a href="#methode">La méthode</a>
+<a href="#profil">Mon profil</a>
+<a href="#faq">Questions fréquentes</a>
+<hr/>
+<a href="tarifs.html">Tarifs</a>
+<a href="video.html">Mes vidéos</a>
+<a href="version-simple.html">J'ai du mal à lire (version simple)</a>
+</nav>
+</div>
 </header>
-
-<div role="region" aria-label="Information et accès rapide">
-<div id="infoBanner" role="status" aria-live="polite"></div>
+<div aria-label="Information et accès rapide" role="region">
+<div aria-live="polite" id="infoBanner" role="status"></div>
 <a class="skip" href="#contenu">Aller au contenu</a>
 </div>
-
-<main id="contenu" tabindex="-1">
-
-<!-- HERO -->
-<section>
-  <div class="wrap hero-grid">
-    <div>
-      <div class="subtitle">Le coaching de vie</div>
-      <h1>Prendre le temps de choisir la vie qui vous ressemble.</h1>
-      <p class="lead" style="margin-top:16px">Un accompagnement personnel pour faire le point, retrouver du sens, franchir un cap ou donner vie à un projet. Sans jugement, avec bienveillance, à votre rythme.</p>
-      <div class="hero-ctas">
-        <a class="btn-primary" href="rdv-booking.html?type=vie">Prendre rendez-vous</a>
-        <a class="btn-secondary" href="profil.html">Mon histoire</a>
-      </div>
-    </div>
-    <div class="crop"><img fetchpriority="high" width="1166" height="948" src="../vitrine/img/coaching-seance.webp" srcset="../vitrine/img/coaching-seance-480.webp 480w, ../vitrine/img/coaching-seance-800.webp 800w, ../vitrine/img/coaching-seance.webp 1166w" sizes="(max-width: 800px) 92vw, 520px" alt="Julien en séance de coaching avec une cliente"></div>
-  </div>
-</section>
-<div class="wrap"><div class="cg" role="note" aria-label="Un mot de Julien"><img class="cg-av" src="../vitrine/img/avatars/bulle/ecoute.webp" alt="" width="96" height="96" loading="lazy" decoding="async"><div class="cg-bulle"><span class="cg-nom">Julien</span><p>Prenez votre temps. On commence toujours par ce qui compte pour vous.</p></div></div></div>
-
-
-<!-- POUR QUI -->
-<section class="section-tan">
-  <div class="wrap">
-    <div class="subtitle">Pour qui</div>
-    <h2>Quand ce coaching peut vous aider</h2>
-    <p class="lead" style="margin-top:10px">Il s'adresse à toute personne qui souhaite avancer, quelle que soit sa situation de départ.</p>
-    <div class="cards4 three">
-      <div class="card-tan" style="background:var(--cream)"><h3>Un changement de vie</h3><p>Séparation, déménagement, nouveau poste, reconversion.</p></div>
-      <div class="card-tan" style="background:var(--cream)"><h3>Un manque de clarté</h3><p>Le sentiment de tourner en rond ou de ne plus savoir ce que l'on veut.</p></div>
-      <div class="card-tan" style="background:var(--cream)"><h3>Une décision à prendre</h3><p>Un choix important devant lequel vous hésitez.</p></div>
-      <div class="card-tan" style="background:var(--cream)"><h3>Un équilibre à retrouver</h3><p>Entre vie personnelle, vie professionnelle et famille.</p></div>
-      <div class="card-tan" style="background:var(--cream)"><h3>Un projet à lancer</h3><p>Une envie qui vous tient à cœur et que vous aimeriez concrétiser.</p></div>
-      <div class="card-tan" style="background:var(--cream)"><h3>Une confiance à reconstruire</h3><p>Reprendre confiance en vous et en vos choix.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- MA FACON DE TRAVAILLER -->
-<section>
-  <div class="wrap">
-    <div class="subtitle">Ma façon de travailler</div>
-    <h2>Quatre temps, à votre rythme</h2>
-    <p class="lead" style="margin-top:10px">Je ne vous dis pas quoi faire : je vous aide à trouver votre propre chemin, avec des questions et des supports simples.</p>
-    <ul class="arrow-list">
-      <li><span class="arr">→</span><div><h3>Écouter</h3><p>Chaque séance part de ce qui compte pour vous. Je pose des questions pour vous aider à y voir plus clair.</p></div></li>
-      <li><span class="arr">→</span><div><h3>Clarifier</h3><p>On fait le point sur votre situation, vos valeurs et vos ressources, avec des supports comme la roue de la vie, l'Ikigaï (ce qui donne du sens) ou l'Arbre de vie (votre histoire et vos forces).</p></div></li>
-      <li><span class="arr">→</span><div><h3>Choisir</h3><p>On définit un objectif réaliste et motivant, grâce à des entretiens structurés : objectif, motivation, résolution de problème.</p></div></li>
-      <li><span class="arr">→</span><div><h3>Avancer</h3><p>On découpe le chemin en petites étapes concrètes, avec des points réguliers pour ajuster.</p></div></li>
-    </ul>
-    <p class="lead" style="margin-top:18px">Je m'appuie aussi sur la communication non violente, pour des échanges respectueux, avec soi-même comme avec les autres.</p>
-    <div class="toolbox">
-      <span class="tool-chip">La roue de la vie</span>
-      <span class="tool-chip">L'Ikigaï</span>
-      <span class="tool-chip">L'Arbre de vie</span>
-      <span class="tool-chip">Entretien d'objectif</span>
-      <span class="tool-chip">Communication non violente</span>
-    </div>
-  </div>
-</section>
-
-<!-- QUI VOUS ACCOMPAGNE -->
-<section class="section-tan">
-  <div class="wrap split reverse">
-    <div class="img-col"><img decoding="async" width="662" height="1024" src="../vitrine/img/portrait-benefices.webp" alt="Portrait de Julien"></div>
-    <div>
-      <div class="subtitle">Qui vous accompagne</div>
-      <h2>Un coach qui connaît le changement de l'intérieur</h2>
-    <p class="lead" style="margin-top:12px">Retrouvez mon parcours en détail sur ma <a href="profil.html">page profil</a>.</p>
-      <ul class="facts">
-        <li>Séances individuelles, à Senlis, Baron, Pontarmé, Thiers-sur-Thève ou en visioconférence</li>
-        <li>Ce que vous partagez reste confidentiel</li>
-        <li>Tarif communiqué lors du premier échange</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- DEROULE -->
-<section>
-  <div class="wrap">
-    <div class="subtitle">Déroulé</div>
-    <h2>Comment cela se passe</h2>
-    <p class="lead" style="margin-top:10px">Un accompagnement simple, en quatre étapes, que l'on ajuste ensemble.</p>
-    <div class="steps3">
-      <div class="step-circle"><div class="num">1</div><h3>Premier échange</h3><p>On fait connaissance et vous me parlez de votre situation.</p></div>
-      <div class="step-circle"><div class="num">2</div><h3>Faire le point</h3><p>On regarde où vous en êtes, ce que vous souhaitez, vos ressources.</p></div>
-      <div class="step-circle"><div class="num">3</div><h3>Choisir un cap</h3><p>Vous définissez un objectif clair, réaliste, qui a du sens pour vous.</p></div>
-      <div class="step-circle"><div class="num">4</div><h3>Avancer</h3><p>Étape après étape, avec des points réguliers et un bilan.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- QUESTIONS -->
-<section class="section-tan">
-  <div class="wrap" style="max-width:820px">
-    <div class="subtitle">Questions fréquentes</div>
-    <h2 style="margin-bottom:18px">Ce que l'on me demande</h2>
-    <details>
-      <summary>Le coaching de vie est-il une thérapie ?</summary>
-      <p>Non. Le coaching vous aide à avancer vers un objectif.</p><p>Il ne remplace ni un suivi médical ni un suivi psychologique. Si vous traversez une période très difficile, parlez-en à un médecin ou à un professionnel de santé.</p>
-    </details>
-    <details>
-      <summary>Combien de séances faut-il prévoir ?</summary>
-      <p>Cela dépend de votre objectif. Nous en parlons lors du premier échange, puis nous ajustons en cours de route.</p>
-    </details>
-    <details>
-      <summary>Où se déroulent les séances ?</summary>
-      <p>En présentiel à Senlis, Baron, Pontarmé ou Thiers-sur-Thève, ou en visioconférence.</p>
-    </details>
-    <details>
-      <summary>Ce que je dis en séance reste-t-il confidentiel ?</summary>
-      <p>Oui. Ce que vous partagez en séance reste entre nous.</p>
-    </details>
-    <details>
-      <summary>Quel est le tarif ?</summary>
-      <p>Je vous l'indique lors du premier échange.</p>
-    </details>
-    <details>
-      <summary>Je suis concerné par un TDAH ou un haut potentiel : est-ce la bonne page ?</summary>
-      <p>Une page est consacrée à ce sujet : le <a href="neuro.html">coaching neuroatypique</a>. TDAH signifie trouble du déficit de l'attention avec ou sans hyperactivité.</p>
-    </details>
-  </div>
-</section>
-
-<div class="wrap"></div>
-<!-- CONTACT -->
-<section>
-  <div class="wrap">
-    <div class="subtitle">Contact</div>
-    <h2>Si vous avez envie d'en parler</h2>
-    <div class="teaser-box">
-      <p>Écrivez-moi quelques lignes sur ce qui vous amène. Je vous réponds avec plaisir et nous fixons un premier échange.</p>
-      <div class="btns">
-        <a class="btn-primary" href="mailto:julien.coaching60@gmail.com?subject=Coaching%20de%20vie&amp;body=Bonjour%20Julien%2C%0A%0AJe%20vous%20%C3%A9cris%20au%20sujet%20du%20coaching%20de%20vie.%0A%0ACe%20qui%20m%27am%C3%A8ne%20%3A%20%0A">Écrire à Julien</a>
-        <a class="btn-secondary" href="rdv-booking.html?type=vie">Prendre rendez-vous</a>
-      </div>
-    </div>
-    <div class="teaser-box">
-      <p><b>Découvrir aussi</b> : mes autres accompagnements.</p>
-      <div class="btns">
-        <a class="btn-secondary" href="coaching-entreprise.html">Coaching professionnel</a>
-        <a class="btn-secondary" href="neuro.html">Coaching neuroatypique</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-</main>
-<section class="mot-fin" aria-label="En bref"><p>Après une rééducation, j'ai dû tout réapprendre, un geste après l'autre. Pendant vingt ans au cinéma, j'ai appris à m'adapter aux changements. C'est ce que je vous propose : faire le point, choisir un cap et avancer à votre rythme. <a href="profil.html">Retrouvez mon parcours complet.</a></p></section>
-
+<main id="contenu" tabindex="-1"><section class="hero"><div class="wrap"><div><p class="eyebrow">Le coaching de vie</p><h1>Prendre le temps de choisir la vie qui vous ressemble.</h1>
+<div class="wrap hero-grid">
+<div>
+<p class="lead" style="margin-top:16px">Un accompagnement personnel pour faire le point, retrouver du sens, franchir un cap ou donner vie à un projet. Sans jugement, avec bienveillance, à votre rythme.</p>
+<div class="hero-ctas">
+<a class="btn-primary" href="rdv-booking.html?type=vie">Prendre rendez-vous</a>
+<a class="btn-secondary" href="profil.html">Mon histoire</a>
+</div>
+</div>
+<div class="crop"><img alt="Julien en séance de coaching avec une cliente" fetchpriority="high" height="948" sizes="(max-width: 800px) 92vw, 520px" src="../vitrine/img/coaching-seance.webp" srcset="../vitrine/img/coaching-seance-480.webp 480w, ../vitrine/img/coaching-seance-800.webp 800w, ../vitrine/img/coaching-seance.webp 1166w" width="1166"/></div>
+</div>
+</div><figure aria-hidden="true" class="hero-art"><svg aria-hidden="true" focusable="false" style="width:52%;height:auto;transform:rotate(20deg);overflow:visible" viewbox="0 0 100 200"><path d="M50 4 L92 48 L50 126 L8 48 Z" fill="#166534"></path><path d="M50 4 L50 126 M8 48 L92 48" stroke="#1F2924" stroke-opacity=".22" stroke-width="1"></path><path d="M50 126 C52 160 40 178 46 198" fill="none" stroke="#1F2924" stroke-linecap="round" stroke-width="1.4"></path></svg></figure></div></section><section class="block alt"><div class="wrap"><div class="section-head"><p class="eyebrow">Pour qui</p><h2>Quand ce coaching peut vous aider</h2></div>
+<div class="wrap">
+<p class="lead" style="margin-top:10px">Il s'adresse à toute personne qui souhaite avancer, quelle que soit sa situation de départ.</p>
+<div class="cards4 three">
+<div class="card-tan" style="background:var(--cream)"><h3>Un changement de vie</h3><p>Séparation, déménagement, nouveau poste, reconversion.</p></div>
+<div class="card-tan" style="background:var(--cream)"><h3>Un manque de clarté</h3><p>Le sentiment de tourner en rond ou de ne plus savoir ce que l'on veut.</p></div>
+<div class="card-tan" style="background:var(--cream)"><h3>Une décision à prendre</h3><p>Un choix important devant lequel vous hésitez.</p></div>
+<div class="card-tan" style="background:var(--cream)"><h3>Un équilibre à retrouver</h3><p>Entre vie personnelle, vie professionnelle et famille.</p></div>
+<div class="card-tan" style="background:var(--cream)"><h3>Un projet à lancer</h3><p>Une envie qui vous tient à cœur et que vous aimeriez concrétiser.</p></div>
+<div class="card-tan" style="background:var(--cream)"><h3>Une confiance à reconstruire</h3><p>Reprendre confiance en vous et en vos choix.</p></div>
+</div>
+</div>
+</div></section><section class="block"><div class="wrap"><div class="section-head"><p class="eyebrow">Ma façon de travailler</p><h2>Quatre temps, à votre rythme</h2></div>
+<div class="wrap">
+<p class="lead" style="margin-top:10px">Je ne vous dis pas quoi faire : je vous aide à trouver votre propre chemin, avec des questions et des supports simples.</p>
+<ul class="arrow-list">
+<li><span class="arr">→</span><div><h3>Écouter</h3><p>Chaque séance part de ce qui compte pour vous. Je pose des questions pour vous aider à y voir plus clair.</p></div></li>
+<li><span class="arr">→</span><div><h3>Clarifier</h3><p>On fait le point sur votre situation, vos valeurs et vos ressources, avec des supports comme la roue de la vie, l'Ikigaï (ce qui donne du sens) ou l'Arbre de vie (votre histoire et vos forces).</p></div></li>
+<li><span class="arr">→</span><div><h3>Choisir</h3><p>On définit un objectif réaliste et motivant, grâce à des entretiens structurés : objectif, motivation, résolution de problème.</p></div></li>
+<li><span class="arr">→</span><div><h3>Avancer</h3><p>On découpe le chemin en petites étapes concrètes, avec des points réguliers pour ajuster.</p></div></li>
+</ul>
+<p class="lead" style="margin-top:18px">Je m'appuie aussi sur la communication non violente, pour des échanges respectueux, avec soi-même comme avec les autres.</p>
+<div class="toolbox">
+<span class="tool-chip">La roue de la vie</span>
+<span class="tool-chip">L'Ikigaï</span>
+<span class="tool-chip">L'Arbre de vie</span>
+<span class="tool-chip">Entretien d'objectif</span>
+<span class="tool-chip">Communication non violente</span>
+</div>
+</div>
+</div></section><section class="block alt"><div class="wrap"><div class="section-head"><p class="eyebrow">Qui vous accompagne</p><h2>Un coach qui connaît le changement de l'intérieur</h2></div>
+<div class="wrap split reverse">
+<div class="img-col"><img alt="Portrait de Julien" decoding="async" height="1024" src="../vitrine/img/portrait-benefices.webp" width="662"/></div>
+<div>
+<p class="lead" style="margin-top:12px">Retrouvez mon parcours en détail sur ma <a href="profil.html">page profil</a>.</p>
+<ul class="facts">
+<li>Séances individuelles, à Senlis, Baron, Pontarmé, Thiers-sur-Thève ou en visioconférence</li>
+<li>Ce que vous partagez reste confidentiel</li>
+<li>Tarif communiqué lors du premier échange</li>
+</ul>
+</div>
+</div>
+</div></section><section class="block"><div class="wrap"><div class="section-head"><p class="eyebrow">Déroulé</p><h2>Comment cela se passe</h2></div>
+<div class="wrap">
+<p class="lead" style="margin-top:10px">Un accompagnement simple, en quatre étapes, que l'on ajuste ensemble.</p>
+<div class="steps3">
+<div class="step-circle"><div class="num">1</div><h3>Premier échange</h3><p>On fait connaissance et vous me parlez de votre situation.</p></div>
+<div class="step-circle"><div class="num">2</div><h3>Faire le point</h3><p>On regarde où vous en êtes, ce que vous souhaitez, vos ressources.</p></div>
+<div class="step-circle"><div class="num">3</div><h3>Choisir un cap</h3><p>Vous définissez un objectif clair, réaliste, qui a du sens pour vous.</p></div>
+<div class="step-circle"><div class="num">4</div><h3>Avancer</h3><p>Étape après étape, avec des points réguliers et un bilan.</p></div>
+</div>
+</div>
+</div></section><section class="block alt"><div class="wrap"><div class="section-head"><p class="eyebrow">Questions fréquentes</p><h2>Ce que l'on me demande</h2></div>
+<div class="wrap" style="max-width:820px">
+<details>
+<summary>Le coaching de vie est-il une thérapie ?</summary>
+<p>Non. Le coaching vous aide à avancer vers un objectif.</p><p>Il ne remplace ni un suivi médical ni un suivi psychologique. Si vous traversez une période très difficile, parlez-en à un médecin ou à un professionnel de santé.</p>
+</details>
+<details>
+<summary>Combien de séances faut-il prévoir ?</summary>
+<p>Cela dépend de votre objectif. Nous en parlons lors du premier échange, puis nous ajustons en cours de route.</p>
+</details>
+<details>
+<summary>Où se déroulent les séances ?</summary>
+<p>En présentiel à Senlis, Baron, Pontarmé ou Thiers-sur-Thève, ou en visioconférence.</p>
+</details>
+<details>
+<summary>Ce que je dis en séance reste-t-il confidentiel ?</summary>
+<p>Oui. Ce que vous partagez en séance reste entre nous.</p>
+</details>
+<details>
+<summary>Quel est le tarif ?</summary>
+<p>Je vous l'indique lors du premier échange.</p>
+</details>
+<details>
+<summary>Je suis concerné par un TDAH ou un haut potentiel : est-ce la bonne page ?</summary>
+<p>Une page est consacrée à ce sujet : le <a href="neuro.html">coaching neuroatypique</a>. TDAH signifie trouble du déficit de l'attention avec ou sans hyperactivité.</p>
+</details>
+</div>
+</div></section><section class="block"><div class="wrap"><div class="section-head"><p class="eyebrow">Contact</p><h2>Si vous avez envie d'en parler</h2></div>
+<div class="wrap">
+<div class="teaser-box">
+<p>Écrivez-moi quelques lignes sur ce qui vous amène. Je vous réponds avec plaisir et nous fixons un premier échange.</p>
+<div class="btns">
+<a class="btn-primary" href="mailto:julien.coaching60@gmail.com?subject=Coaching%20de%20vie&amp;body=Bonjour%20Julien%2C%0A%0AJe%20vous%20%C3%A9cris%20au%20sujet%20du%20coaching%20de%20vie.%0A%0ACe%20qui%20m%27am%C3%A8ne%20%3A%20%0A">Écrire à Julien</a>
+<a class="btn-secondary" href="rdv-booking.html?type=vie">Prendre rendez-vous</a>
+</div>
+</div>
+<div class="teaser-box">
+<p><b>Découvrir aussi</b> : mes autres accompagnements.</p>
+<div class="btns">
+<a class="btn-secondary" href="coaching-entreprise.html">Coaching professionnel</a>
+<a class="btn-secondary" href="neuro.html">Coaching neuroatypique</a>
+</div>
+</div>
+</div>
+</div></section><section class="block"><div class="wrap"><div class="final"><h2>Prêt(e) à avancer à votre rythme ?</h2><p>Réservez votre séance découverte offerte, d'une heure, sans engagement.</p><div class="hero-ctas"><a class="btn btn-primary" href="rdv-booking.html">Réserver ma séance offerte</a><a class="btn btn-line" href="tarifs.html">Voir les tarifs</a></div></div></div></section></main>
+<section aria-label="En bref" class="mot-fin"><p>Après une rééducation, j'ai dû tout réapprendre, un geste après l'autre. Pendant vingt ans au cinéma, j'ai appris à m'adapter aux changements. C'est ce que je vous propose : faire le point, choisir un cap et avancer à votre rythme. <a href="profil.html">Retrouvez mon parcours complet.</a></p></section>
 <script>
 try { firebase.initializeApp({
   apiKey: "AIzaSyDMV0s1MPRzjswK_WFKO7VrV3rxl0p4xdM",
@@ -462,37 +420,37 @@ firebase.auth().signInAnonymously().then(() => {
 }).catch(() => {});
 </script>
 <footer class="site-foot">
-  <div class="wrap">
-    <div class="foot-grid">
-      <div>
-        <h2 class="foot-h">Julien Coaching</h2>
-        <p>Julien Tieufri · Coach indépendant · Oise, Roissy et environs · Visioconférence.</p>
-        <p>Séance découverte offerte (1 h), sans engagement.</p>
-      </div>
-      <div>
-        <h2 class="foot-h">Accompagnements</h2>
-        <ul>
-          <li><a href="coaching-de-vie.html">Coaching de vie</a></li>
-          <li><a href="neuro.html">Coaching neuroatypique (TDAH et HPI)</a></li>
-          <li><a href="#famille">Coaching famille</a></li>
-          <li><a href="coaching-entreprise.html">Coaching professionnel</a></li>
-          <li><a href="coaching-performance.html">Coaching performance</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2 class="foot-h">Le site</h2>
-        <ul>
-          <li><a href="profil.html">Mon profil</a></li>
-          <li><a href="tarifs.html">Tarifs</a></li>
-          <li><a href="rdv-booking.html">Réserver une séance</a></li>
-          <li><a href="video.html">Mes vidéos</a></li>
-          <li><a href="version-simple.html">Version simple</a></li>
-        </ul>
-      </div>
-    </div>
-    <p class="avert">Avertissement : le coaching ne remplace en aucun cas un diagnostic, un bilan, un traitement ou un suivi médical, psychologique ou psychiatrique.</p>
-    <p class="avert" style="border:0;padding-top:0">Mentions légales : éditeur du site et directeur de la publication : Julien Tieufri. Statut juridique et numéro SIRET : à compléter. Hébergement : Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, USA.</p>
-  </div>
+<div class="wrap">
+<div class="foot-grid">
+<div>
+<h2 class="foot-h">Julien Coaching</h2>
+<p>Julien Tieufri · Coach indépendant · Oise, Roissy et environs · Visioconférence.</p>
+<p>Séance découverte offerte (1 h), sans engagement.</p>
+</div>
+<div>
+<h2 class="foot-h">Accompagnements</h2>
+<ul>
+<li><a href="coaching-de-vie.html">Coaching de vie</a></li>
+<li><a href="neuro.html">Coaching neuroatypique (TDAH et HPI)</a></li>
+<li><a href="#famille">Coaching famille</a></li>
+<li><a href="coaching-entreprise.html">Coaching professionnel</a></li>
+<li><a href="coaching-performance.html">Coaching performance</a></li>
+</ul>
+</div>
+<div>
+<h2 class="foot-h">Le site</h2>
+<ul>
+<li><a href="profil.html">Mon profil</a></li>
+<li><a href="tarifs.html">Tarifs</a></li>
+<li><a href="rdv-booking.html">Réserver une séance</a></li>
+<li><a href="video.html">Mes vidéos</a></li>
+<li><a href="version-simple.html">Version simple</a></li>
+</ul>
+</div>
+</div>
+<p class="avert">Avertissement : le coaching ne remplace en aucun cas un diagnostic, un bilan, un traitement ou un suivi médical, psychologique ou psychiatrique.</p>
+<p class="avert" style="border:0;padding-top:0">Mentions légales : éditeur du site et directeur de la publication : Julien Tieufri. Statut juridique et numéro SIRET : à compléter. Hébergement : Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, USA.</p>
+</div>
 </footer>
 <script>
 (function(){

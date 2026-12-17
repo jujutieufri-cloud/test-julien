@@ -217,3 +217,5 @@
   .site-head .menu-panel a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;background:transparent;border:0}
   .site-head .menu-panel a:hover,.site-head .menu-panel a:focus-visible{background:var(--sage-lt)}
   .site-head .menu-panel hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+
+  main > section.hero::after{display:none!important}
