@@ -219,3 +219,5 @@
   .site-head .menu-panel hr{border:0;border-top:1px solid var(--line);margin:6px 0}
 
   main > section.hero::after{display:none!important}
+
+  .past{color:#fff!important}
