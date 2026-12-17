@@ -1,14 +1,14 @@
-:root{--cream:#F9F7F2;--paper:#EFECE4;--ink:#1F2924;--ink-2:#3D4A43;--sage:#455D4F;--sage-hover:#36493F;--sage-2:#5E7A6A;--sage-lt:#EAF0EC;--terra:#A84E33;--terra-bg:#FBECE7;--line:#E2DCD0;--white:#fff;--radius:16px;--shadow:0 1px 2px rgba(31,41,36,.06);--shadow-hover:0 12px 26px rgba(31,41,36,.10);--vie:#86EFAC;--vie-ink:#166534;--neuro:#FDBA74;--neuro-ink:#9A3412;--pro:#93C5FD;--pro-ink:#1E40AF;--perf:#FDA4AF;--perf-ink:#9F1239}
+:root{--cream:#F9F7F2;--paper:#EFECE4;--ink:#1F2924;--ink-2:#3D4A43;--sage:#455D4F;--sage-hover:#36493F;--sage-2:#5E7A6A;--sage-lt:#EAF0EC;--terra:#A84E33;--terra-bg:#EFECE4;--line:#E2DCD0;--white:#fff;--radius:16px;--shadow:0 1px 2px rgba(31,41,36,.06);--shadow-hover:0 12px 26px rgba(31,41,36,.10);--vie:#166534;--vie-ink:#166534;--neuro:#A84E33;--neuro-ink:#9A3412;--pro:#1E40AF;--pro-ink:#1E40AF;--perf:#9F1239;--perf-ink:#9F1239}
 
   :root{
     --cream:#F9F7F2;--paper:#EFECE4;--ink:#1F2924;--ink-2:#3D4A43;
     --sage:#455D4F;--sage-hover:#36493F;--sage-2:#5E7A6A;--sage-lt:#EAF0EC;
-    --terra:#A84E33;--terra-bg:#FBECE7;--line:#E2DCD0;
+    --terra:#A84E33;--terra-bg:#EFECE4;--line:#E2DCD0;
     --white:#FFFFFF;
-    --vie:#86EFAC;--vie-ink:#166534;
-    --neuro:#FDBA74;--neuro-ink:#9A3412;
-    --pro:#93C5FD;--pro-ink:#1E40AF;
-    --perf:#FDA4AF;--perf-ink:#9F1239;
+    --vie:#166534;--vie-ink:#166534;
+    --neuro:#A84E33;--neuro-ink:#9A3412;
+    --pro:#1E40AF;--pro-ink:#1E40AF;
+    --perf:#9F1239;--perf-ink:#9F1239;
     --radius:16px;--shadow:0 1px 2px rgba(31,41,36,.06);--shadow-hover:0 12px 26px rgba(31,41,36,.10);
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -52,7 +52,7 @@
   .menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
 
   /* Accueil */
-  .hero{padding:64px 0 56px;background:radial-gradient(900px 420px at 92% 0%,#EAF0EC 0%,transparent 60%),radial-gradient(700px 380px at 0% 100%,#FBECE7 0%,transparent 60%)}
+  .hero{padding:64px 0 56px;background:radial-gradient(900px 420px at 92% 0%,#EAF0EC 0%,transparent 60%),radial-gradient(700px 380px at 0% 100%,#EFECE4 0%,transparent 60%)}
   .hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:center}
   .hero-lead{font-size:19px;color:var(--ink-2);margin:18px 0 26px;max-width:58ch}
   .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -84,11 +84,11 @@
   .card .actions a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;text-decoration:none}
   .card .actions a.primaire{background:var(--sage);color:#fff;padding:0 16px;border-radius:10px}
   .card .actions a.primaire:hover{background:var(--sage-hover)}
-  .c-vie{--accent:var(--vie);--accent-bg:#F0FDF4;--accent-ink:var(--vie-ink)}
-  .c-neuro{--accent:var(--neuro);--accent-bg:#FFF7ED;--accent-ink:var(--neuro-ink)}
-  .c-famille{--accent:var(--neuro);--accent-bg:#FFF7ED;--accent-ink:var(--neuro-ink)}
-  .c-pro{--accent:var(--pro);--accent-bg:#EFF6FF;--accent-ink:var(--pro-ink)}
-  .c-perf{--accent:var(--perf);--accent-bg:#FFF1F2;--accent-ink:var(--perf-ink)}
+  .c-vie{--accent:var(--vie);--accent-bg:#EFECE4;--accent-ink:var(--vie-ink)}
+  .c-neuro{--accent:var(--neuro);--accent-bg:#EFECE4;--accent-ink:var(--neuro-ink)}
+  .c-famille{--accent:var(--neuro);--accent-bg:#EFECE4;--accent-ink:var(--neuro-ink)}
+  .c-pro{--accent:var(--pro);--accent-bg:#EFECE4;--accent-ink:var(--pro-ink)}
+  .c-perf{--accent:var(--perf);--accent-bg:#EFECE4;--accent-ink:var(--perf-ink)}
 
   /* Séance offerte */
   .offre{background:var(--sage);color:#fff;border-radius:24px;padding:40px 36px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
@@ -132,7 +132,7 @@
   .vide p{margin:0}
 
   /* Appel final */
-  .final{background:linear-gradient(120deg,#FBECE7 0%,#EAF0EC 55%,#EFF6FF 100%);border-radius:24px;padding:42px 36px;text-align:left}
+  .final{background:linear-gradient(120deg,#EFECE4 0%,#EAF0EC 55%,#EFECE4 100%);border-radius:24px;padding:42px 36px;text-align:left}
   .final p{margin-bottom:18px}
 
   /* Accessibilité : texte simple (FALC) */
@@ -201,3 +201,5 @@
   img{max-width:100%;height:auto}
 
   .foot-h{font-size:17px;font-family:'Fraunces',serif;margin-bottom:10px}
+
+  .p-atyp,.p-vie,.p-pro,.p-perf{color:#fff}

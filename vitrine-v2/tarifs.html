@@ -214,7 +214,7 @@
   h1,h2,h3{font-family:'Atkinson Hyperlegible',sans-serif}
 
   /* Thème : fond crème, effets de couleur, cerf-volant */
-  :root{--theme:#FDBA74;--theme-a:rgba(253,186,116,.22);--theme-b:rgba(253,186,116,.10)}
+  :root{--theme:#A84E33;--theme-a:rgba(253,186,116,.22);--theme-b:rgba(253,186,116,.10)}
   body{position:relative;background:radial-gradient(900px 520px at 92% 4%,var(--theme-a),transparent 62%),radial-gradient(760px 460px at 4% 96%,var(--theme-b),transparent 60%),#FBF6EC!important}
   .cerf-deco{position:absolute;top:84px;left:3%;width:88px;pointer-events:none;z-index:1}
   .cerf-svg{width:100%;height:auto;display:block}
@@ -241,7 +241,7 @@
   img[src*="cerf-volant"]{transform:rotate(20deg);transform-origin:50% 50%}
 
   /* ===== Style de l'accueil appliqué aux pages ===== */
-  main > section:first-child{position:relative;overflow:hidden;background:radial-gradient(900px 420px at 92% 0%,var(--accent-bg,#EAF0EC) 0%,transparent 62%),radial-gradient(700px 380px at 0% 100%,#FBECE7 0%,transparent 60%)}
+  main > section:first-child{position:relative;overflow:hidden;background:radial-gradient(900px 420px at 92% 0%,var(--accent-bg,#EAF0EC) 0%,transparent 62%),radial-gradient(700px 380px at 0% 100%,#EFECE4 0%,transparent 60%)}
   main > section:first-child::after{content:"";position:absolute;right:6%;top:50%;width:230px;height:460px;transform:translateY(-50%) rotate(20deg);background:var(--kite) no-repeat center/contain;pointer-events:none;opacity:.95}
   main > section:nth-child(even){background:var(--paper)}
   main > section{padding:64px 0}
@@ -261,7 +261,7 @@
   main h2{margin-bottom:14px}
   @media (max-width:800px){main > section:first-child::after{display:none}}
 
-  :root{--kite:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 200%22%3E%3Cpath d=%22M50 4 L8 48 L50 48 Z%22 fill=%22%23FDBA74%22/%3E%3Cpath d=%22M50 4 L92 48 L50 48 Z%22 fill=%22%2393C5FD%22/%3E%3Cpath d=%22M92 48 L50 126 L50 48 Z%22 fill=%22%23FDA4AF%22/%3E%3Cpath d=%22M8 48 L50 126 L50 48 Z%22 fill=%22%2386EFAC%22/%3E%3Cpath d=%22M50 4 L50 126 M8 48 L92 48%22 stroke=%22%231F2924%22 stroke-width=%221%22 stroke-opacity=%22.22%22/%3E%3Cpath d=%22M50 126 C52 160 40 178 46 198%22 fill=%22none%22 stroke=%22%231F2924%22 stroke-width=%221.2%22 stroke-linecap=%22round%22/%3E%3C/svg%3E");--accent:#455D4F;--accent-ink:#455D4F;--accent-bg:#EAF0EC}
+  :root{--kite:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 200%22%3E%3Cpath d=%22M50 4 L8 48 L50 48 Z%22 fill=%22%23A84E33%22/%3E%3Cpath d=%22M50 4 L92 48 L50 48 Z%22 fill=%22%231E40AF%22/%3E%3Cpath d=%22M92 48 L50 126 L50 48 Z%22 fill=%22%239F1239%22/%3E%3Cpath d=%22M8 48 L50 126 L50 48 Z%22 fill=%22%23166534%22/%3E%3Cpath d=%22M50 4 L50 126 M8 48 L92 48%22 stroke=%22%231F2924%22 stroke-width=%221%22 stroke-opacity=%22.22%22/%3E%3Cpath d=%22M50 126 C52 160 40 178 46 198%22 fill=%22none%22 stroke=%22%231F2924%22 stroke-width=%221.2%22 stroke-linecap=%22round%22/%3E%3C/svg%3E");--accent:#455D4F;--accent-ink:#455D4F;--accent-bg:#EAF0EC}
   main h2,main h3{color:var(--ink)}
   main h3{position:relative}
 </style>
@@ -274,8 +274,8 @@
   <div class="wrap">
     <a class="brand" href="#accueil">
       <svg viewBox="0 0 100 200" aria-hidden="true" focusable="false">
-        <path d="M50 4 L8 48 L50 48 Z" fill="#FDBA74"/><path d="M50 4 L92 48 L50 48 Z" fill="#93C5FD"/>
-        <path d="M92 48 L50 126 L50 48 Z" fill="#FDA4AF"/><path d="M8 48 L50 126 L50 48 Z" fill="#86EFAC"/>
+        <path d="M50 4 L8 48 L50 48 Z" fill="#A84E33"/><path d="M50 4 L92 48 L50 48 Z" fill="#1E40AF"/>
+        <path d="M92 48 L50 126 L50 48 Z" fill="#9F1239"/><path d="M8 48 L50 126 L50 48 Z" fill="#166534"/>
         <path d="M50 4 L50 126 M8 48 L92 48" stroke="#1F2924" stroke-width="1" stroke-opacity=".25"/>
         <path d="M50 126 C52 160 40 178 46 198" fill="none" stroke="#1F2924" stroke-width="1.6" stroke-linecap="round"/>
       </svg>
