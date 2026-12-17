@@ -158,7 +158,7 @@
   /* ===== Style de l'accueil appliqué aux pages ===== */
   main > section:first-child{position:relative;overflow:hidden;background:radial-gradient(900px 420px at 92% 0%,var(--accent-bg,#EAF0EC) 0%,transparent 62%),radial-gradient(700px 380px at 0% 100%,#EFECE4 0%,transparent 60%)}
   main > section:first-child::after{content:"";position:absolute;right:6%;top:50%;width:230px;height:460px;transform:translateY(-50%) rotate(20deg);background:var(--kite) no-repeat center/contain;pointer-events:none;opacity:.95}
-  main > section:nth-child(even){background:var(--paper)}
+  main > section:nth-child(even):not([class]){background:var(--paper)}
   main > section{padding:64px 0}
   .card,article,.carte,.etape,.pilier,.type,.offer,.price-card,.posture,.ident-item,.card-tan,.faq-item,.col,.step,.tool,.note,.cg-bulle{background:#fff;border:1px solid var(--line);border-top:5px solid var(--accent,#C9CFC9);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease}
   .card:hover,article:hover,.carte:hover,.price-card:hover,.card-tan:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
@@ -179,6 +179,12 @@
   :root{--kite:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 200%22%3E%3Cpath d=%22M50 4 L8 48 L50 48 Z%22 fill=%22%23A84E33%22/%3E%3Cpath d=%22M50 4 L92 48 L50 48 Z%22 fill=%22%231E40AF%22/%3E%3Cpath d=%22M92 48 L50 126 L50 48 Z%22 fill=%22%239F1239%22/%3E%3Cpath d=%22M8 48 L50 126 L50 48 Z%22 fill=%22%23166534%22/%3E%3Cpath d=%22M50 4 L50 126 M8 48 L92 48%22 stroke=%22%231F2924%22 stroke-width=%221%22 stroke-opacity=%22.22%22/%3E%3Cpath d=%22M50 126 C52 160 40 178 46 198%22 fill=%22none%22 stroke=%22%231F2924%22 stroke-width=%221.2%22 stroke-linecap=%22round%22/%3E%3C/svg%3E");--accent:#455D4F;--accent-ink:#455D4F;--accent-bg:#EAF0EC}
   main h2,main h3{color:var(--ink)}
   main h3{position:relative}
+
+  /* Bloc d'introduction : fond clair, texte foncé (lisibilité) */
+  main > section.hero{background:radial-gradient(900px 420px at 92% 0%,#EFECE4 0%,transparent 62%),radial-gradient(700px 380px at 0% 100%,#F9F7F2 0%,transparent 60%),#F9F7F2!important;color:var(--ink)!important}
+  main > section.hero h1,main > section.hero h2,main > section.hero h3,main > section.hero h4,main > section.hero span,main > section.hero div,main > section.hero li,main > section.hero p{color:var(--ink)!important}
+  main > section.hero p{color:var(--ink-2)!important}
+  main > section.hero .eyebrow,main > section.hero .kicker,main > section.hero .subtitle{color:var(--accent-ink,var(--terra))!important}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">

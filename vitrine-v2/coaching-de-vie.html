@@ -207,7 +207,7 @@
   /* ===== Style de l'accueil appliqué aux pages ===== */
   main > section:first-child{position:relative;overflow:hidden;background:radial-gradient(900px 420px at 92% 0%,var(--accent-bg,#EAF0EC) 0%,transparent 62%),radial-gradient(700px 380px at 0% 100%,#EFECE4 0%,transparent 60%)}
   main > section:first-child::after{content:"";position:absolute;right:6%;top:50%;width:230px;height:460px;transform:translateY(-50%) rotate(20deg);background:var(--kite) no-repeat center/contain;pointer-events:none;opacity:.95}
-  main > section:nth-child(even){background:var(--paper)}
+  main > section:nth-child(even):not([class]){background:var(--paper)}
   main > section{padding:64px 0}
   .card,article,.carte,.etape,.pilier,.type,.offer,.price-card,.posture,.ident-item,.card-tan,.faq-item,.col,.step,.tool,.note,.cg-bulle{background:#fff;border:1px solid var(--line);border-top:5px solid var(--accent,#C9CFC9);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease}
   .card:hover,article:hover,.carte:hover,.price-card:hover,.card-tan:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
@@ -234,6 +234,12 @@
   /* boutons du thème : texte blanc sur teinte foncée, bouton secondaire en contour */
   main a.btn:not(.btn-secondary),main .btn:not(.btn-secondary){background:var(--accent-ink)!important;color:#fff!important;border:0}
   main .btn-secondary{background:transparent!important;color:var(--accent-ink)!important;border:2px solid var(--accent-ink)!important}
+
+  /* Bloc d'introduction : fond clair, texte foncé (lisibilité) */
+  main > section.hero{background:radial-gradient(900px 420px at 92% 0%,#EFECE4 0%,transparent 62%),radial-gradient(700px 380px at 0% 100%,#F9F7F2 0%,transparent 60%),#F9F7F2!important;color:var(--ink)!important}
+  main > section.hero h1,main > section.hero h2,main > section.hero h3,main > section.hero h4,main > section.hero span,main > section.hero div,main > section.hero li,main > section.hero p{color:var(--ink)!important}
+  main > section.hero p{color:var(--ink-2)!important}
+  main > section.hero .eyebrow,main > section.hero .kicker,main > section.hero .subtitle{color:var(--accent-ink,var(--terra))!important}
 </style>
 <style>details.lire{margin:6px 0 14px}details.lire summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:flex;align-items:center;width:max-content}section *:not(:focus-visible){box-shadow:none!important}</style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>

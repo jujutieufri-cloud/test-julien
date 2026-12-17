@@ -203,3 +203,9 @@
   .foot-h{font-size:17px;font-family:'Fraunces',serif;margin-bottom:10px}
 
   .p-atyp,.p-vie,.p-pro,.p-perf{color:#fff}
+
+  /* Bloc d'introduction : fond clair, texte foncé (lisibilité) */
+  main > section.hero{background:radial-gradient(900px 420px at 92% 0%,#EFECE4 0%,transparent 62%),radial-gradient(700px 380px at 0% 100%,#F9F7F2 0%,transparent 60%),#F9F7F2!important;color:var(--ink)!important}
+  main > section.hero h1,main > section.hero h2,main > section.hero h3,main > section.hero h4,main > section.hero span,main > section.hero div,main > section.hero li,main > section.hero p{color:var(--ink)!important}
+  main > section.hero p{color:var(--ink-2)!important}
+  main > section.hero .eyebrow,main > section.hero .kicker,main > section.hero .subtitle{color:var(--accent-ink,var(--terra))!important}
