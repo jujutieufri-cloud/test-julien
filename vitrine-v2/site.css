@@ -221,3 +221,5 @@
   main > section.hero::after{display:none!important}
 
   .past{color:#fff!important}
+
+  main > section.hero .past,main .past{color:#FFFFFF!important}
