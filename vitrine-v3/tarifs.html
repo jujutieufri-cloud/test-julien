@@ -141,21 +141,22 @@
   .prix-liste .montant{font-family:var(--serif);font-size:clamp(34px,4vw,52px);letter-spacing:-.02em;line-height:1;color:var(--encre);text-align:right;white-space:nowrap}
   .prix-liste .montant small{display:block;font-family:var(--texte);font-size:16px;letter-spacing:0;color:var(--encre-2);margin-top:6px}
   @media (max-width:700px){.prix-liste li{grid-template-columns:1fr} .prix-liste .montant{text-align:left}}
+  .bouton-petit{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;color:var(--accent);font-weight:700;border-bottom:2px solid var(--accent);padding-bottom:2px}
 </style>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="haut">
   <div class="wrap">
-    <a class="logo" href="#accueil" aria-label="Julien Coaching, haut de page">
+    <a class="logo" href="index.html" aria-label="Julien Coaching, haut de page">
       <svg viewBox="0 0 40 80" aria-hidden="true" focusable="false"><path d="M20 2 L38 20 L20 50 L2 20 Z" fill="none" stroke="#4E6B5C" stroke-width="2" stroke-linejoin="round"/><path d="M2 20 C-2 28 2 34 -1 40" fill="none" stroke="#B42318" stroke-width="1.6"/><path d="M20 50 C22 62 14 70 18 78" fill="none" stroke="#B42318" stroke-width="1.6" stroke-linecap="round"/></svg>
       Julien Coaching
     </a>
     <nav class="liens" id="liens" aria-label="Navigation principale" data-ouvert="false">
-      <a href="#accompagnements">Accompagnements</a>
-      <a href="#methode">La méthode</a>
-      <a href="#profil">Mon profil</a>
-      <a href="#tarifs">Tarifs</a>
+      <a href="index.html#accompagnements">Accompagnements</a>
+      <a href="index.html#methode">La méthode</a>
+      <a href="index.html#profil">Mon profil</a>
+      <a href="tarifs.html">Tarifs</a>
     </nav>
     <a class="bouton-haut" href="rdv-booking.html">Réserver</a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="liens">Menu</button>
@@ -175,12 +176,12 @@
       <p class="etiquette">Formules</p>
       <h2 id="liste-t" style="margin-bottom:48px">Choisir une formule</h2>
       <ul class="prix-liste">
-        <li><div><h3>Séance découverte</h3><p>Une heure, pour faire connaissance et voir si l'accompagnement vous convient. Sans engagement.</p></div><p class="montant">Offerte</p></li>
-        <li><div><h3>Séance à l'unité</h3><p>Une séance d'une heure, en présentiel ou en visio.</p></div><p class="montant">75 €<small>par séance</small></p></li>
-        <li><div><h3>Forfait démarrage</h3><p>Un cycle de 3 séances. Soit environ 65 € par séance. Hors séance découverte.</p></div><p class="montant">195 €<small>cycle de 3 séances</small></p></li>
-        <li><div><h3>Programme Sérénité</h3><p>Un cycle de 2 à 8 séances, selon votre besoin. Soit environ 62 € par séance pour 8 séances. Hors séance découverte.</p></div><p class="montant">495 €<small>cycle de 2 à 8 séances</small></p></li>
-        <li><div><h3>Club des Hérissons</h3><p>Une formule mensuelle.</p></div><p class="montant">20 €<small>par mois</small></p></li>
-        <li><div><h3>Entreprises</h3><p>Accompagnements d'équipe, de manager ou de dirigeant. Le format et le tarif sont établis sur devis, après un premier échange.</p></div><p class="montant">Sur devis</p></li>
+        <li><div><h3>Séance découverte</h3><p>Une heure, pour faire connaissance et voir si l'accompagnement vous convient. Sans engagement.</p></div><a class="bouton-petit" href="rdv-booking.html">Réserver</a><p class="montant">Offerte</p></li>
+        <li><div><h3>Séance à l'unité</h3><p>Une séance d'une heure, en présentiel ou en visio.</p></div><a class="bouton-petit" href="rdv-booking.html">Réserver</a><p class="montant">75 €<small>par séance</small></p></li>
+        <li><div><h3>Forfait démarrage</h3><p>Un cycle de 3 séances. Soit environ 65 € par séance. Hors séance découverte.</p></div><a class="bouton-petit" href="rdv-booking.html">Réserver</a><p class="montant">195 €<small>cycle de 3 séances</small></p></li>
+        <li><div><h3>Programme Sérénité</h3><p>Un cycle de 2 à 8 séances, selon votre besoin. Soit environ 62 € par séance pour 8 séances. Hors séance découverte.</p></div><a class="bouton-petit" href="rdv-booking.html">Réserver</a><p class="montant">495 €<small>cycle de 2 à 8 séances</small></p></li>
+        <li><div><h3>Club des Hérissons</h3><p>Une formule mensuelle.</p></div><a class="bouton-petit" href="rdv-booking.html">Réserver</a><p class="montant">20 €<small>par mois</small></p></li>
+        <li><div><h3>Entreprises</h3><p>Accompagnements d'équipe, de manager ou de dirigeant. Le format et le tarif sont établis sur devis, après un premier échange.</p></div><a class="bouton-petit" href="rdv-booking.html">Réserver</a><p class="montant">Sur devis</p></li>
       </ul>
       <p style="margin-top:36px;font-size:17px">À préciser avant mise en ligne : durée de validité d'un cycle, et report des séances non utilisées.</p>
     </div>
