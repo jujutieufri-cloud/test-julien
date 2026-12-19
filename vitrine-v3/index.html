@@ -139,6 +139,11 @@
   .voir{display:inline-flex;align-items:center;gap:10px;min-height:48px;color:var(--c);font-weight:700;border-bottom:2px solid var(--c);padding-bottom:2px}
   .voir:hover{opacity:.75}
   @media (max-width:800px){.quatre{grid-template-columns:1fr}}
+  .hero .wrap{grid-template-columns:1fr}
+
+  /* Bannières illustrées (une par page) */
+  .banniere-sec{padding:0 0 64px}
+  .banniere{display:block;width:100%;height:auto;border-radius:2px}
 </style>
 </head>
 <body>
@@ -171,17 +176,14 @@
         <a class="action" href="rdv-booking.html">Réserver ma séance offerte <span aria-hidden="true">→</span></a>
         <p class="precision">Une heure, sans engagement. Dans l'Oise, à Roissy ou en visio.</p>
       </div>
-      <svg class="dessin" viewBox="0 0 300 440" role="img" aria-label="Un cerf-volant léger, attaché par un fil rouge qui écrit Julien Coaching">
-        <path d="M150 30 L222 110 L150 190 L78 110 Z" fill="#FFFFFF" stroke="#5E7A6A" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M150 30 L78 110 L150 110 Z" fill="#EEF4F0"/>
-        <path d="M150 30 L150 190 M78 110 L222 110" fill="none" stroke="#5E7A6A" stroke-width="1.2" stroke-opacity=".55"/>
-        <path d="M78 110 C64 118 58 130 50 146" fill="none" stroke="#B42318" stroke-width="3" stroke-linecap="round"/>
-        <path d="M222 110 C236 118 242 130 250 146" fill="none" stroke="#B42318" stroke-width="3" stroke-linecap="round"/>
-        <path id="fil" d="M150 190 C205 232 70 268 150 312 S236 362 150 412" fill="none" stroke="#B42318" stroke-width="2.2" stroke-linecap="round"/>
-        <text font-family="Atkinson Hyperlegible, Verdana, sans-serif" font-size="17" font-weight="700" fill="#B42318" letter-spacing="1.2" stroke="#FAF9F6" stroke-width="5" paint-order="stroke"><textPath href="#fil" startOffset="6%">Julien Coaching</textPath></text>
-      </svg>
+          </div>
+  </section>
+  <section class="banniere-sec" aria-label="Bannière">
+    <div class="wrap">
+      <img class="banniere" src="img/banner-julien.webp" alt="Un cerf-volant aux couleurs vives, attaché par un fil rouge qui écrit Julien coaching." width="1600" height="533" decoding="async">
     </div>
   </section>
+
 
   <section id="accompagnements" class="separe" aria-labelledby="acc-titre">
     <div class="wrap">
