@@ -142,7 +142,10 @@
   .prix-liste .montant small{display:block;font-family:var(--texte);font-size:16px;letter-spacing:0;color:var(--encre-2);margin-top:6px}
   @media (max-width:700px){.prix-liste li{grid-template-columns:1fr} .prix-liste .montant{text-align:left}}
   .bouton-petit{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;color:var(--accent);font-weight:700;border-bottom:2px solid var(--accent);padding-bottom:2px}
-  .logo-banniere{height:58px;width:auto;display:block;border-radius:6px}
+  .haut .wrap{min-height:124px}
+  .logo{align-self:stretch;display:flex;align-items:center}
+  .logo-banniere{height:112px;width:auto;display:block;border-radius:0}
+  @media (max-width:980px){.haut .wrap{min-height:96px}.logo-banniere{height:88px}}
   .logo{justify-self:start}
 </style>
 </head>

@@ -147,7 +147,10 @@
   .deux{display:grid;grid-template-columns:5fr 7fr;gap:clamp(40px,7vw,120px);align-items:center}
   .deux p{font-size:19px}
   @media (max-width:980px){.deux{grid-template-columns:1fr}}
-  .logo-banniere{height:58px;width:auto;display:block;border-radius:6px}
+  .haut .wrap{min-height:124px}
+  .logo{align-self:stretch;display:flex;align-items:center}
+  .logo-banniere{height:112px;width:auto;display:block;border-radius:0}
+  @media (max-width:980px){.haut .wrap{min-height:96px}.logo-banniere{height:88px}}
   .logo{justify-self:start}
 </style>
 </head>
