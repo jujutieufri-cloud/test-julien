@@ -132,6 +132,13 @@
     .final{padding:96px 0}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  .quatre{display:grid;grid-template-columns:1fr 1fr;gap:56px 64px}
+  .quart{border-top:4px solid var(--c);padding-top:30px}
+  .quart h3{margin-bottom:14px}
+  .quart p{margin-bottom:22px}
+  .voir{display:inline-flex;align-items:center;gap:10px;min-height:48px;color:var(--c);font-weight:700;border-bottom:2px solid var(--c);padding-bottom:2px}
+  .voir:hover{opacity:.75}
+  @media (max-width:800px){.quatre{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -179,14 +186,29 @@
   <section id="accompagnements" class="separe" aria-labelledby="acc-titre">
     <div class="wrap">
       <p class="etiquette">Accompagnements</p>
-      <h2 id="acc-titre">Cinq façons d'avancer</h2>
-      <ol class="liste">
-        <li><span class="num" aria-hidden="true">01</span><div><a href="coaching-de-vie.html"><h3>Coaching de vie</h3></a><p>Faire le point, retrouver du sens, franchir un cap.</p></div><span class="fleche" aria-hidden="true">→</span></li>
-        <li><span class="num" aria-hidden="true">02</span><div><a href="neuro.html"><h3>Coaching neuroatypique</h3></a><p>Avec un TDAH ou un HPI, s'appuyer sur ses particularités pour avancer.</p></div><span class="fleche" aria-hidden="true">→</span></li>
-        <li><span class="num" aria-hidden="true">03</span><div><a href="neuro.html"><h3>Coaching famille</h3></a><p>Mieux comprendre le TDAH ou le HPI, et soutenir chacun à la maison.</p><p class="petit">Le coaching ne remplace ni un suivi médical, ni psychologique, ni pédopsychiatrique.</p></div><span class="fleche" aria-hidden="true">→</span></li>
-        <li><span class="num" aria-hidden="true">04</span><div><a href="coaching-entreprise.html"><h3>Coaching professionnel et d'équipe</h3></a><p>Poser sa posture, renforcer la cohésion, traverser les tensions, accueillir un collaborateur en situation de handicap.</p></div><span class="fleche" aria-hidden="true">→</span></li>
-        <li><span class="num" aria-hidden="true">05</span><div><a href="../vitrine-v2/coaching-performance.html"><h3>Coaching performance</h3></a><p>Garder son énergie et tenir ses objectifs, en sport, aux examens ou aux concours.</p></div><span class="fleche" aria-hidden="true">→</span></li>
-      </ol>
+      <h2 id="acc-titre" style="margin-bottom:56px">Quatre façons d'avancer</h2>
+      <div class="quatre">
+        <article class="quart" style="--c:#166534">
+          <h3>Coaching de vie</h3>
+          <p>Faire le point, retrouver du sens et avancer à votre rythme.</p>
+          <a class="voir" href="coaching-de-vie.html">Découvrir la page <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="quart" style="--c:#A84E33">
+          <h3>Coaching neuroatypique</h3>
+          <p>Avec un TDAH ou un HPI, s'appuyer sur ses forces. Pour les adultes et leur famille.</p>
+          <a class="voir" href="neuro.html">Découvrir la page <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="quart" style="--c:#1E40AF">
+          <h3>Coaching professionnel et d'équipe</h3>
+          <p>Renforcer la cohésion, apaiser les tensions, construire une équipe solide.</p>
+          <a class="voir" href="coaching-entreprise.html">Découvrir la page <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="quart" style="--c:#9F1239">
+          <h3>Coaching performance</h3>
+          <p>Garder son énergie et tenir ses objectifs, en sport, aux examens ou aux concours.</p>
+          <a class="voir" href="coaching-performance.html">Découvrir la page <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -257,7 +279,7 @@
         <div><h3>Forfait démarrage</h3><p class="prix">195 €</p><p>Un cycle de 3 séances.</p></div>
         <div><h3>Programme Sérénité</h3><p class="prix">495 €</p><p>Un cycle de 2 à 8 séances.</p></div>
       </div>
-      <p style="margin-top:28px">Le Club des Hérissons est à 20 € par mois. <a class="lien" href="../vitrine-v2/tarifs.html" style="color:var(--accent);border-bottom:1px solid var(--accent)">Voir tous les tarifs</a></p>
+      <p style="margin-top:28px">Le Club des Hérissons est à 20 € par mois. <a class="lien" href="tarifs.html" style="color:var(--accent);border-bottom:1px solid var(--accent)">Voir tous les tarifs</a></p>
     </div>
   </section>
 
@@ -292,8 +314,8 @@
         <a href="coaching-de-vie.html">Coaching de vie</a>
         <a href="neuro.html">Neuroatypique</a>
         <a href="coaching-entreprise.html">Professionnel</a>
-        <a href="../vitrine-v2/coaching-performance.html">Performance</a>
-        <a href="../vitrine-v2/tarifs.html">Tarifs</a>
+        <a href="coaching-performance.html">Performance</a>
+        <a href="tarifs.html">Tarifs</a>
         <a href="../vitrine-v2/video.html">Vidéos</a>
       </nav>
     </div>
