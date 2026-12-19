@@ -148,7 +148,12 @@
   .illustration img{display:block;width:100%;height:auto;border-radius:2px}
   .icones{display:flex;flex-wrap:wrap;gap:32px;margin:40px 0}
   .icones figure{margin:0;display:grid;justify-items:start;gap:10px;font-size:18px}
-  .icones img{width:96px;height:auto}
+  .icones img{width:96px;height:96px;object-fit:cover;border-radius:2px}
+  .duo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(32px,5vw,80px);align-items:start}
+  .duo .photo{margin:0}
+  .duo .photo img{display:block;width:100%;max-width:340px;height:auto;border-radius:2px;margin-left:auto}
+  .duo .photo.large img{max-width:520px}
+  @media (max-width:800px){.duo{grid-template-columns:1fr}.duo .photo img{max-width:100%;margin:0}}
 </style>
 </head>
 <body>
@@ -182,18 +187,22 @@
     <div class="wrap">
       <p class="etiquette">Pour qui</p>
       <h2 id="Pour qui" style="margin-bottom:48px">Un accompagnement pour les enfants, les adultes et leur famille</h2>
-      <ul class="points" style="max-width:760px"><li>Les enfants avec un TDAH ou un HPI, accompagnés avec leur famille.</li>
+      <div class="duo">
+        <div><ul class="points" style="max-width:760px"><li>Les enfants avec un TDAH ou un HPI, accompagnés avec leur famille.</li>
          <li>Les adultes avec un TDAH ou un HPI, diagnostiqués ou en questionnement.</li><li>Les adultes en difficulté d'organisation, de temps, ou d'attention.</li><li>Les familles qui veulent mieux comprendre le fonctionnement de leur proche.</li></ul>
-      <div class="icones"><figure><img src="img/icone-enfants.webp" alt="Icône : enfants" width="120" height="120" loading="lazy"><figcaption>Enfants</figcaption></figure><figure><img src="img/icone-adultes.webp" alt="Icône : adultes" width="120" height="120" loading="lazy"><figcaption>Adultes</figcaption></figure><figure><img src="img/icone-familles.webp" alt="Icône : familles" width="120" height="120" loading="lazy"><figcaption>Familles</figcaption></figure></div>
-      <figure class="illustration"><img src="img/groupe-comprendre.webp" alt="Un groupe de personnes qui échangent autour d'une table." width="1200" height="800" loading="lazy" decoding="async"></figure>
+        <div class="icones"><figure><img src="img/icone-enfants.webp" alt="Icône : enfants" width="120" height="120" loading="lazy"><figcaption>Enfants</figcaption></figure><figure><img src="img/icone-adultes.webp" alt="Icône : adultes" width="120" height="120" loading="lazy"><figcaption>Adultes</figcaption></figure><figure><img src="img/icone-familles.webp" alt="Icône : familles" width="120" height="120" loading="lazy"><figcaption>Familles</figcaption></figure></div></div>
+        <figure class="photo"><img src="img/groupe-comprendre.webp" alt="Un groupe de personnes qui échangent autour d'une table." width="1200" height="800" loading="lazy" decoding="async"></figure>
+      </div>
     </div>
   </section>
   <section class="separe" aria-labelledby="Ce que nous travaillons">
     <div class="wrap">
       <p class="etiquette">Ce que nous travaillons</p>
       <h2 id="Ce que nous travaillons" style="margin-bottom:48px">Des repères concrets, pour avancer</h2>
-      <ul class="points" style="max-width:760px"><li>Mieux organiser son temps et ses tâches.</li><li>Mieux gérer ses émotions et ses réactions rapides.</li><li>Mieux se connaître, et reconnaître ses forces.</li><li>Retrouver de la confiance, et de l'autonomie au quotidien.</li></ul>
-      <figure class="illustration"><img src="img/defis-quotidiens-800.webp" alt="Des défis du quotidien, mis en image." width="800" height="533" loading="lazy" decoding="async"></figure>
+      <div class="duo">
+        <div><ul class="points" style="max-width:760px"><li>Mieux organiser son temps et ses tâches.</li><li>Mieux gérer ses émotions et ses réactions rapides.</li><li>Mieux se connaître, et reconnaître ses forces.</li><li>Retrouver de la confiance, et de l'autonomie au quotidien.</li></ul></div>
+        <figure class="photo large"><img src="img/defis-quotidiens-800.webp" alt="Des défis du quotidien, mis en image." width="800" height="533" loading="lazy" decoding="async"></figure>
+      </div>
     </div>
   </section>
   <section class="separe" aria-labelledby="Ma façon de faire">
