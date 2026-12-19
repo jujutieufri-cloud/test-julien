@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+<script>document.documentElement.className+=" js"</script>
+<link href="../vitrine/img/logo.png" rel="icon" type="image/png"/>
+<title>Julien Coaching — Qu'est-ce que le coaching familial ?</title>
+<meta content="Videos pour comprendre le coaching familial TDAH et decouvrir le parcours de votre coach, a regarder seul ou en famille avant votre premier rendez-vous." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+  :root{
+    --cream:#F7F2E7;
+    --cream2:#EFE7D4;
+    --brown:#4A4030;
+    --tan:#E4DAC0;
+    --tan-dark:#C9B896;
+    --accent:#6E5B43;
+    --muted:#5A5346;
+    --ink:#2E2A20;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+  body{background:var(--cream);color:var(--ink);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7}
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header{position:sticky;top:0;z-index:50;background:rgba(247,242,231,.94);backdrop-filter:blur(6px);border-bottom:1px solid #00000012}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;max-width:1040px;margin:0 auto}
+  .brand{font-family:'Playfair Display',serif;font-weight:700;font-size:19px;color:var(--brown);display:flex;align-items:center;gap:9px}
+  .brand img{height:50px;width:auto;display:block}
+  .navlinks{display:flex;gap:26px;font-size:14px;font-weight:600;color:var(--brown)}
+  @media(max-width:680px){
+    .navlinks{display:none}
+    nav{padding:14px 16px}
+    .cta-nav{padding:9px 14px;font-size:12.5px}
+    .brand{font-size:16px}
+  }
+  .navlinks a{text-decoration:none;padding:4px 2px;border-bottom:2px solid transparent}
+  .navlinks a:hover,.navlinks a.active{border-color:var(--accent)}
+  .cta-nav{background:var(--brown);color:#fff;padding:9px 18px;border-radius:8px;font-size:13.5px;font-weight:700;text-decoration:none}
+  .cta-nav:hover{background:var(--accent)}
+
+  #infoBanner{display:none;background:var(--accent);color:#fff;padding:10px 0;font-size:13.5px;font-weight:600;overflow:hidden;white-space:nowrap}
+
+  section{padding:64px 0}
+  h1,h2{font-family:'Playfair Display',serif;font-weight:700;line-height:1.15;color:var(--brown)}
+  h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:8px}
+  .subtitle{font-size:15px;font-weight:600;color:var(--accent);margin-bottom:20px}
+  .lead{font-size:15.5px;color:var(--muted);max-width:60ch}
+
+  .video-frame{
+    background:#000;border-radius:16px;overflow:hidden;margin-top:28px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.12);
+  }
+  video{width:100%;display:block;max-height:70vh;background:#000}
+
+  .btn-primary{background:var(--brown);color:#fff;padding:14px 26px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;display:inline-block;margin-top:26px}
+  .btn-primary:hover{background:var(--accent)}
+
+  .mentions{max-width:1040px;margin:0 auto;padding:22px 24px 0;border-top:1px solid #00000012;margin-top:24px;font-size:12.5px;color:#5A5346;line-height:1.6;text-align:left}
+  .mentions b{color:var(--muted)}
+  footer{padding:50px 24px 30px;text-align:center;color:var(--muted);font-size:13.5px}
+  footer .brand{margin-bottom:8px;justify-content:center;display:flex}
+
+  @keyframes marqueeScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  #infoBanner .mq-track{display:inline-block;white-space:nowrap;animation:marqueeScroll 16s linear infinite}
+  #infoBanner .mq-track span{padding:0 40px}
+
+  /* Julien vous parle : avatar à gauche + bulle douce */
+  .cg{display:flex;align-items:flex-end;gap:4px;max-width:640px;margin:26px 0 8px}
+  .cg-av{width:96px;height:auto;flex:none;border-radius:0;filter:drop-shadow(0 6px 10px rgba(40,30,15,.16))}
+  .cg-bulle{position:relative;background:#fff;border:1px solid rgba(40,30,15,.08);border-radius:18px 18px 18px 6px;padding:11px 16px 13px;box-shadow:0 6px 18px rgba(40,30,15,.08);margin-bottom:20px}
+  .cg-bulle::before{content:"";position:absolute;left:-7px;bottom:13px;width:13px;height:13px;background:#fff;border-left:1px solid rgba(40,30,15,.08);border-bottom:1px solid rgba(40,30,15,.08);transform:rotate(45deg);border-bottom-left-radius:3px}
+  .cg-nom{display:block;font-family:'Inter',sans-serif;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:2px}
+  .cg-bulle p{margin:0;font-family:'Inter',sans-serif;font-size:14.5px;line-height:1.55;color:#33302A}
+  @media(max-width:560px){.cg-av{width:78px}.cg-bulle{padding:10px 13px 12px}.cg-bulle p{font-size:14px}}
+
+  /* Navigation commune, menu mobile, lien d'évitement (guide UI/UX : accessibilité, cibles tactiles, navigation) */
+  html{scroll-padding-top:96px}
+  .skip{position:absolute;left:12px;top:-64px;background:#fff;color:#1B1B1B;padding:11px 16px;border-radius:8px;z-index:200;font:600 14px/1.2 'Inter',sans-serif;border:2px solid #1B1B1B;text-decoration:none}
+  .skip:focus{top:10px}
+  .menu-btn{display:none;width:44px;height:44px;border:1px solid rgba(0,0,0,.2);background:#fff;color:var(--menu-ink,#4A4030);border-radius:10px;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;flex:none}
+  .menu-ico,.menu-ico::before,.menu-ico::after{display:block;width:20px;height:2px;background:currentColor;border-radius:2px;position:relative}
+  .menu-ico::before,.menu-ico::after{content:"";position:absolute;left:0}
+  .menu-ico::before{top:-6px}.menu-ico::after{top:6px}
+  .menu-panel{position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid rgba(0,0,0,.12);box-shadow:0 14px 26px rgba(0,0,0,.10);padding:6px 20px 14px;z-index:60}
+  .menu-panel[hidden]{display:none}
+  .menu-panel ul{list-style:none;margin:0;padding:0;max-width:1040px;margin:0 auto}
+  .menu-panel a{display:flex;align-items:center;min-height:48px;padding:8px 4px;text-decoration:none;font:600 15px/1.3 'Inter',sans-serif;color:var(--menu-ink,#4A4030);border-bottom:1px solid rgba(0,0,0,.08)}
+  .menu-panel li:last-child a{border-bottom:0}
+  .menu-panel a[aria-current]{color:var(--menu-accent,#6E5B43);box-shadow:inset 3px 0 0 var(--menu-accent,#6E5B43);padding-left:12px}
+  .subnav{max-width:1040px;margin:0 auto;padding:6px 24px 0;display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font:500 13.5px/1.3 'Inter',sans-serif;color:var(--menu-ink,#4A4030)}
+  .subnav-t{font-weight:700;margin-right:2px}
+  .subnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--menu-ink,#4A4030);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(0,0,0,.25)}
+  .subnav a[aria-current]{font-weight:700;text-decoration-color:var(--menu-accent,#6E5B43)}
+  @media(max-width:900px){.js .menu-btn{display:inline-flex}.js .navlinks,.js .links .nav-p{display:none}}
+  @media(max-width:560px){.subnav{padding:4px 16px 0}}
+
+  /* Ajustements UI/UX : cibles tactiles, curseur, images */
+  img{height:auto}
+  label[for]{cursor:pointer}
+  .cta-nav{display:inline-flex;align-items:center;min-height:44px}
+
+  /* Harmonisation : même barre, même pied de page, même police sur toutes les pages */
+  .site-top{background:#FFFFFF;border-bottom:1px solid #E2E8F0;position:sticky;top:0;z-index:50}
+  .site-top .top-nav{display:flex;flex-wrap:nowrap;justify-content:center;gap:4px 14px;max-width:1100px;margin:0 auto;padding:10px 16px;font:600 14px/1.3 'Atkinson Hyperlegible',sans-serif;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+  .site-top .top-nav::-webkit-scrollbar{display:none}
+  .site-top .top-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#1E293B;text-decoration:none;border-bottom:2px solid transparent}
+  .site-top .top-nav a:hover{border-color:#1A2238}
+  .site-top .nav-logo{min-height:44px}.site-top .nav-logo img{height:44px;width:auto}
+  .site-top .top-cta{background:#1A2238;color:#FFFFFF!important;border-radius:10px;padding:0 14px}
+  .site-foot{background:#F9FAFB;border-top:1px solid #E2E8F0;padding:26px 0;font-size:15px;color:#1E293B;font-family:'Atkinson Hyperlegible',sans-serif;text-align:left}
+  .site-foot .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+  .site-foot p{margin:0 0 10px}.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#1A2238;font-weight:700}
+  .site-foot b,.site-foot p{color:#1E293B!important}
+  body{font-family:'Atkinson Hyperlegible','Inter',sans-serif}
+  h1,h2,h3{font-family:'Atkinson Hyperlegible',sans-serif}
+
+  /* Thème : fond crème, effets de couleur, cerf-volant */
+  :root{--theme:#A84E33;--theme-a:rgba(253,186,116,.22);--theme-b:rgba(253,186,116,.10)}
+  body{position:relative;background:radial-gradient(900px 520px at 92% 4%,var(--theme-a),transparent 62%),radial-gradient(760px 460px at 4% 96%,var(--theme-b),transparent 60%),#FBF6EC!important}
+  .cerf-deco{position:absolute;top:84px;left:3%;width:88px;pointer-events:none;z-index:1}
+  .cerf-svg{width:100%;height:auto;display:block}
+  .site-top{background:rgba(251,246,236,.96)!important;border-bottom:1px solid rgba(26,34,56,.08)!important}
+  .site-top-in{display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto;padding:8px 16px;position:relative;flex-wrap:nowrap}
+  .site-top .nav-logo{margin-right:auto}
+  .site-top .top-cta{margin-left:0;background:#1A2238;color:#FFFFFF!important;border-radius:10px;padding:0 16px;min-height:48px;display:inline-flex;align-items:center;text-align:center;line-height:1.2;font-size:15px;white-space:normal}
+  .menu-btn{width:48px;height:48px;border-radius:10px;border:1px solid #CBD5E1;background:#FFFFFF;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;flex:none}
+  .menu-btn .menu-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .menu-ico,.menu-ico::before,.menu-ico::after{display:block;width:20px;height:2px;background:#1A2238;border-radius:2px}
+  .menu-ico{position:relative}.menu-ico::before,.menu-ico::after{content:"";position:absolute;left:0}
+  .menu-ico::before{top:-6px}.menu-ico::after{top:6px}
+  .menu-site{position:absolute;top:calc(100% + 6px);right:16px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;box-shadow:0 12px 28px rgba(26,34,56,.14);padding:8px;min-width:260px;z-index:70}
+  .menu-site[hidden]{display:none}
+  .menu-site ul{list-style:none;margin:0;padding:0}
+  .menu-site a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:10px;color:#1E293B;text-decoration:none;font-weight:700}
+  .menu-site a:hover,.menu-site a:focus-visible{background:#F1F5F9}
+  .site-top .top-nav{display:none}
+  @media(max-width:560px){.site-top .top-cta{font-size:13px;padding:0 10px}.cerf-deco{width:44px;top:70px;left:2%}.site-top .nav-logo img{height:38px}}
+  .nav-logo .cerf-logo{height:56px;width:auto;display:block}
+
+  /* Cerfs-volants penchés vers la droite */
+  .cerf-logo,.kite-ico,.cerf-svg{transform:rotate(20deg);transform-origin:50% 50%;overflow:visible}
+  img[src*="cerf-volant"]{transform:rotate(20deg);transform-origin:50% 50%}
+
+  /* ===== Style de l'accueil appliqué aux pages ===== */
+  main > section:first-child{position:relative;overflow:hidden;background:radial-gradient(900px 420px at 92% 0%,var(--accent-bg,#EAF0EC) 0%,transparent 62%),radial-gradient(700px 380px at 0% 100%,#EFECE4 0%,transparent 60%)}
+  main > section:first-child::after{content:"";position:absolute;right:6%;top:50%;width:230px;height:460px;transform:translateY(-50%) rotate(20deg);background:var(--kite) no-repeat center/contain;pointer-events:none;opacity:.95}
+  main > section:nth-child(even):not([class]){background:var(--paper)}
+  main > section{padding:64px 0}
+  .card,article,.carte,.etape,.pilier,.type,.offer,.price-card,.posture,.ident-item,.card-tan,.faq-item,.col,.step,.tool,.note,.cg-bulle{background:#fff;border:1px solid var(--line);border-top:5px solid var(--accent,#C9CFC9);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);transition:transform .2s ease,box-shadow .2s ease}
+  .card:hover,article:hover,.carte:hover,.price-card:hover,.card-tan:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+  .grid,.cartes,.cards,.price-grid,.profils-cartes,.etapes,.portes,.pricing,[class$="-grid"],[class$="-cards"]{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  main ul:not(.menu){list-style:none;padding:0;display:grid;gap:8px;margin:12px 0}
+  main ul:not(.menu) li{position:relative;padding-left:22px;max-width:none}
+  main ul:not(.menu) li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--accent,var(--sage-2))}
+  main details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);margin-bottom:10px}
+  main summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;list-style:none}
+  main summary::-webkit-details-marker{display:none}
+  main summary::after{content:"+";margin-left:auto;font-size:22px;font-weight:600;color:var(--sage);padding-left:12px}
+  main details[open] summary::after{content:"–"}
+  main a.btn,main .btn,main a[class*="btn"],main .cta,main [class*="btn-"]{border-radius:12px;font-weight:700;min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:0 20px;text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
+  main a.btn:hover,main .btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(31,41,36,.16)}
+  main h2{margin-bottom:14px}
+  @media (max-width:800px){main > section:first-child::after{display:none}}
+
+  :root{--kite:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 200%22%3E%3Cpath d=%22M50 4 L8 48 L50 48 Z%22 fill=%22%23A84E33%22/%3E%3Cpath d=%22M50 4 L92 48 L50 48 Z%22 fill=%22%231E40AF%22/%3E%3Cpath d=%22M92 48 L50 126 L50 48 Z%22 fill=%22%239F1239%22/%3E%3Cpath d=%22M8 48 L50 126 L50 48 Z%22 fill=%22%23166534%22/%3E%3Cpath d=%22M50 4 L50 126 M8 48 L92 48%22 stroke=%22%231F2924%22 stroke-width=%221%22 stroke-opacity=%22.22%22/%3E%3Cpath d=%22M50 126 C52 160 40 178 46 198%22 fill=%22none%22 stroke=%22%231F2924%22 stroke-width=%221.2%22 stroke-linecap=%22round%22/%3E%3C/svg%3E");--accent:#455D4F;--accent-ink:#455D4F;--accent-bg:#EAF0EC}
+  main h2,main h3{color:var(--ink)}
+  main h3{position:relative}
+
+  /* Bloc d'introduction : fond clair, texte foncé (lisibilité) */
+  main > section.hero{background:radial-gradient(900px 420px at 92% 0%,#EFECE4 0%,transparent 62%),radial-gradient(700px 380px at 0% 100%,#F9F7F2 0%,transparent 60%),#F9F7F2!important;color:var(--ink)!important}
+  main > section.hero h1,main > section.hero h2,main > section.hero h3,main > section.hero h4,main > section.hero span,main > section.hero div,main > section.hero li,main > section.hero p{color:var(--ink)!important}
+  main > section.hero p{color:var(--ink-2)!important}
+  main > section.hero .eyebrow,main > section.hero .kicker,main > section.hero .subtitle{color:var(--accent-ink,var(--terra))!important}
+
+  /* Menu déroulant de l'en-tête (classe propre, indépendante des anciennes pages) */
+  .site-head .menu-panel{position:absolute;top:100%;right:22px;left:auto;width:auto;min-width:280px;max-width:calc(100vw - 28px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-hover);padding:8px;z-index:70;display:block;margin:0}
+  .site-head .menu-panel[hidden]{display:none!important}
+  .site-head .menu-panel ul{list-style:none;margin:0;padding:0}
+  .site-head .menu-panel a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;background:transparent;border:0}
+  .site-head .menu-panel a:hover,.site-head .menu-panel a:focus-visible{background:var(--sage-lt)}
+  .site-head .menu-panel hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="site.css" rel="stylesheet"/>
+<style>
+  :root{--fond:#FAF9F6;--encre:#1F2421;--encre-2:#4A524D;--accent:#4E6B5C;--ligne:rgba(31,36,33,.12);--rouge:#B42318;
+    --serif:'Fraunces',Georgia,serif;--texte:'Atkinson Hyperlegible',Verdana,system-ui,sans-serif;--marge:clamp(20px,5vw,64px)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:96px}
+  body{background:var(--fond);color:var(--encre);font-family:var(--texte);font-size:19px;line-height:1.7;letter-spacing:.01em}
+  img{display:block;max-width:100%;height:auto}
+  a{color:inherit;text-decoration:none;transition:color .25s ease,border-color .25s ease,opacity .25s ease}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
+  .skip{position:absolute;left:12px;top:-60px;background:var(--fond);padding:10px 14px;z-index:99}
+  .skip:focus{top:12px}
+  h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;line-height:1.12;text-wrap:balance}
+  h1{font-size:clamp(44px,6.4vw,92px)}
+  h2{font-size:clamp(36px,4.6vw,64px)}
+  h3{font-size:clamp(24px,2.4vw,30px);letter-spacing:-.01em;line-height:1.2}
+  p{max-width:60ch;color:var(--encre-2);margin-bottom:1.1em}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 var(--marge)}
+  section{padding:104px 0}
+  .separe{border-top:1px solid var(--ligne)}
+  .etiquette{font-size:15px;letter-spacing:.05em;text-transform:uppercase;color:var(--encre-2);margin-bottom:26px}
+
+  /* Navigation : logo à gauche, 4 liens au centre, 1 bouton à droite */
+  .haut{position:sticky;top:0;z-index:50;background:var(--fond)}
+  .haut .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:84px;border-bottom:1px solid var(--ligne)}
+  .logo{display:inline-flex;align-items:center;gap:12px;font-family:var(--serif);font-size:22px;letter-spacing:-.01em;justify-self:start}
+  .logo svg{width:26px;height:auto}
+  .liens{display:flex;gap:40px;font-size:18px}
+  .liens a{padding:8px 0;border-bottom:1px solid transparent}
+  .liens a:hover{color:var(--accent);border-color:var(--accent)}
+  .bouton-haut{justify-self:end;font-size:18px;color:var(--accent);padding:10px 0;border-bottom:1px solid var(--accent)}
+  .bouton-haut:hover{opacity:.7}
+  .menu{display:none;justify-self:end;background:none;border:0;font:inherit;font-size:18px;color:var(--encre);padding:10px 0;cursor:pointer}
+
+  /* Accueil */
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(40px,6vw,96px);align-items:center}
+  .hero .accroche{font-size:22px;max-width:40ch;margin:34px 0 46px}
+  .action{display:inline-flex;align-items:center;gap:12px;font-size:19px;color:#fff;background:var(--accent);padding:18px 30px;border-radius:2px}
+  .action:hover{opacity:.88}
+  .action span{transition:transform .25s ease}
+  .action:hover span{transform:translateX(4px)}
+  .precision{font-size:17px;color:var(--encre-2);margin-top:22px}
+  .dessin{width:100%;max-width:360px;margin:0 auto}
+
+  /* Accompagnements : liste éditoriale */
+  .liste{list-style:none;margin-top:64px;border-top:1px solid var(--ligne)}
+  .liste li{display:grid;grid-template-columns:110px 1fr 40px;align-items:center;gap:24px;padding:40px 0;border-bottom:1px solid var(--ligne)}
+  .liste .num{font-family:var(--serif);font-size:clamp(40px,4.6vw,60px);color:#6B716C;letter-spacing:-.02em;line-height:1}
+  .liste p{margin:10px 0 0;max-width:56ch}
+  .liste .petit{font-size:17px;margin-top:8px}
+  .liste .fleche{font-size:28px;color:var(--accent);opacity:0;transform:translateX(-8px);transition:opacity .25s ease,transform .25s ease;text-align:right}
+  .liste li:hover h3{color:var(--accent)}
+  .liste li:hover .fleche{opacity:1;transform:translateX(0)}
+
+  /* Méthode */
+  .methode{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:end;margin-bottom:72px}
+  .methode p{font-size:21px;margin:0;max-width:40ch}
+  .etapes{display:grid;grid-template-columns:repeat(3,1fr);list-style:none}
+  .etapes li{padding:36px 36px 0 0;border-top:1px solid var(--ligne);margin-right:36px}
+  .etapes li:last-child{margin-right:0}
+  .etapes .n{font-family:var(--serif);font-size:20px;color:var(--accent);display:block;margin-bottom:22px}
+  .etapes p{margin:12px 0 0}
+
+  /* Coaching d'équipe */
+  .equipe{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+  .equipe ul{list-style:none;border-top:1px solid var(--ligne)}
+  .equipe li{padding:18px 0;border-bottom:1px solid var(--ligne);color:var(--encre-2)}
+  .equipe li b{color:var(--encre)}
+
+  /* Profil */
+  .profil{display:grid;grid-template-columns:5fr 7fr;gap:clamp(40px,7vw,120px);align-items:center}
+  .profil img{width:100%;max-width:440px;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
+  .profil h2{margin-bottom:34px}
+  .profil .lien{display:inline-block;margin-top:24px;color:var(--accent);border-bottom:1px solid var(--accent);padding-bottom:2px}
+  .profil .lien:hover{opacity:.7}
+  .points{list-style:none;margin:30px 0 0;border-top:1px solid var(--ligne)}
+  .points li{padding:16px 0;border-bottom:1px solid var(--ligne);color:var(--encre-2)}
+  .points b{font-weight:700;color:var(--encre)}
+
+  /* Tarifs */
+  .tarifs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ligne)}
+  .tarifs div{padding:34px 28px 0 0;margin-right:28px;border-right:0}
+  .tarifs div:last-child{margin-right:0}
+  .tarifs .prix{font-family:var(--serif);font-size:clamp(34px,3.6vw,46px);letter-spacing:-.02em;line-height:1;margin:14px 0 10px}
+  .tarifs p{margin:0;font-size:17px}
+  .tarifs .lien{display:inline-block;margin-top:34px;color:var(--accent);border-bottom:1px solid var(--accent);padding-bottom:2px}
+
+  /* Questions */
+  .questions{max-width:840px}
+  details{border-top:1px solid var(--ligne);padding:26px 0}
+  details:last-child{border-bottom:1px solid var(--ligne)}
+  summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;font-family:var(--serif);font-size:clamp(22px,2.2vw,27px);letter-spacing:-.01em}
+  summary::-webkit-details-marker{display:none}
+  summary:hover{color:var(--accent)}
+  summary::after{content:"+";font-family:var(--texte);font-size:26px;color:var(--accent)}
+  details[open] summary::after{content:"–"}
+  details p{margin:16px 0 0}
+
+  /* Appel final */
+  .final{padding:136px 0}
+  .final h2{max-width:14ch;margin-bottom:36px}
+  .final p{font-size:21px;margin-bottom:46px}
+
+  /* Pied de page */
+  .pied{border-top:1px solid var(--ligne);padding:56px 0 64px;font-size:16px;color:var(--encre-2)}
+  .pied .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+  .pied p{margin:0 0 10px;max-width:none;font-size:16px}
+  .pied nav a{display:inline-block;margin:0 22px 12px 0;color:var(--encre)}
+  .pied nav a:hover{color:var(--accent)}
+
+  @media (max-width:980px){
+    .haut .wrap{grid-template-columns:1fr auto}
+    .liens{display:none;position:absolute;top:84px;left:0;right:0;flex-direction:column;gap:0;background:var(--fond);padding:8px var(--marge) 20px;border-bottom:1px solid var(--ligne)}
+    .liens[data-ouvert="true"]{display:flex}
+    .liens a{padding:16px 0;border-bottom:1px solid var(--ligne)}
+    .menu{display:inline-block}
+    .bouton-haut{display:none}
+    .hero .wrap,.methode,.equipe,.profil,.pied .wrap{grid-template-columns:1fr}
+    .etapes,.tarifs{grid-template-columns:1fr}
+    .etapes li,.tarifs div{margin-right:0;padding-right:0}
+    .liste li{grid-template-columns:64px 1fr}
+    .liste .fleche{display:none}
+    section{padding:76px 0}
+    .final{padding:96px 0}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  .quatre{display:grid;grid-template-columns:1fr 1fr;gap:56px 64px}
+  .quart{border-top:4px solid var(--c);padding-top:30px}
+  .quart h3{margin-bottom:14px}
+  .quart p{margin-bottom:22px}
+  .voir{display:inline-flex;align-items:center;gap:10px;min-height:48px;color:var(--c);font-weight:700;border-bottom:2px solid var(--c);padding-bottom:2px}
+  .voir:hover{opacity:.75}
+  @media (max-width:800px){.quatre{grid-template-columns:1fr}}
+
+  :root{--accent:#4E6B5C}
+  .etiquette{color:var(--accent)}
+  .haut a,.haut .logo,.pied a{color:var(--encre)!important}
+  @media (max-width:980px){.haut .liens{display:none!important}.haut .liens[data-ouvert="true"]{display:flex!important;flex-direction:column}}
+  .liens a{background:transparent!important}
+  @media (max-width:700px){main *{min-width:0!important;max-width:100%!important;box-sizing:border-box}main [style*="grid"],main [style*="flex"]{grid-template-columns:1fr!important;flex-wrap:wrap!important}}
+</style>
+</head>
+<body class="falc"><header class="haut">
+  <div class="wrap">
+    <a class="logo" href="#accueil" aria-label="Julien Coaching, haut de page">
+      <svg viewBox="0 0 40 80" aria-hidden="true" focusable="false"><path d="M20 2 L38 20 L20 50 L2 20 Z" fill="none" stroke="#4E6B5C" stroke-width="2" stroke-linejoin="round"/><path d="M2 20 C-2 28 2 34 -1 40" fill="none" stroke="#B42318" stroke-width="1.6"/><path d="M20 50 C22 62 14 70 18 78" fill="none" stroke="#B42318" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Julien Coaching
+    </a>
+    <nav class="liens" id="liens" aria-label="Navigation principale" data-ouvert="false">
+      <a href="#accompagnements">Accompagnements</a>
+      <a href="#methode">La méthode</a>
+      <a href="#profil">Mon profil</a>
+      <a href="#tarifs">Tarifs</a>
+    </nav>
+    <a class="bouton-haut" href="rdv-booking.html">Réserver</a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="liens">Menu</button>
+  </div>
+</header>
+<main id="contenu" tabindex="-1"><section class="hero"><div class="wrap"><div><p class="eyebrow">Vidéo</p><h1>Qu'est-ce que le coaching familial</h1>
+<div class="wrap">
+<p class="lead" style="margin-top:10px">Quelques minutes pour comprendre l'approche et voir si elle vous parle.</p>
+<div class="video-frame">
+<video controls="" playsinline="" poster="" preload="metadata">
+<source src="../vitrine/video/coaching-familial.mp4" type="video/mp4"/>
+        Votre navigateur ne prend pas en charge la lecture vidéo.
+      </video>
+</div>
+<div class="subtitle" style="margin-top:56px">Vidéo</div>
+<h2>Voici le parcours de votre coach</h2>
+<p class="lead" style="margin-top:10px">Pour mieux me connaître avant notre première séance.</p>
+<div class="video-frame">
+<video controls="" playsinline="" poster="" preload="metadata">
+<source src="../vitrine/video/parcours-coach.mp4" type="video/mp4"/>
+        Votre navigateur ne prend pas en charge la lecture vidéo.
+      </video>
+</div>
+<div class="subtitle" style="margin-top:56px">Vidéo</div>
+<h2>Expliquer à mon enfant le coaching pour préparer son rendez-vous</h2>
+<p class="lead" style="margin-top:10px">Une vidéo à regarder ensemble avant la première séance.</p>
+<div class="video-frame">
+<video controls="" playsinline="" poster="" preload="metadata">
+<source src="../vitrine/video/expliquer-enfant.mp4" type="video/mp4"/>
+        Votre navigateur ne prend pas en charge la lecture vidéo.
+      </video>
+</div>
+<a class="btn-primary" href="rdv-booking.html">Réserver ma séance découverte gratuite</a>
+</div>
+</div><figure aria-hidden="true" class="hero-art"><svg aria-hidden="true" focusable="false" style="width:52%;height:auto;transform:rotate(20deg);overflow:visible" viewbox="0 0 100 200"><path d="M50 4 L92 48 L50 126 L8 48 Z" fill="#455D4F"></path><path d="M50 4 L50 126 M8 48 L92 48" stroke="#1F2924" stroke-opacity=".22" stroke-width="1"></path><path d="M50 126 C52 160 40 178 46 198" fill="none" stroke="#1F2924" stroke-linecap="round" stroke-width="1.4"></path></svg></figure></div></section><section class="block"><div class="wrap"><div class="final"><h2>Prêt(e) à avancer à votre rythme ?</h2><p>Réservez votre séance découverte offerte, d'une heure, sans engagement.</p><div class="hero-ctas"><a class="btn btn-primary" href="rdv-booking.html">Réserver ma séance offerte</a><a class="btn btn-line" href="tarifs.html">Voir les tarifs</a></div></div></div></section></main>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDMV0s1MPRzjswK_WFKO7VrV3rxl0p4xdM",
+  authDomain: "la-clairiere-3e804.firebaseapp.com",
+  projectId: "la-clairiere-3e804",
+  storageBucket: "la-clairiere-3e804.firebasestorage.app",
+  messagingSenderId: "674974632077",
+  appId: "1:674974632077:web:ffdc647c053c944fb6bac4"
+};
+try { firebase.initializeApp(firebaseConfig); } catch(e) { console.error("firebase init:", e); }
+firebase.auth().signInAnonymously().then(() => {
+  firebase.firestore().collection("settings").doc("coach").onSnapshot(snap => {
+    if (!snap.exists) return;
+    const s = snap.data();
+    const banner = document.getElementById("infoBanner");
+    if (s.messageInfo && s.messageInfo.actif && s.messageInfo.texte) {
+      banner.innerHTML = '<span class="mq-track"><span>🦔 ' + s.messageInfo.texte + '</span><span>🦔 ' + s.messageInfo.texte + '</span></span>';
+      banner.style.display = "block";
+    } else if (banner) banner.style.display = "none";
+  }, e => console.error("lecture settings:", e));
+}).catch(e => console.error("auth anonyme:", e));
+</script>
+<footer class="pied">
+  <div class="wrap">
+    <div>
+      <nav aria-label="Pied de page">
+        <a href="coaching-de-vie.html">Coaching de vie</a>
+        <a href="neuro.html">Neuroatypique</a>
+        <a href="coaching-entreprise.html">Professionnel</a>
+        <a href="coaching-performance.html">Performance</a>
+        <a href="tarifs.html">Tarifs</a>
+        <a href="video.html">Vidéos</a>
+      </nav>
+    </div>
+    <div>
+      <p>Julien Tieufri · Coach · Oise, Roissy et environs, ou visioconférence.</p>
+      <p>Mentions légales : à compléter avant mise en ligne.</p>
+      <p>Le coaching ne remplace ni un diagnostic, ni un traitement, ni un suivi médical, psychologique ou psychiatrique.</p>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  var menu=document.querySelector('.menu'), liens=document.getElementById('liens');
+  menu.addEventListener('click',function(){
+    var ouvert=liens.getAttribute('data-ouvert')!=='true';
+    liens.setAttribute('data-ouvert',String(ouvert)); menu.setAttribute('aria-expanded',String(ouvert));
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&liens.getAttribute('data-ouvert')==='true'){
+      liens.setAttribute('data-ouvert','false'); menu.setAttribute('aria-expanded','false'); menu.focus();
+    }
+  });
+})();
+</script>
+</body>
+</html>

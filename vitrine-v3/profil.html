@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon profil · Julien Coaching</title>
+<meta name="description" content="Julien Tieufri, coach. Vingt ans dans l'exploitation technique du cinéma, un TDAH et un HPI, un parcours sportif. Formation de coach en cours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet">
+<style>
+  :root{--fond:#FAF9F6;--encre:#1F2421;--encre-2:#4A524D;--accent:#4E6B5C;--ligne:rgba(31,36,33,.12);--rouge:#B42318;
+    --serif:'Fraunces',Georgia,serif;--texte:'Atkinson Hyperlegible',Verdana,system-ui,sans-serif;--marge:clamp(20px,5vw,64px)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:96px}
+  body{background:var(--fond);color:var(--encre);font-family:var(--texte);font-size:19px;line-height:1.7;letter-spacing:.01em}
+  img{display:block;max-width:100%;height:auto}
+  a{color:inherit;text-decoration:none;transition:color .25s ease,border-color .25s ease,opacity .25s ease}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
+  .skip{position:absolute;left:12px;top:-60px;background:var(--fond);padding:10px 14px;z-index:99}
+  .skip:focus{top:12px}
+  h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;line-height:1.12;text-wrap:balance}
+  h1{font-size:clamp(44px,6.4vw,92px)}
+  h2{font-size:clamp(36px,4.6vw,64px)}
+  h3{font-size:clamp(24px,2.4vw,30px);letter-spacing:-.01em;line-height:1.2}
+  p{max-width:60ch;color:var(--encre-2);margin-bottom:1.1em}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 var(--marge)}
+  section{padding:104px 0}
+  .separe{border-top:1px solid var(--ligne)}
+  .etiquette{font-size:15px;letter-spacing:.05em;text-transform:uppercase;color:var(--encre-2);margin-bottom:26px}
+
+  /* Navigation : logo à gauche, 4 liens au centre, 1 bouton à droite */
+  .haut{position:sticky;top:0;z-index:50;background:var(--fond)}
+  .haut .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:84px;border-bottom:1px solid var(--ligne)}
+  .logo{display:inline-flex;align-items:center;gap:12px;font-family:var(--serif);font-size:22px;letter-spacing:-.01em;justify-self:start}
+  .logo svg{width:26px;height:auto}
+  .liens{display:flex;gap:40px;font-size:18px}
+  .liens a{padding:8px 0;border-bottom:1px solid transparent}
+  .liens a:hover{color:var(--accent);border-color:var(--accent)}
+  .bouton-haut{justify-self:end;font-size:18px;color:var(--accent);padding:10px 0;border-bottom:1px solid var(--accent)}
+  .bouton-haut:hover{opacity:.7}
+  .menu{display:none;justify-self:end;background:none;border:0;font:inherit;font-size:18px;color:var(--encre);padding:10px 0;cursor:pointer}
+
+  /* Accueil */
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(40px,6vw,96px);align-items:center}
+  .hero .accroche{font-size:22px;max-width:40ch;margin:34px 0 46px}
+  .action{display:inline-flex;align-items:center;gap:12px;font-size:19px;color:#fff;background:var(--accent);padding:18px 30px;border-radius:2px}
+  .action:hover{opacity:.88}
+  .action span{transition:transform .25s ease}
+  .action:hover span{transform:translateX(4px)}
+  .precision{font-size:17px;color:var(--encre-2);margin-top:22px}
+  .dessin{width:100%;max-width:360px;margin:0 auto}
+
+  /* Accompagnements : liste éditoriale */
+  .liste{list-style:none;margin-top:64px;border-top:1px solid var(--ligne)}
+  .liste li{display:grid;grid-template-columns:110px 1fr 40px;align-items:center;gap:24px;padding:40px 0;border-bottom:1px solid var(--ligne)}
+  .liste .num{font-family:var(--serif);font-size:clamp(40px,4.6vw,60px);color:#6B716C;letter-spacing:-.02em;line-height:1}
+  .liste p{margin:10px 0 0;max-width:56ch}
+  .liste .petit{font-size:17px;margin-top:8px}
+  .liste .fleche{font-size:28px;color:var(--accent);opacity:0;transform:translateX(-8px);transition:opacity .25s ease,transform .25s ease;text-align:right}
+  .liste li:hover h3{color:var(--accent)}
+  .liste li:hover .fleche{opacity:1;transform:translateX(0)}
+
+  /* Méthode */
+  .methode{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:end;margin-bottom:72px}
+  .methode p{font-size:21px;margin:0;max-width:40ch}
+  .etapes{display:grid;grid-template-columns:repeat(3,1fr);list-style:none}
+  .etapes li{padding:36px 36px 0 0;border-top:1px solid var(--ligne);margin-right:36px}
+  .etapes li:last-child{margin-right:0}
+  .etapes .n{font-family:var(--serif);font-size:20px;color:var(--accent);display:block;margin-bottom:22px}
+  .etapes p{margin:12px 0 0}
+
+  /* Coaching d'équipe */
+  .equipe{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+  .equipe ul{list-style:none;border-top:1px solid var(--ligne)}
+  .equipe li{padding:18px 0;border-bottom:1px solid var(--ligne);color:var(--encre-2)}
+  .equipe li b{color:var(--encre)}
+
+  /* Profil */
+  .profil{display:grid;grid-template-columns:5fr 7fr;gap:clamp(40px,7vw,120px);align-items:center}
+  .profil img{width:100%;max-width:440px;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
+  .profil h2{margin-bottom:34px}
+  .profil .lien{display:inline-block;margin-top:24px;color:var(--accent);border-bottom:1px solid var(--accent);padding-bottom:2px}
+  .profil .lien:hover{opacity:.7}
+  .points{list-style:none;margin:30px 0 0;border-top:1px solid var(--ligne)}
+  .points li{padding:16px 0;border-bottom:1px solid var(--ligne);color:var(--encre-2)}
+  .points b{font-weight:700;color:var(--encre)}
+
+  /* Tarifs */
+  .tarifs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ligne)}
+  .tarifs div{padding:34px 28px 0 0;margin-right:28px;border-right:0}
+  .tarifs div:last-child{margin-right:0}
+  .tarifs .prix{font-family:var(--serif);font-size:clamp(34px,3.6vw,46px);letter-spacing:-.02em;line-height:1;margin:14px 0 10px}
+  .tarifs p{margin:0;font-size:17px}
+  .tarifs .lien{display:inline-block;margin-top:34px;color:var(--accent);border-bottom:1px solid var(--accent);padding-bottom:2px}
+
+  /* Questions */
+  .questions{max-width:840px}
+  details{border-top:1px solid var(--ligne);padding:26px 0}
+  details:last-child{border-bottom:1px solid var(--ligne)}
+  summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;font-family:var(--serif);font-size:clamp(22px,2.2vw,27px);letter-spacing:-.01em}
+  summary::-webkit-details-marker{display:none}
+  summary:hover{color:var(--accent)}
+  summary::after{content:"+";font-family:var(--texte);font-size:26px;color:var(--accent)}
+  details[open] summary::after{content:"–"}
+  details p{margin:16px 0 0}
+
+  /* Appel final */
+  .final{padding:136px 0}
+  .final h2{max-width:14ch;margin-bottom:36px}
+  .final p{font-size:21px;margin-bottom:46px}
+
+  /* Pied de page */
+  .pied{border-top:1px solid var(--ligne);padding:56px 0 64px;font-size:16px;color:var(--encre-2)}
+  .pied .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+  .pied p{margin:0 0 10px;max-width:none;font-size:16px}
+  .pied nav a{display:inline-block;margin:0 22px 12px 0;color:var(--encre)}
+  .pied nav a:hover{color:var(--accent)}
+
+  @media (max-width:980px){
+    .haut .wrap{grid-template-columns:1fr auto}
+    .liens{display:none;position:absolute;top:84px;left:0;right:0;flex-direction:column;gap:0;background:var(--fond);padding:8px var(--marge) 20px;border-bottom:1px solid var(--ligne)}
+    .liens[data-ouvert="true"]{display:flex}
+    .liens a{padding:16px 0;border-bottom:1px solid var(--ligne)}
+    .menu{display:inline-block}
+    .bouton-haut{display:none}
+    .hero .wrap,.methode,.equipe,.profil,.pied .wrap{grid-template-columns:1fr}
+    .etapes,.tarifs{grid-template-columns:1fr}
+    .etapes li,.tarifs div{margin-right:0;padding-right:0}
+    .liste li{grid-template-columns:64px 1fr}
+    .liste .fleche{display:none}
+    section{padding:76px 0}
+    .final{padding:96px 0}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  .quatre{display:grid;grid-template-columns:1fr 1fr;gap:56px 64px}
+  .quart{border-top:4px solid var(--c);padding-top:30px}
+  .quart h3{margin-bottom:14px}
+  .quart p{margin-bottom:22px}
+  .voir{display:inline-flex;align-items:center;gap:10px;min-height:48px;color:var(--c);font-weight:700;border-bottom:2px solid var(--c);padding-bottom:2px}
+  .voir:hover{opacity:.75}
+  @media (max-width:800px){.quatre{grid-template-columns:1fr}}
+
+  :root{--accent:#4E6B5C}
+  .hero{border-top:6px solid var(--accent)}
+  .etiquette{color:var(--accent)}
+  .portrait{width:100%;max-width:440px;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
+  .deux{display:grid;grid-template-columns:5fr 7fr;gap:clamp(40px,7vw,120px);align-items:center}
+  .deux p{font-size:19px}
+  @media (max-width:980px){.deux{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="haut">
+  <div class="wrap">
+    <a class="logo" href="#accueil" aria-label="Julien Coaching, haut de page">
+      <svg viewBox="0 0 40 80" aria-hidden="true" focusable="false"><path d="M20 2 L38 20 L20 50 L2 20 Z" fill="none" stroke="#4E6B5C" stroke-width="2" stroke-linejoin="round"/><path d="M2 20 C-2 28 2 34 -1 40" fill="none" stroke="#B42318" stroke-width="1.6"/><path d="M20 50 C22 62 14 70 18 78" fill="none" stroke="#B42318" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Julien Coaching
+    </a>
+    <nav class="liens" id="liens" aria-label="Navigation principale" data-ouvert="false">
+      <a href="#accompagnements">Accompagnements</a>
+      <a href="#methode">La méthode</a>
+      <a href="#profil">Mon profil</a>
+      <a href="#tarifs">Tarifs</a>
+    </nav>
+    <a class="bouton-haut" href="rdv-booking.html">Réserver</a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="liens">Menu</button>
+  </div>
+</header>
+<main id="contenu" tabindex="-1">
+  <section class="hero" aria-labelledby="titre">
+    <div class="wrap">
+      <p class="etiquette">Mon profil</p>
+      <h1 id="titre">Julien Tieufri</h1>
+      <p class="accroche">Coach, et homme de terrain. Un parcours fait de rigueur, d'écoute et de persévérance.</p>
+      <a class="action" href="rdv-booking.html">Réserver ma séance offerte <span aria-hidden="true">→</span></a>
+      <p class="precision">Une heure, sans engagement. Dans l'Oise, à Roissy ou en visio.</p>
+    </div>
+  </section>
+  <section class="separe" aria-labelledby="histoire">
+    <div class="wrap deux">
+      <img class="portrait" src="../vitrine/img/portrait-benefices.webp" alt="Portrait de Julien Tieufri, coach" width="662" height="1024" decoding="async">
+      <div>
+        <p class="etiquette">Mon histoire</p>
+        <h2 id="histoire" style="margin-bottom:30px">Vingt ans de cinéma, puis le coaching</h2>
+        <p>Pendant vingt ans, j'ai travaillé dans l'exploitation technique du cinéma : la sécurité des personnes et des salles, la pellicule, puis le numérique. Ce métier m'a appris à rester calme, à anticiper, et à garder le sens de chaque séance.</p>
+        <p>Aujourd'hui, je me forme au métier de coach professionnel. Je travaille avec les particuliers, les familles, les équipes et les professionnels.</p>
+        <p>Je vis avec un TDAH et un HPI, diagnostiqués à l'âge adulte. Je sais de l'intérieur ce que demande un fonctionnement différent, et ce qu'il peut apporter.</p>
+      </div>
+    </div>
+  </section>
+  <section class="separe" aria-labelledby="sport">
+    <div class="wrap">
+      <p class="etiquette">Parcours sportif</p>
+      <h2 id="sport" style="margin-bottom:40px">Le sport, et l'équipe</h2>
+      <ul class="points" style="max-width:760px">
+        <li><b>Champion de France de basket fauteuil</b> avec l'équipe Nord-Pas-de-Calais Picardie.</li>
+        <li><b>Champion de France au Jeu de l'avenir</b> avec l'IEM de Rang-du-Fliers, où j'ai créé l'équipe : joueur, capitaine, puis coach.</li>
+      </ul>
+      <p style="margin-top:36px;font-style:italic">« Rien de ce qui vaut la peine d'être fait n'est facile. » — Theodore Roosevelt, 1910</p>
+    </div>
+  </section>
+  <section class="separe" aria-labelledby="guide">
+    <div class="wrap">
+      <p class="etiquette">Ce qui guide mon travail</p>
+      <h2 id="guide" style="margin-bottom:40px">Trois repères</h2>
+      <ol class="etapes">
+        <li><span class="n">01</span><h3>L'écoute</h3><p>Je vous écoute avant de proposer quoi que ce soit.</p></li>
+        <li><span class="n">02</span><h3>Le rythme</h3><p>Chacun avance à son rythme, et c'est le bon.</p></li>
+        <li><span class="n">03</span><h3>Le sens</h3><p>Nous cherchons ensemble ce qui compte vraiment pour vous.</p></li>
+      </ol>
+      <p style="margin-top:40px"><a href="coaching-de-vie.html" style="color:var(--accent);border-bottom:1px solid var(--accent)">Voir les accompagnements</a></p>
+    </div>
+  </section>
+</main>
+<footer class="pied">
+  <div class="wrap">
+    <div>
+      <nav aria-label="Pied de page">
+        <a href="coaching-de-vie.html">Coaching de vie</a>
+        <a href="neuro.html">Neuroatypique</a>
+        <a href="coaching-entreprise.html">Professionnel</a>
+        <a href="coaching-performance.html">Performance</a>
+        <a href="tarifs.html">Tarifs</a>
+        <a href="video.html">Vidéos</a>
+      </nav>
+    </div>
+    <div>
+      <p>Julien Tieufri · Coach · Oise, Roissy et environs, ou visioconférence.</p>
+      <p>Mentions légales : à compléter avant mise en ligne.</p>
+      <p>Le coaching ne remplace ni un diagnostic, ni un traitement, ni un suivi médical, psychologique ou psychiatrique.</p>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  var menu=document.querySelector('.menu'), liens=document.getElementById('liens');
+  menu.addEventListener('click',function(){
+    var ouvert=liens.getAttribute('data-ouvert')!=='true';
+    liens.setAttribute('data-ouvert',String(ouvert)); menu.setAttribute('aria-expanded',String(ouvert));
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&liens.getAttribute('data-ouvert')==='true'){
+      liens.setAttribute('data-ouvert','false'); menu.setAttribute('aria-expanded','false'); menu.focus();
+    }
+  });
+})();
+</script>
+</body>
+</html>
