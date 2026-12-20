@@ -191,6 +191,11 @@
       </div>
     </div>
   </section>
+    <div class="certif" data-if="certification.intitule" hidden>
+      <p class="etiquette">Certification</p>
+      <p><span data-field="certification.intitule"></span>, délivrée par <span data-field="certification.organisme"></span> le <span data-field="certification.date"></span>.</p>
+    </div>
+
   <section class="separe" aria-labelledby="sport">
     <div class="wrap">
       <p class="etiquette">Parcours sportif</p>
@@ -235,6 +240,8 @@
     </div>
   </div>
 </footer>
+<script src="config-site.js"></script>
+<script src="site-fill.js"></script>
 <script>
 (function(){
   var menu=document.querySelector('.menu'), liens=document.getElementById('liens');

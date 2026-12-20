@@ -30,6 +30,12 @@ window.SITE_CONFIG = {
     validiteCycles: "",          // validité des cycles et report des séances
     delaiAnnulation: ""          // délai et conditions d'annulation ou de report
   },
+  certification: {
+    intitule: "",               // intitulé exact de la certification, une fois obtenue
+    organisme: "",              // organisme certificateur
+    date: "",                   // date d'obtention
+    numeroRncp: ""              // numéro de fiche RNCP si applicable
+  },
   mediateur: {
     nomEtCoordonnees: ""         // nom, adresse et site du médiateur de la consommation
   }
