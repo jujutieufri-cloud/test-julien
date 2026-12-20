@@ -1,0 +1,25 @@
+{
+  "name": "Julien Coaching",
+  "short_name": "Julien Coaching",
+  "description": "Faire le point, retrouver du sens, avancer à votre rythme.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#4E6B5C",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "img/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
