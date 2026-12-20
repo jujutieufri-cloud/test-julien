@@ -198,6 +198,7 @@
   .logo-banniere{height:112px;width:auto;display:block;border-radius:0}
   @media (max-width:980px){.haut .wrap{min-height:96px}.logo-banniere{height:88px}}
   .logo{justify-self:start}
+  .a-completer{background:#FFF3C4;color:#5A4300}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -416,7 +417,8 @@
     <div class="field"><label for="msg">Message (optionnel)</label><textarea id="msg" placeholder="Précisez votre besoin si vous le souhaitez"></textarea></div>
     <button type="submit">Envoyer la demande</button>
     <p class="note">En envoyant ce formulaire, votre messagerie s'ouvrira avec un email pré-rempli à destination de Julien Tieufri — Julien Coaching.</p>
-  </form>
+  <p class="donnees-note" style="font-size:16px;margin-top:18px">Vos informations servent uniquement à organiser votre rendez-vous. Pour en savoir plus, consultez les <a href="mentions-legales.html#donnees">données personnelles</a>.</p>
+</form>
 
   <div class="confirm" id="confirm"></div>
 </div>
@@ -797,11 +799,12 @@ document.getElementById("rdvForm").addEventListener("submit", function(e){
         <a href="coaching-performance.html">Performance</a>
         <a href="tarifs.html">Tarifs</a>
         <a href="video.html">Vidéos</a>
+        <a href="mentions-legales.html">Mentions légales</a>
       </nav>
     </div>
     <div>
       <p>Julien Tieufri · Coach · Oise, Roissy et environs, ou visioconférence.</p>
-      <p>Mentions légales : à compléter avant mise en ligne.</p>
+      <p><a href="mentions-legales.html">Mentions légales et données personnelles</a></p>
       <p>Le coaching ne remplace ni un diagnostic, ni un traitement, ni un suivi médical, psychologique ou psychiatrique.</p>
     </div>
   </div>
