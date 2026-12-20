@@ -151,6 +151,7 @@
   .logo{justify-self:start}
   .illus{margin:56px auto 0;max-width:380px}
   .illus img{display:block;width:100%;height:auto;border-radius:2px}
+  @media (max-width:700px){.acces{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -257,33 +258,17 @@
     </div>
   </section>
 
-  <section id="profil" class="separe" aria-labelledby="profil-titre">
-    <div class="wrap profil">
-      <img src="img/portrait-nouveau.webp" alt="Portrait de Julien Tieufri, coach" width="900" height="1200" loading="lazy" decoding="async">
-      <div>
-        <p class="etiquette">Mon profil</p>
-        <h2 id="profil-titre">Julien Tieufri</h2>
-        <p>Vingt ans dans l’exploitation technique du cinéma, un TDAH et un HPI, et un parcours sportif qui m’a appris l’équipe et la persévérance.</p>
-        <a class="lien" href="profil.html">Lire mon profil complet</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="tarifs" class="separe" aria-labelledby="tarifs-titre">
+    <section class="separe" aria-labelledby="acces-t">
     <div class="wrap">
-      <p class="etiquette">Tarifs</p>
-      <h2 id="tarifs-titre" style="margin-bottom:56px">Simple, et clair</h2>
-      <div class="tarifs">
-        <div><h3>Séance découverte</h3><p class="prix">Offerte</p><p>Une heure, sans engagement.</p></div>
-        <div><h3>Séance à l'unité</h3><p class="prix">75 €</p><p>Par séance d'une heure.</p></div>
-        <div><h3>Forfait démarrage</h3><p class="prix">195 €</p><p>Un cycle de 3 séances.</p></div>
-        <div><h3>Programme Sérénité</h3><p class="prix">495 €</p><p>Un cycle de 2 à 8 séances.</p></div>
+      <p class="etiquette">Pour aller plus loin</p>
+      <h2 id="acces-t" style="margin-bottom:40px">Mon profil et mes tarifs</h2>
+      <div class="acces" style="display:grid;grid-template-columns:1fr 1fr;gap:28px">
+        <a class="voir" href="profil.html" style="font-size:20px">Découvrir mon profil <span aria-hidden="true">→</span></a>
+        <a class="voir" href="tarifs.html" style="font-size:20px">Voir les tarifs <span aria-hidden="true">→</span></a>
       </div>
-      <p style="margin-top:28px">Le Club des Hérissons est à 20 € par mois. <a class="lien" href="tarifs.html" style="color:var(--accent);border-bottom:1px solid var(--accent)">Voir tous les tarifs</a></p>
     </div>
   </section>
-
-  <section class="separe" id="questions" aria-labelledby="faq-titre">
+<section class="separe" id="questions" aria-labelledby="faq-titre">
     <div class="wrap">
       <p class="etiquette">Questions</p>
       <h2 id="faq-titre" style="margin-bottom:60px">Ce que l'on me demande souvent</h2>
