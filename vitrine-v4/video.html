@@ -357,6 +357,8 @@
     <button class="menu" type="button" aria-expanded="false" aria-controls="liens">Menu</button>
   </div>
 </header>
+<div role="region" aria-label="Information et accès rapide"><div id="infoBanner" aria-live="polite"></div></div>
+
 <main id="contenu" tabindex="-1"><section class="hero"><div class="wrap"><div><p class="eyebrow">Vidéo</p><h1>Qu'est-ce que le coaching familial</h1>
 <div class="wrap">
 <p class="lead" style="margin-top:10px">Quelques minutes pour comprendre l'approche et voir si elle vous parle.</p>
@@ -443,5 +445,6 @@ firebase.auth().signInAnonymously().then(() => {
   });
 })();
 </script>
+<script src="bandeau.js" defer></script>
 </body>
 </html>
