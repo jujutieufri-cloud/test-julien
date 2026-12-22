@@ -16,7 +16,7 @@ window.SITE_CONFIG = {
     nom: ""                      // nom, adresse et contact de l'hébergeur retenu
   },
   illustrations: {
-    origine: ""                  // créées pour le site ou acquises, avec la licence
+    origine: "Images et illustrations générées par intelligence artificielle, inspirées de situations du quotidien. Elles ne représentent aucune personne réelle identifiable."                  // créées pour le site ou acquises, avec la licence
   },
   donnees: {
     duree: "",                   // ex. « 3 ans après le dernier contact »
