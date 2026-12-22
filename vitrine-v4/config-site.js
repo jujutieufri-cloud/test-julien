@@ -36,6 +36,10 @@ window.SITE_CONFIG = {
     date: "",                   // date d'obtention
     numeroRncp: ""              // numéro de fiche RNCP si applicable
   },
+  entreprise: {
+    atelierPrix: "",            // prix indicatif d’un atelier de cohésion (une demi-journée)
+    accompagnementPrix: ""      // prix indicatif d’un accompagnement d’équipe (plusieurs séances)
+  },
   mediateur: {
     nomEtCoordonnees: ""         // nom, adresse et site du médiateur de la consommation
   }
