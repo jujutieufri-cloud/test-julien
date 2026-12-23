@@ -159,6 +159,12 @@
 <meta name="theme-color" content="#4E6B5C">
 <meta name="apple-mobile-web-app-title" content="Julien Coaching">
 <link rel="canonical" href="https://julien-coaching.vercel.app/tarifs.html">
+<style>
+  .prix-liste li{display:grid;grid-template-columns:1fr auto;grid-template-areas:"texte texte" "prix bouton";align-items:end;gap:18px 16px;border:2px solid var(--accent);border-radius:16px;padding:22px 20px;margin-bottom:20px;background:#fff}
+  .prix-liste li>div{grid-area:texte}
+  .prix-liste .montant{grid-area:prix;text-align:left;margin:0}
+  .prix-liste .bouton-petit{grid-area:bouton;justify-self:end;margin:0;padding:0 20px;min-height:48px;border:2px solid var(--accent);border-radius:999px}
+</style>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
