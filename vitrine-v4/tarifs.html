@@ -164,6 +164,8 @@
   .prix-liste li>div{grid-area:texte}
   .prix-liste .montant{grid-area:prix;text-align:left;margin:0}
   .prix-liste .bouton-petit{grid-area:bouton;justify-self:end;margin:0;padding:0 20px;min-height:48px;border:2px solid var(--accent);border-radius:999px}
+  .prix-liste .montant,.prix-liste .bouton-petit{align-self:start}
+  .prix-liste .bouton-petit{margin-top:calc((clamp(34px,4vw,52px) - 48px) / 2)}
 </style>
 </head>
 <body>
