@@ -4660,47 +4660,22 @@ function renderReglagesTab() {
 
   const s = CoachSettings.data;
 
-  // --- Contenu du site (textes éditables) ---
+  // --- Contenu du site (champs lus par la vitrine ; vide = texte de la page) ---
   const csBox = h("div",{class:"card settings-card"});
-  csBox.appendChild(h("div",{class:"settings-title"},"📝 Contenu du site"));
-  csBox.appendChild(h("div",{class:"settings-hint"},"Modifie les textes affichés sur julien-coaching.vercel.app (page d'accueil + page Profil). Laisse vide pour garder le texte actuel."));
-
-  const cs = JSON.parse(JSON.stringify(s.contenuSite));
-
-  function csField(labelText, obj, key, multiline) {
-    const row = h("div",{style:"margin-bottom:10px"});
-    row.appendChild(h("div",{style:"font-size:12px;font-weight:600;color:#6B6355;margin-bottom:4px"}, labelText));
-    const inp = h(multiline?"textarea":"input", multiline?{style:"width:100%;min-height:60px;font-size:13.5px"}:{type:"text",style:"width:100%;font-size:13.5px"});
-    inp.value = obj[key] || "";
-    inp.addEventListener("change", () => obj[key] = inp.value);
-    row.appendChild(inp);
-    return row;
-  }
-
-  csBox.appendChild(h("div",{class:"settings-subtitle"},"Accueil — bandeau principal"));
-  csBox.appendChild(csField("Sur-titre", cs.hero, "subtitle", false));
-  csBox.appendChild(csField("Titre principal (le <br> saute une ligne)", cs.hero, "h1", false));
-  csBox.appendChild(csField("Phrase d'intro", cs.hero, "lead", true));
-
-  csBox.appendChild(h("div",{class:"settings-subtitle"},"Accueil — teaser \"Qui suis-je\""));
-  csBox.appendChild(csField("Sur-titre", cs.quiSuisJe, "subtitle", false));
-  csBox.appendChild(csField("Titre", cs.quiSuisJe, "h2", false));
-  csBox.appendChild(csField("Texte", cs.quiSuisJe, "lead", true));
-
-  csBox.appendChild(h("div",{class:"settings-subtitle"},"Page Profil — intro"));
-  csBox.appendChild(csField("Sur-titre", cs.profilIntro, "subtitle", false));
-  csBox.appendChild(csField("Titre", cs.profilIntro, "h2", false));
-  csBox.appendChild(csField("Texte", cs.profilIntro, "lead", true));
-
-  csBox.appendChild(h("div",{class:"settings-subtitle"},"Page Profil — 5 chapitres"));
-  cs.chapitres.forEach((ch, i) => {
-    csBox.appendChild(h("div",{style:"font-size:12px;font-weight:700;color:#2E2A20;margin-top:8px"}, "Chapitre " + (i+1)));
-    csBox.appendChild(csField("Titre", ch, "titre", false));
-    csBox.appendChild(csField("Texte", ch, "texte", true));
+  csBox.appendChild(h("div",{class:"settings-title"},"📝 Contenu et tarifs de la vitrine"));
+  csBox.appendChild(h("div",{class:"settings-hint"},"Laisse vide pour garder ce qui est écrit sur la vitrine."));
+  const sv = { ...(s.siteVitrine || {}) };
+  [["accueilTitre","Accueil : titre principal"],["neuroTitre","Neuroatypique : titre principal"],
+   ["tarifUnite","Tarif séance à l'unité (ex. 75 €)"],["tarifForfait","Tarif forfait démarrage"],
+   ["tarifSerenite","Tarif Programme Sérénité"],["tarifClub","Tarif Club des Hérissons"]].forEach(([k,label]) => {
+    const inp = h("input",{type:"text",style:"width:100%;margin:2px 0 8px"});
+    inp.value = sv[k] || "";
+    inp.addEventListener("input", () => { sv[k] = inp.value.trim(); });
+    csBox.appendChild(h("label",{style:"display:block;font-size:12px"},label));
+    csBox.appendChild(inp);
   });
-
-  const saveCsBtn = h("button",{class:"btn",style:"margin-top:10px;padding:9px 18px;font-size:13px"},"Enregistrer le contenu du site");
-  saveCsBtn.addEventListener("click", () => CoachSettings.save({ contenuSite: cs }));
+  const saveCsBtn = h("button",{class:"btn",style:"margin-top:10px;padding:9px 18px;font-size:13px"},"Enregistrer");
+  saveCsBtn.addEventListener("click", () => CoachSettings.save({ siteVitrine: sv }));
   csBox.appendChild(saveCsBtn);
   wrap.appendChild(csBox);
 
@@ -8499,7 +8474,7 @@ function contratHtml(p, sig) {
     + L("Format :", "Les séances se déroulent en présentiel ou à distance (visioconférence).")
     + L("Ajustement du cadre :", "Les modalités pratiques peuvent être adaptées ponctuellement d'un commun accord.")
     + H("ARTICLE 2 — ESPACE NUMÉRIQUE, SUIVI &amp; SOUTIEN TÉLÉPHONIQUE")
-    + L("Espace Client Digital :", "Le Client dispose d'un accès personnel à la plateforme Coaching Studio (julien-coaching.vercel.app) permettant la messagerie directe inter-séances, la consultation de l'historique et le suivi des objectifs. Le Coach assure le support fonctionnel de cet outil.")
+    + L("Espace Client Digital :", "Le Client dispose d'un accès personnel à la plateforme Coaching Studio (coachingstudio.vercel.app, via un lien personnel remis par le Coach) permettant la messagerie directe inter-séances, la consultation de l'historique et le suivi des objectifs. Le Coach assure le support fonctionnel de cet outil.")
     + L("Soutien Téléphonique Inter-Séances :", "Un accompagnement téléphonique d'urgence ou d'écoute est ouvert du lundi au vendredi, de 8h00 à 20h00 (jours ouvrables). Ce service est suspendu durant les vacances scolaires (Zone B). En cas d'indisponibilité immédiate du Coach, un message peut être laissé pour un rappel dans les plus brefs délais.")
     + H("ARTICLE 3 — MODALITÉS FINANCIÈRES &amp; ENGAGEMENT INTÉGRAL DU FORFAIT")
     + L("Montant du forfait :", "Le tarif total de l'accompagnement est fixé à " + val(montant, "Montant") + " € TTC, payable selon les modalités convenues lors de la signature.")

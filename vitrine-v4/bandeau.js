@@ -35,7 +35,12 @@
     firebase.auth().signInAnonymously().then(function () {
       firebase.firestore().collection("settings").doc("coach").onSnapshot(function (snap) {
         if (!snap.exists) return;
-        var m = (snap.data() || {}).messageInfo;
+        var d = snap.data() || {}, sv = d.siteVitrine || {};
+        document.querySelectorAll("[data-site]").forEach(function (el) {
+          if (el.dataset.defaut === undefined) el.dataset.defaut = el.textContent;
+          el.textContent = sv[el.dataset.site] || el.dataset.defaut;
+        });
+        var m = d.messageInfo;
         if (m && m.actif && m.texte) afficher(String(m.texte)); else masquer();
       });
     }).catch(function () { masquer(); });
