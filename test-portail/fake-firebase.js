@@ -107,7 +107,7 @@
   store["sessions/TEST_C1_current"] = { clientId: "TEST_C1", date: "2026-12-29", heure: "17:30", motif: "Test", format: "visio" };
   store["bookedSlots/2026-12-29_17:30"] = { date: "2026-12-29", heure: "17:30", clientId: "TEST_C1", reservedAt: "2026-12-01" };
   store["clients/TEST_C1/contracts/K1"] = { titre: "Contrat test", nom: "Contrat test", createdAt: "2026-12-02" };
-  store["settings/coach"] = { dureeSeanceMin: 60, horaires: {
+  store["settings/coach"] = { dureeSeanceMin: 60, creneauxNouveaux: [{ jour: "mardi", debut: "17:30", fin: "18:30" }, { jour: "jeudi", debut: "17:30", fin: "18:30" }, { jour: "mercredi", debut: "09:30", fin: "10:30" }, { jour: "samedi", debut: "09:30", fin: "10:30" }], horaires: {
     lundi: { plages: [{ ouvert: true, debut: "09:00", fin: "12:00" }] },
     mardi: { plages: [{ ouvert: true, debut: "09:00", fin: "12:00" }, { ouvert: true, debut: "17:30", fin: "18:30" }] },
     mercredi: { plages: [{ ouvert: true, debut: "09:30", fin: "10:30" }, { ouvert: true, debut: "14:00", fin: "17:00" }] },
