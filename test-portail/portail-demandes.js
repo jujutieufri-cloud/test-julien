@@ -142,18 +142,44 @@
     return Promise.all(taches);
   }
 
+  // Nombre de créneaux visibles avant de déplier la liste complète
+  var CRENEAUX_VISIBLES = 4;
   function afficherCreneaux(hote, libres, onChoix) {
     var zone = hote.querySelector("#creneauxListe");
     var bouton = hote.querySelector("#creneauBouton");
     zone.innerHTML = "";
+    var principal = document.createElement("div");
+    var plus = document.createElement("div");
+    plus.id = "creneauxPlus";
+    plus.hidden = true;
     libres.forEach(function (c, i) {
       var id = "creneau_" + i;
       var label = c.dt.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + c.heure.replace(":", "h");
       var wrap = document.createElement("div");
       wrap.style.marginBottom = "8px";
       wrap.innerHTML = '<input type="radio" name="creneau" id="' + id + '" value="' + i + '"> <label for="' + id + '">' + label + "</label>";
-      zone.appendChild(wrap);
+      (i < CRENEAUX_VISIBLES ? principal : plus).appendChild(wrap);
     });
+    zone.appendChild(principal);
+    zone.appendChild(plus);
+    if (libres.length > CRENEAUX_VISIBLES) {
+      var reste = libres.length - CRENEAUX_VISIBLES;
+      var voir = document.createElement("button");
+      voir.type = "button";
+      voir.id = "creneauVoirTous";
+      voir.className = "btn";
+      voir.style.marginTop = "4px";
+      voir.setAttribute("aria-expanded", "false");
+      voir.setAttribute("aria-controls", "creneauxPlus");
+      voir.textContent = "Voir tous les créneaux (" + reste + " de plus)";
+      voir.addEventListener("click", function () {
+        var ouvrir = plus.hidden;
+        plus.hidden = !ouvrir;
+        voir.setAttribute("aria-expanded", String(ouvrir));
+        voir.textContent = ouvrir ? "Réduire la liste" : "Voir tous les créneaux (" + reste + " de plus)";
+      });
+      zone.appendChild(voir);
+    }
     zone.addEventListener("change", function () { bouton.disabled = false; });
     onChoix(libres);
   }
