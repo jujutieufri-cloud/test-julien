@@ -430,6 +430,7 @@
         <option>Autre</option>
       </select>
     </div>
+    <div class="field" id="nouveauxBloc" style="margin-bottom:28px;padding:20px;border:2px solid #4E6B5C;border-radius:16px"><p style="font-weight:700;margin:0 0 6px;font-size:19px">Nouveaux clients : séance découverte gratuite</p><p style="margin:0 0 12px;font-size:16px">Quatre créneaux par semaine, réservés aux personnes qui n’ont jamais été accompagnées. Une séance par personne.</p><p id="nouveauxCompteur" style="font-weight:700;margin:0 0 12px;font-size:17px" aria-live="polite"></p><div id="nouveauxCreneaux" style="display:flex;flex-wrap:wrap;gap:10px"></div></div>
     <div class="field" id="slotsField">
       <label>Choisissez une date et un horaire</label>
       <div id="joursList"></div>
@@ -847,6 +848,73 @@ document.getElementById("rdvForm").addEventListener("submit", function(e){
       liens.setAttribute('data-ouvert','false'); menu.setAttribute('aria-expanded','false'); menu.focus();
     }
   });
+})();
+</script>
+<script>
+(function(){
+  var CRENEAUX=[{j:2,h:'17:30',lib:'mardi 17h30'},{j:4,h:'17:30',lib:'jeudi 17h30'},{j:3,h:'09:30',lib:'mercredi 9h30'},{j:6,h:'09:30',lib:'samedi 9h30'}];
+  var PREFIXE='Nouveau client, séance gratuite. Créneau souhaité : ';
+  function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function occurrences(){
+    var out=[], now=new Date();
+    CRENEAUX.forEach(function(c){
+      for(var i=0;i<=7;i++){
+        var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
+        if(d.getDay()!==c.j) continue;
+        var p=c.h.split(':');
+        var dt=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+p[0],+p[1]);
+        if(dt>now) out.push({date:iso(d),heure:c.h,lib:c.lib,dt:dt});
+        break;
+      }
+    });
+    return out.sort(function(a,b){return a.dt-b.dt;});
+  }
+  function afficher(occ, pris){
+    var wrap=document.getElementById('nouveauxCreneaux');
+    var cpt=document.getElementById('nouveauxCompteur');
+    if(!wrap) return;
+    wrap.innerHTML='';
+    var libres=0;
+    occ.forEach(function(o){
+      var estPris=pris?pris.indexOf(o.date+'_'+o.heure)!==-1:false;
+      if(!estPris) libres++;
+      var b=document.createElement('button');
+      b.type='button'; b.className='slot-chip';
+      b.textContent=o.lib+(estPris?' (pris)':'');
+      b.disabled=estPris;
+      b.addEventListener('click',function(){
+        document.getElementById('date').value=o.date;
+        document.getElementById('heure').value=o.heure;
+        var m=document.getElementById('msg');
+        if(m){ var reste=m.value.indexOf(PREFIXE)===0?'':m.value; m.value=PREFIXE+o.lib+'. '+reste; }
+        wrap.querySelectorAll('.slot-chip').forEach(function(x){x.classList.remove('selected');});
+        b.classList.add('selected');
+        var sb=document.querySelector('button[type=submit]'); if(sb) sb.scrollIntoView({behavior:'smooth',block:'center'});
+      });
+      wrap.appendChild(b);
+    });
+    if(cpt){
+      cpt.textContent = libres>0
+        ? 'Il reste '+libres+' place'+(libres>1?'s':'')+' cette semaine.'
+        : 'Toutes les places de cette semaine sont prises. Les places se libèrent chaque semaine.';
+    }
+  }
+  function demarrer(){
+    var occ=occurrences();
+    if(!occ.length) return;
+    var dates=[]; occ.forEach(function(o){ if(dates.indexOf(o.date)===-1) dates.push(o.date); });
+    if(!window.firebase || !firebase.firestore){ afficher(occ,null); var c=document.getElementById('nouveauxCompteur'); if(c) c.textContent=''; return; }
+    firebase.firestore().collection('bookedSlots').where('date','in',dates).get()
+      .then(function(snap){
+        var pris=snap.docs.map(function(d){var x=d.data(); return x.date+'_'+x.heure;});
+        afficher(occ,pris);
+      })
+      .catch(function(){
+        afficher(occ,null);
+        var c=document.getElementById('nouveauxCompteur'); if(c) c.textContent='';
+      });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',demarrer); else demarrer();
 })();
 </script>
 </body>
