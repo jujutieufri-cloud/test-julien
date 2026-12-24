@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Banc d’essai du portail client</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.6;color:#1f2a24}
+  h1{font-size:26px} h2{font-size:19px;margin-top:28px}
+  a.bouton{display:inline-block;padding:10px 16px;border-radius:999px;background:#4E6B5C;color:#fff;text-decoration:none;font-weight:700;margin:4px 0}
+  .alerte{background:#fff3cd;border:2px solid #d4a017;padding:12px;border-radius:10px}
+  li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<h1>Banc d’essai du portail client</h1>
+<p class="alerte"><strong>Données fictives.</strong> Rien n’est enregistré ailleurs que dans votre navigateur, et tout est réinitialisé quand vous rechargez la page.</p>
+
+<h2>1. Ouvrir le portail avec le lien de test</h2>
+<p><a class="bouton" href="portail-test.html?t=TOKEN_TEST_1234567890">Ouvrir le portail (client test)</a></p>
+<p>Le lien complet : <code>portail-test.html?t=TOKEN_TEST_1234567890</code></p>
+
+<h2>2. Ce qu’il faut vérifier</h2>
+<ol>
+  <li><strong>Accord du cadre</strong> : un écran « Avant d’ouvrir ton espace » s’affiche. Tant que vous n’avez pas cliqué sur « J’ai compris », le formulaire « Mon espace » n’apparaît pas.</li>
+  <li><strong>Après l’accord</strong> : le bonjour apparaît, la section Contrats montre « Contrat test », et « Mon espace » apparaît avec le choix de créneau.</li>
+  <li><strong>Modifier ses coordonnées</strong> : changez le téléphone, puis « Enregistrer mes informations ». Le message « enregistrées » doit apparaître.</li>
+  <li><strong>E-mail invalide</strong> : tapez « pas-un-mail » dans l’e-mail. Un message d’erreur doit apparaître, sans enregistrement.</li>
+  <li><strong>Changer le motif</strong> : choisissez « Le motif du rendez-vous », écrivez un texte, puis enregistrez.</li>
+  <li><strong>Choisir un créneau</strong> : sélectionnez un créneau libre, puis « Confirmer ce créneau ». Le message « Votre rendez-vous est fixé » doit apparaître, et le créneau choisi n’est plus proposé.</li>
+  <li><strong>Créneau déjà pris</strong> : sur un nouveau chargement, si quelqu’un prend un créneau pendant que vous le choisissez, vous devez voir « vient d’être pris », sans changement de votre rendez-vous.</li>
+</ol>
+
+<h2>3. Lien inexistant</h2>
+<p><a class="bouton" href="portail-test.html?t=faux">Ouvrir avec un lien faux</a></p>
+<p>Le portail doit afficher un message d’erreur (« Ce lien a expiré » ou « Lien invalide »), et aucune donnée.</p>
+
+<h2>Ce qui n’est pas encore testé ici</h2>
+<ul>
+  <li>Les exercices, les check-ins et l’Ikigaï/Arbre de vie.</li>
+  <li>La signature d’un contrat.</li>
+  <li>Les règles de sécurité de la vraie base : elles doivent être vérifiées séparément, dans le « Rules Playground ».</li>
+</ul>
+</body>
+</html>

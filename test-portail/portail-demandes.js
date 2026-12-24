@@ -1,0 +1,251 @@
+/* Espace client : modification de ses informations personnelles, du motif et du format,
+   et choix de son prochain créneau. Tout passe par le lien personnel du client. */
+(function () {
+  "use strict";
+  var MAX = 200;
+  var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var TEL = /^(\+33|0)[1-9]( ?\d{2}){4}$/;
+
+  function nettoyer(v) { return String(v || "").trim().slice(0, MAX); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function isoDate(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function minutes(h) { var p = String(h || "").split(":"); return (+p[0]) * 60 + (+p[1] || 0); }
+
+  // Créneaux libres (avant prise en compte des réservations) sur un nombre de jours donné
+  function genererCreneaux(horaires, dureeMin, maintenant, nbJours) {
+    var out = [];
+    var duree = +dureeMin || 60;
+    for (var i = 0; i < nbJours; i++) {
+      var d = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + i);
+      var jour = horaires && horaires[JOURS[d.getDay()]];
+      if (!jour || !jour.plages) continue;
+      jour.plages.forEach(function (p) {
+        if (!p.ouvert) return;
+        var fin = minutes(p.fin);
+        for (var m = minutes(p.debut); m + duree <= fin; m += duree) {
+          var dt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(m / 60), m % 60);
+          if (dt <= maintenant) continue;
+          out.push({ date: isoDate(d), heure: pad(Math.floor(m / 60)) + ":" + pad(m % 60), dt: dt });
+        }
+      });
+    }
+    return out.sort(function (a, b) { return a.dt - b.dt; });
+  }
+
+  function reclamer(token) {
+    var db = firebase.firestore();
+    var ref = db.collection("portalLinks").doc(token);
+    return ref.get().then(function (snap) {
+      if (!snap.exists) return snap;
+      var user = firebase.auth().currentUser;
+      if (user && !snap.data().authUid) {
+        return ref.update({ authUid: user.uid }).then(function () { return ref.get(); });
+      }
+      return snap;
+    });
+  }
+
+  function champ(id, label, type, auto) {
+    return '<div style="margin-bottom:12px"><label for="' + id + '" style="display:block;font-weight:600;margin-bottom:4px">' + label + '</label>' +
+      '<input id="' + id + '" type="' + type + '" autocomplete="' + auto + '" maxlength="' + MAX + '" style="width:100%;padding:10px;border:1px solid #9AA59E;border-radius:8px;font:inherit;box-sizing:border-box"></div>';
+  }
+
+  function squelette() {
+    return '<section aria-labelledby="espace-titre" style="margin:32px 0;padding:20px;border:2px solid #4E6B5C;border-radius:16px;background:#fff">' +
+      '<h2 id="espace-titre" style="margin:0 0 16px;font-size:22px">Mon espace</h2>' +
+
+      '<form id="formCreneau" novalidate style="margin-bottom:32px">' +
+        '<fieldset style="border:0;padding:0;margin:0">' +
+          '<legend style="font-weight:700;margin-bottom:8px">Choisir mon prochain rendez-vous</legend>' +
+          '<div id="creneauxListe" style="margin-bottom:12px"></div>' +
+          '<p id="creneauStatut" role="status" aria-live="polite" style="min-height:1.4em"></p>' +
+          '<button type="submit" id="creneauBouton" style="padding:12px 22px;border-radius:999px;border:2px solid #4E6B5C;background:#4E6B5C;color:#fff;font:inherit;font-weight:700;cursor:pointer" disabled>Confirmer ce créneau</button>' +
+        '</fieldset>' +
+      '</form>' +
+
+      '<form id="formInfos" novalidate>' +
+        '<fieldset style="border:0;padding:0;margin:0 0 20px">' +
+          '<legend style="font-weight:700;margin-bottom:8px">Mon rendez-vous</legend>' +
+          '<label for="demType" style="display:block;font-weight:600;margin-bottom:4px">Que souhaitez-vous changer ?</label>' +
+          '<select id="demType" style="width:100%;padding:10px;border:1px solid #9AA59E;border-radius:8px;font:inherit;margin-bottom:12px">' +
+            '<option value="">Choisir</option>' +
+            '<option value="motif">Le motif du rendez-vous</option>' +
+            '<option value="format">Le format : visio, présentiel ou domicile</option>' +
+          '</select>' +
+          '<label for="demRdv" style="display:block;font-weight:600;margin-bottom:4px">Précisez</label>' +
+          '<textarea id="demRdv" maxlength="' + MAX + '" rows="3" style="width:100%;padding:10px;border:1px solid #9AA59E;border-radius:8px;font:inherit;box-sizing:border-box"></textarea>' +
+        '</fieldset>' +
+        '<fieldset style="border:0;padding:0;margin:0 0 20px"><legend style="font-weight:700;margin-bottom:8px">Mon identité</legend>' +
+          champ('demPrenom', 'Prénom', 'text', 'given-name') + champ('demNom', 'Nom', 'text', 'family-name') +
+        '</fieldset>' +
+        '<fieldset style="border:0;padding:0;margin:0 0 20px"><legend style="font-weight:700;margin-bottom:8px">Mes coordonnées</legend>' +
+          champ('demTel', 'Téléphone', 'tel', 'tel') + champ('demEmail', 'E-mail', 'email', 'email') +
+        '</fieldset>' +
+        '<fieldset style="border:0;padding:0;margin:0 0 20px"><legend style="font-weight:700;margin-bottom:8px">Mon adresse</legend>' +
+          champ('demRue', 'Rue et numéro', 'text', 'street-address') + champ('demCp', 'Code postal', 'text', 'postal-code') + champ('demVille', 'Ville', 'text', 'address-level2') +
+        '</fieldset>' +
+        '<p id="demErreur" role="alert" style="color:#8A2B1E;font-weight:600;min-height:1.4em"></p>' +
+        '<button type="submit" style="padding:12px 22px;border-radius:999px;border:2px solid #4E6B5C;background:#4E6B5C;color:#fff;font:inherit;font-weight:700;cursor:pointer">Enregistrer mes informations</button>' +
+        '<p id="demStatut" role="status" aria-live="polite" style="margin-top:12px"></p>' +
+      '</form>' +
+      '</section>';
+  }
+
+  function lireInfos() {
+    var v = function (id) { return nettoyer(document.getElementById(id).value); };
+    var rue = v("demRue"), cp = v("demCp"), ville = v("demVille");
+    return {
+      rdvType: document.getElementById("demType").value,
+      rdvPrecision: nettoyer(document.getElementById("demRdv").value),
+      coords: {
+        prenom: v("demPrenom"), nom: v("demNom"), tel: v("demTel"), email: v("demEmail"),
+        adresse: [rue, [cp, ville].filter(Boolean).join(" ")].filter(Boolean).join(", ")
+      }
+    };
+  }
+
+  function valider(d) {
+    var e = [];
+    var c = d.coords;
+    var rien = !d.rdvType && !d.rdvPrecision && !c.prenom && !c.nom && !c.tel && !c.email && !c.adresse;
+    if (rien) e.push("Remplissez au moins un champ à modifier.");
+    if (d.rdvPrecision && !d.rdvType) e.push("Choisissez ce que vous souhaitez changer dans le rendez-vous.");
+    if (d.rdvType && !d.rdvPrecision) e.push("Précisez votre demande.");
+    if (c.tel && !TEL.test(c.tel)) e.push("Le téléphone ne semble pas valide.");
+    if (c.email && !EMAIL.test(c.email)) e.push("L’adresse e-mail ne semble pas valide.");
+    return e;
+  }
+
+  // Écrit dans la fiche client seulement les coordonnées personnelles, et le motif ou le format du rendez-vous
+  function enregistrerInfos(db, clientId, d) {
+    var taches = [];
+    var c = d.coords, maj = {};
+    if (c.prenom) maj.prenom = c.prenom;
+    if (c.nom) maj.nom = c.nom;
+    if (c.tel) maj.tel = c.tel;
+    if (c.email) maj.email = c.email;
+    if (c.adresse) maj.adresse = c.adresse;
+    if (Object.keys(maj).length) taches.push(db.collection("clients").doc(clientId).update(maj));
+    if (d.rdvType) {
+      var rdv = {};
+      rdv[d.rdvType] = d.rdvPrecision;
+      taches.push(db.collection("sessions").doc(clientId + "_current").update(rdv));
+    }
+    return Promise.all(taches);
+  }
+
+  function afficherCreneaux(hote, libres, onChoix) {
+    var zone = hote.querySelector("#creneauxListe");
+    var bouton = hote.querySelector("#creneauBouton");
+    zone.innerHTML = "";
+    libres.forEach(function (c, i) {
+      var id = "creneau_" + i;
+      var label = c.dt.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + c.heure.replace(":", "h");
+      var wrap = document.createElement("div");
+      wrap.style.marginBottom = "8px";
+      wrap.innerHTML = '<input type="radio" name="creneau" id="' + id + '" value="' + i + '"> <label for="' + id + '">' + label + "</label>";
+      zone.appendChild(wrap);
+    });
+    zone.addEventListener("change", function () { bouton.disabled = false; });
+    onChoix(libres);
+  }
+
+  function chargerCreneaux(db, hote, clientId) {
+    var statut = hote.querySelector("#creneauStatut");
+    var liste = [];
+    return db.collection("settings").doc("coach").get().then(function (s) {
+      var cfg = s.exists ? s.data() : {};
+      var candidats = genererCreneaux(cfg.horaires, cfg.dureeSeanceMin, new Date(), 14);
+      var dates = candidats.map(function (c) { return c.date; }).filter(function (d, i, a) { return a.indexOf(d) === i; });
+      return Promise.all(dates.map(function (d) {
+        return db.collection("bookedSlots").where("date", "==", d).get();
+      })).then(function (snaps) {
+        var pris = {};
+        snaps.forEach(function (sn) { sn.forEach(function (doc) { var x = doc.data(); pris[x.date + "_" + x.heure] = true; }); });
+        liste = candidats.filter(function (c) { return !pris[c.date + "_" + c.heure]; });
+        afficherCreneaux(hote, liste, function () {});
+        statut.textContent = liste.length ? "" : "Aucun créneau libre dans les 14 prochains jours. Écrivez à votre coach.";
+      });
+    }).catch(function () {
+      statut.textContent = "Les horaires ne sont pas disponibles pour le moment.";
+    }).then(function () { return liste; });
+  }
+
+  // Réserve le créneau choisi : crée le créneau (refusé s'il existe déjà), met le rendez-vous à jour,
+  // puis libère l'ancien créneau. En cas d'échec de la mise à jour, le créneau créé est retiré.
+  function reserver(db, clientId, choisi) {
+    var ref = db.collection("sessions").doc(clientId + "_current");
+    var idNouveau = choisi.date + "_" + choisi.heure;
+    var nouveau = db.collection("bookedSlots").doc(idNouveau);
+    return ref.get().then(function (snap) {
+      var ancien = snap.exists ? snap.data() : {};
+      return nouveau.set({ date: choisi.date, heure: choisi.heure, reservedAt: new Date().toISOString(), clientId: clientId })
+        .then(function () {
+          return ref.update({ date: choisi.date, heure: choisi.heure }).catch(function (err) {
+            return nouveau.delete().then(function () { throw err; });
+          });
+        })
+        .then(function () {
+          if (ancien.date && ancien.heure && ancien.date + "_" + ancien.heure !== idNouveau) {
+            return db.collection("bookedSlots").doc(ancien.date + "_" + ancien.heure).delete().catch(function () {});
+          }
+        });
+    });
+  }
+
+  function monter(app, token, clientId) {
+    if (!app || !token || !clientId || !window.firebase || !firebase.firestore) return;
+    if (document.getElementById("portailEspace")) return;
+    var db = firebase.firestore();
+    var hote = document.createElement("div");
+    hote.id = "portailEspace";
+    hote.innerHTML = squelette();
+    app.parentNode.insertBefore(hote, app.nextSibling);
+
+    var libresCourants = [];
+    chargerCreneaux(db, hote, clientId).then(function (liste) { libresCourants = liste; });
+
+    hote.querySelector("#formCreneau").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var statut = hote.querySelector("#creneauStatut");
+      var bouton = hote.querySelector("#creneauBouton");
+      var choix = hote.querySelector('input[name="creneau"]:checked');
+      if (!choix) { statut.textContent = "Choisissez un créneau."; return; }
+      var creneau = libresCourants[+choix.value];
+      bouton.disabled = true; statut.textContent = "Réservation en cours…";
+      reserver(db, clientId, creneau).then(function () {
+        statut.textContent = "Votre rendez-vous est fixé : " + creneau.date + " à " + creneau.heure.replace(":", "h") + ".";
+        hote.querySelector("#creneauxListe").innerHTML = "";
+        libresCourants = [];
+      }).catch(function () {
+        bouton.disabled = false;
+        chargerCreneaux(db, hote, clientId).then(function (liste) {
+          libresCourants = liste;
+          statut.textContent = "Ce créneau vient d’être pris, ou le rendez-vous n’a pas pu être mis à jour. Choisissez un autre créneau ou écrivez à votre coach.";
+        });
+      });
+    });
+
+    var formInfos = hote.querySelector("#formInfos");
+    formInfos.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var erreur = hote.querySelector("#demErreur");
+      var statut = hote.querySelector("#demStatut");
+      var bouton = formInfos.querySelector("button[type=submit]");
+      var d = lireInfos();
+      var erreurs = valider(d);
+      erreur.textContent = erreurs.join(" ");
+      if (erreurs.length) return;
+      bouton.disabled = true; statut.textContent = "Enregistrement…";
+      enregistrerInfos(db, clientId, d).then(function () {
+        formInfos.reset();
+        statut.textContent = "Vos informations sont enregistrées.";
+      }).catch(function () {
+        statut.textContent = "L’enregistrement n’a pas abouti. Réessayez dans un instant.";
+      }).then(function () { bouton.disabled = false; });
+    });
+  }
+
+  window.PortailDemandes = { reclamer: reclamer, monter: monter, valider: valider, genererCreneaux: genererCreneaux };
+})();
