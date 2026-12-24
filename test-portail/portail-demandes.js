@@ -55,11 +55,11 @@
 
   function champ(id, label, type, auto) {
     return '<div style="margin-bottom:12px"><label for="' + id + '" style="display:block;font-weight:600;margin-bottom:4px">' + label + '</label>' +
-      '<input id="' + id + '" type="' + type + '" autocomplete="' + auto + '" maxlength="' + MAX + '" style="width:100%;padding:10px;border:1px solid #9AA59E;border-radius:8px;font:inherit;box-sizing:border-box"></div>';
+      '<input id="' + id + '" type="' + type + '" autocomplete="' + auto + '" maxlength="' + MAX + '" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:inherit;font-size:16px;box-sizing:border-box"></div>';
   }
 
   function squelette() {
-    return '<section aria-labelledby="espace-titre" style="margin:32px 0;padding:20px;border:2px solid #4E6B5C;border-radius:16px;background:#fff">' +
+    return '<section class="card" aria-labelledby="espace-titre" style="margin:32px 0">' +
       '<h2 id="espace-titre" style="margin:0 0 16px;font-size:22px">Mon espace</h2>' +
 
       '<form id="formCreneau" novalidate style="margin-bottom:32px">' +
@@ -67,7 +67,7 @@
           '<legend style="font-weight:700;margin-bottom:8px">Choisir mon prochain rendez-vous</legend>' +
           '<div id="creneauxListe" style="margin-bottom:12px"></div>' +
           '<p id="creneauStatut" role="status" aria-live="polite" style="min-height:1.4em"></p>' +
-          '<button type="submit" id="creneauBouton" style="padding:12px 22px;border-radius:999px;border:2px solid #4E6B5C;background:#4E6B5C;color:#fff;font:inherit;font-weight:700;cursor:pointer" disabled>Confirmer ce créneau</button>' +
+          '<button type="submit" id="creneauBouton" class="btn" disabled>Confirmer ce créneau</button>' +
         '</fieldset>' +
       '</form>' +
 
@@ -75,13 +75,13 @@
         '<fieldset style="border:0;padding:0;margin:0 0 20px">' +
           '<legend style="font-weight:700;margin-bottom:8px">Mon rendez-vous</legend>' +
           '<label for="demType" style="display:block;font-weight:600;margin-bottom:4px">Que souhaitez-vous changer ?</label>' +
-          '<select id="demType" style="width:100%;padding:10px;border:1px solid #9AA59E;border-radius:8px;font:inherit;margin-bottom:12px">' +
+          '<select id="demType" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:inherit;font-size:16px;margin-bottom:12px">' +
             '<option value="">Choisir</option>' +
             '<option value="motif">Le motif du rendez-vous</option>' +
             '<option value="format">Le format : visio, présentiel ou domicile</option>' +
           '</select>' +
           '<label for="demRdv" style="display:block;font-weight:600;margin-bottom:4px">Précisez</label>' +
-          '<textarea id="demRdv" maxlength="' + MAX + '" rows="3" style="width:100%;padding:10px;border:1px solid #9AA59E;border-radius:8px;font:inherit;box-sizing:border-box"></textarea>' +
+          '<textarea id="demRdv" maxlength="' + MAX + '" rows="3" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:inherit;font-size:16px;box-sizing:border-box"></textarea>' +
         '</fieldset>' +
         '<fieldset style="border:0;padding:0;margin:0 0 20px"><legend style="font-weight:700;margin-bottom:8px">Mon identité</legend>' +
           champ('demPrenom', 'Prénom', 'text', 'given-name') + champ('demNom', 'Nom', 'text', 'family-name') +
@@ -92,8 +92,8 @@
         '<fieldset style="border:0;padding:0;margin:0 0 20px"><legend style="font-weight:700;margin-bottom:8px">Mon adresse</legend>' +
           champ('demRue', 'Rue et numéro', 'text', 'street-address') + champ('demCp', 'Code postal', 'text', 'postal-code') + champ('demVille', 'Ville', 'text', 'address-level2') +
         '</fieldset>' +
-        '<p id="demErreur" role="alert" style="color:#8A2B1E;font-weight:600;min-height:1.4em"></p>' +
-        '<button type="submit" style="padding:12px 22px;border-radius:999px;border:2px solid #4E6B5C;background:#4E6B5C;color:#fff;font:inherit;font-weight:700;cursor:pointer">Enregistrer mes informations</button>' +
+        '<p id="demErreur" role="alert" style="color:var(--alertLine);font-weight:600;min-height:1.4em"></p>' +
+        '<button type="submit" class="btn">Enregistrer mes informations</button>' +
         '<p id="demStatut" role="status" aria-live="polite" style="margin-top:12px"></p>' +
       '</form>' +
       '</section>';
