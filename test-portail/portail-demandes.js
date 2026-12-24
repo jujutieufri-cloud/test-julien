@@ -58,30 +58,23 @@
       '<input id="' + id + '" type="' + type + '" autocomplete="' + auto + '" maxlength="' + MAX + '" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:inherit;font-size:16px;box-sizing:border-box"></div>';
   }
 
+  var STYLE_CHAMP = "width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:inherit;font-size:16px";
+
   function squelette() {
-    return '<section class="card" aria-labelledby="espace-titre" style="margin:32px 0">' +
-      '<h2 id="espace-titre" style="margin:0 0 16px;font-size:22px">Mon espace</h2>' +
-
-      '<form id="formCreneau" novalidate style="margin-bottom:32px">' +
-        '<fieldset style="border:0;padding:0;margin:0">' +
-          '<legend style="font-weight:700;margin-bottom:8px">Choisir mon prochain rendez-vous</legend>' +
-          '<div id="creneauxListe" style="margin-bottom:12px"></div>' +
-          '<p id="creneauStatut" role="status" aria-live="polite" style="min-height:1.4em"></p>' +
-          '<button type="submit" id="creneauBouton" class="btn" disabled>Confirmer ce créneau</button>' +
-        '</fieldset>' +
-      '</form>' +
-
+    return '<section class="card" aria-labelledby="infos-titre" style="margin:32px 0">' +
+      '<h2 id="infos-titre" style="margin:0 0 12px;font-size:20px">Mes informations</h2>' +
+      '<button type="button" id="infosBouton" class="btn" aria-expanded="false" aria-controls="infosZone">Afficher mes informations</button>' +
+      '<div id="infosZone" hidden style="margin-top:16px">' +
       '<form id="formInfos" novalidate>' +
-        '<fieldset style="border:0;padding:0;margin:0 0 20px">' +
-          '<legend style="font-weight:700;margin-bottom:8px">Mon rendez-vous</legend>' +
+        '<fieldset style="border:0;padding:0;margin:0 0 20px"><legend style="font-weight:700;margin-bottom:8px">Mon rendez-vous</legend>' +
           '<label for="demType" style="display:block;font-weight:600;margin-bottom:4px">Que souhaitez-vous changer ?</label>' +
-          '<select id="demType" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:inherit;font-size:16px;margin-bottom:12px">' +
+          '<select id="demType" style="' + STYLE_CHAMP + ';margin-bottom:12px">' +
             '<option value="">Choisir</option>' +
             '<option value="motif">Le motif du rendez-vous</option>' +
             '<option value="format">Le format : visio, présentiel ou domicile</option>' +
           '</select>' +
           '<label for="demRdv" style="display:block;font-weight:600;margin-bottom:4px">Précisez</label>' +
-          '<textarea id="demRdv" maxlength="' + MAX + '" rows="3" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:inherit;font-size:16px;box-sizing:border-box"></textarea>' +
+          '<textarea id="demRdv" maxlength="' + MAX + '" rows="3" style="' + STYLE_CHAMP + '"></textarea>' +
         '</fieldset>' +
         '<fieldset style="border:0;padding:0;margin:0 0 20px"><legend style="font-weight:700;margin-bottom:8px">Mon identité</legend>' +
           champ('demPrenom', 'Prénom', 'text', 'given-name') + champ('demNom', 'Nom', 'text', 'family-name') +
@@ -95,8 +88,18 @@
         '<p id="demErreur" role="alert" style="color:var(--alertLine);font-weight:600;min-height:1.4em"></p>' +
         '<button type="submit" class="btn">Enregistrer mes informations</button>' +
         '<p id="demStatut" role="status" aria-live="polite" style="margin-top:12px"></p>' +
-      '</form>' +
-      '</section>';
+      '</form></div></section>' +
+
+      '<section class="card" aria-labelledby="reserver-titre" style="margin:32px 0">' +
+      '<h2 id="reserver-titre" style="margin:0 0 12px;font-size:20px">Réserver ma prochaine séance</h2>' +
+      '<form id="formCreneau" novalidate>' +
+        '<fieldset style="border:0;padding:0;margin:0">' +
+          '<legend style="font-weight:700;margin-bottom:8px">Choisir un créneau</legend>' +
+          '<div id="creneauxListe" style="margin-bottom:12px"></div>' +
+          '<p id="creneauStatut" role="status" aria-live="polite" style="min-height:1.4em"></p>' +
+          '<button type="submit" id="creneauBouton" class="btn" disabled>Confirmer ce créneau</button>' +
+        '</fieldset>' +
+      '</form></section>';
   }
 
   function lireInfos() {
@@ -235,6 +238,14 @@
     hote.id = "portailEspace";
     hote.innerHTML = squelette();
     app.parentNode.insertBefore(hote, app.nextSibling);
+    var infosBouton = hote.querySelector("#infosBouton");
+    infosBouton.addEventListener("click", function () {
+      var zone = hote.querySelector("#infosZone");
+      var ouvrir = zone.hidden;
+      zone.hidden = !ouvrir;
+      infosBouton.setAttribute("aria-expanded", String(ouvrir));
+      infosBouton.textContent = ouvrir ? "Masquer mes informations" : "Afficher mes informations";
+    });
 
     var libresCourants = [];
     chargerCreneaux(db, hote, clientId).then(function (liste) { libresCourants = liste; });
