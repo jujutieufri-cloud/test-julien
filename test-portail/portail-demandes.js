@@ -12,6 +12,12 @@
   function isoDate(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function minutes(h) { var p = String(h || "").split(":"); return (+p[0]) * 60 + (+p[1] || 0); }
 
+  // Créneaux réservés aux nouveaux clients : ils ne sont pas proposés aux clients déjà accompagnés
+  var RESERVES_NOUVEAUX = [{ j: 2, h: "17:30" }, { j: 4, h: "17:30" }, { j: 3, h: "09:30" }, { j: 6, h: "09:30" }];
+  function estReserveNouveau(c) {
+    return RESERVES_NOUVEAUX.some(function (r) { return r.h === c.heure && r.j === c.dt.getDay(); });
+  }
+
   // Créneaux libres (avant prise en compte des réservations) sur un nombre de jours donné
   function genererCreneaux(horaires, dureeMin, maintenant, nbJours) {
     var out = [];
@@ -156,7 +162,7 @@
     var liste = [];
     return db.collection("settings").doc("coach").get().then(function (s) {
       var cfg = s.exists ? s.data() : {};
-      var candidats = genererCreneaux(cfg.horaires, cfg.dureeSeanceMin, new Date(), 14);
+      var candidats = genererCreneaux(cfg.horaires, cfg.dureeSeanceMin, new Date(), 14).filter(function (c) { return !estReserveNouveau(c); });
       var dates = candidats.map(function (c) { return c.date; }).filter(function (d, i, a) { return a.indexOf(d) === i; });
       return Promise.all(dates.map(function (d) {
         return db.collection("bookedSlots").where("date", "==", d).get();
@@ -247,5 +253,5 @@
     });
   }
 
-  window.PortailDemandes = { reclamer: reclamer, monter: monter, valider: valider, genererCreneaux: genererCreneaux };
+  window.PortailDemandes = { reclamer: reclamer, monter: monter, valider: valider, genererCreneaux: genererCreneaux, estReserveNouveau: estReserveNouveau };
 })();
