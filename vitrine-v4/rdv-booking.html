@@ -597,6 +597,9 @@ function remplirCreneauxJour(dateStr, slotsWrap) {
     if (p.ouvert) tousLesCreneaux = tousLesCreneaux.concat(genererCreneaux(p.debut, p.fin, currentDureeRdv));
   });
 
+  // Créneaux réservés aux nouveaux clients : proposés dans le bloc dédié, pas dans la liste générale
+  const RESERVES_NOUVEAUX = [{j:2,h:"17:30"},{j:4,h:"17:30"},{j:3,h:"09:30"},{j:6,h:"09:30"}];
+  tousLesCreneaux = tousLesCreneaux.filter(c => !RESERVES_NOUVEAUX.some(r => r.j === d.getDay() && r.h === c));
   if (!tousLesCreneaux.length) {
     const vide = document.createElement("div");
     vide.className = "jour-vide";
