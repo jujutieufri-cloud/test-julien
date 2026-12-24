@@ -1,0 +1,1681 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>
+/* Base de données simulée (API compatible Firebase 9) pour tester le portail.
+   Tout reste en mémoire dans le navigateur. Aucune donnée réelle n'est utilisée. */
+(function () {
+  "use strict";
+  var store = {}, log = [], failRule = null, seq = 0, authObj;
+
+  function clone(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
+  function has(p) { return Object.prototype.hasOwnProperty.call(store, p); }
+  function fail(code, msg) { var e = new Error(msg || code); e.code = code; return Promise.reject(e); }
+  function resoudre(obj) {
+    var out = {};
+    Object.keys(obj || {}).forEach(function (k) {
+      var v = obj[k];
+      out[k] = (v && v.__ts) ? new Date().toISOString() : v;
+    });
+    return out;
+  }
+  function instantane(p) {
+    var ex = has(p);
+    return { id: p.split("/").pop(), exists: ex, ref: new DocRef(p), data: function () { return ex ? clone(store[p]) : undefined; } };
+  }
+
+  function DocRef(p) { this.path = p; this.id = p.split("/").pop(); }
+  DocRef.prototype.collection = function (n) { return new ColRef(this.path + "/" + n); };
+  DocRef.prototype.get = function () { log.push(["get", this.path]); return Promise.resolve(instantane(this.path)); };
+  DocRef.prototype.set = function (data) {
+    log.push(["set", this.path]);
+    if (failRule && failRule("set", this.path)) return fail("unavailable", "simulé");
+    // Règle réelle : une réservation de créneau ne peut être créée qu'une seule fois
+    if (this.path.indexOf("bookedSlots/") === 0 && has(this.path)) return fail("permission-denied", "créneau déjà existant");
+    store[this.path] = resoudre(data);
+    return Promise.resolve();
+  };
+  DocRef.prototype.update = function (data) {
+    log.push(["update", this.path]);
+    if (failRule && failRule("update", this.path)) return fail("unavailable", "simulé");
+    if (!has(this.path)) return fail("not-found", "document inexistant");
+    store[this.path] = Object.assign({}, store[this.path], resoudre(data));
+    return Promise.resolve();
+  };
+  DocRef.prototype.delete = function () {
+    log.push(["delete", this.path]);
+    if (failRule && failRule("delete", this.path)) return fail("unavailable", "simulé");
+    delete store[this.path];
+    return Promise.resolve();
+  };
+
+  function ColRef(p, filtres, ordre, limite) { this.path = p; this.filtres = filtres || []; this.ordre = ordre || null; this.limite = limite || null; }
+  ColRef.prototype.doc = function (id) { return new DocRef(this.path + "/" + (id || ("auto" + (++seq)))); };
+  ColRef.prototype.add = function (data) { var r = this.doc(); return r.set(data).then(function () { return r; }); };
+  ColRef.prototype.where = function (f, op, v) { return new ColRef(this.path, this.filtres.concat([[f, op, v]]), this.ordre, this.limite); };
+  ColRef.prototype.orderBy = function (f, d) { return new ColRef(this.path, this.filtres, [f, d || "asc"], this.limite); };
+  ColRef.prototype.limit = function (n) { return new ColRef(this.path, this.filtres, this.ordre, n); };
+  ColRef.prototype.get = function () {
+    var self = this, prefixe = this.path + "/";
+    log.push(["list", this.path]);
+    var docs = Object.keys(store)
+      .filter(function (k) { return k.indexOf(prefixe) === 0 && k.slice(prefixe.length).indexOf("/") === -1; })
+      .map(instantane);
+    docs = docs.filter(function (d) {
+      return self.filtres.every(function (f) { return f[1] === "==" ? d.data()[f[0]] === f[2] : true; });
+    });
+    if (self.ordre) docs.sort(function (a, b) {
+      var x = a.data()[self.ordre[0]], y = b.data()[self.ordre[0]];
+      var r = x < y ? -1 : (x > y ? 1 : 0);
+      return self.ordre[1] === "desc" ? -r : r;
+    });
+    if (self.limite) docs = docs.slice(0, self.limite);
+    return Promise.resolve({ docs: docs, empty: docs.length === 0, size: docs.length, forEach: function (fn) { docs.forEach(fn); } });
+  };
+  ColRef.prototype.onSnapshot = function (cb) { this.get().then(cb); return function () {}; };
+
+  function Firestore() {}
+  Firestore.prototype.collection = function (n) { return new ColRef(n); };
+  Firestore.prototype.doc = function (p) { return new DocRef(p); };
+  Firestore.prototype.runTransaction = function (fn) {
+    var tx = {
+      get: function (ref) { return ref.get(); },
+      set: function (ref, d) { return ref.set(d); },
+      update: function (ref, d) { return ref.update(d); },
+      delete: function (ref) { return ref.delete(); }
+    };
+    return Promise.resolve().then(function () { return fn(tx); });
+  };
+
+  authObj = {
+    currentUser: null,
+    signInAnonymously: function () {
+      authObj.currentUser = { uid: "anon-test-" + (++seq) };
+      return Promise.resolve({ user: authObj.currentUser });
+    }
+  };
+
+  var firebase = {
+    apps: [],
+    initializeApp: function () { return {}; },
+    auth: function () { return authObj; },
+    firestore: function () { return new Firestore(); }
+  };
+  firebase.firestore.FieldValue = { serverTimestamp: function () { return { __ts: true }; } };
+  window.firebase = firebase;
+  window.html2pdf = function () { return { from: function () { return { set: function () { return { save: function () { return Promise.resolve(); } }; }, save: function () { return Promise.resolve(); } }; } }; };
+
+  // Données de test fictives
+  store["clients/TEST_C1"] = { nom: "Client", prenom: "Test", email: "test@example.com", tel: "0600000000", adresse: "1 rue du Test 60300 Senlis", statut: "actif", notes: "note coach test", portalToken: "TOKEN_TEST_1234567890" };
+  store["portalLinks/TOKEN_TEST_1234567890"] = { clientId: "TEST_C1", createdAt: "2026-12-24" };
+  store["sessions/TEST_C1_current"] = { clientId: "TEST_C1", date: "2026-12-29", heure: "17:30", motif: "Test", format: "visio" };
+  store["bookedSlots/2026-12-29_17:30"] = { date: "2026-12-29", heure: "17:30", clientId: "TEST_C1", reservedAt: "2026-12-01" };
+  store["clients/TEST_C1/contracts/K1"] = { titre: "Contrat test", nom: "Contrat test", createdAt: "2026-12-02" };
+  store["settings/coach"] = { dureeSeanceMin: 60, horaires: { mardi: { plages: [{ ouvert: true, debut: "17:30", fin: "18:30" }] }, samedi: { plages: [{ ouvert: true, debut: "09:30", fin: "10:30" }] } } };
+
+  window.__FAKE = {
+    store: store,
+    log: log,
+    get: function (p) { return has(p) ? clone(store[p]) : undefined; },
+    put: function (p, d) { store[p] = clone(d); },
+    setFail: function (fn) { failRule = fn; }
+  };
+})();
+
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Banc d’essai · Mon espace — Coaching</title>
+<style>
+  :root{
+    box-sizing:border-box;
+    color-scheme:light;
+    --bg:#F7F3E8; --card:#FFFDF7; --line:#E4DAC0; --text:#3A3226; --muted:#5A5648;
+    --accent:#7A5C1A; --onAccent:#FFFFFF; --accentSoft:#FBF5E4;
+    --field:#FFFFFF; --ok:#2F7D3B; --alertBg:#FFF5F3; --alertLine:#C0392B;
+    --paperBg:#FFFDF7; --paperText:#2E2A20;
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#1C1812; --card:#26211A; --line:#4A4030; --text:#F0E8D2; --muted:#B8AC94;
+    --accent:#E0BC6A; --onAccent:#1C1812; --accentSoft:#2E2718;
+    --field:#1C1812; --ok:#7FD59B; --alertBg:#3A1D1A; --alertLine:#E5736F;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme:dark;
+      --bg:#1C1812; --card:#26211A; --line:#4A4030; --text:#F0E8D2; --muted:#B8AC94;
+      --accent:#E0BC6A; --onAccent:#1C1812; --accentSoft:#2E2718;
+      --field:#1C1812; --ok:#7FD59B; --alertBg:#3A1D1A; --alertLine:#E5736F;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-size:16px;line-height:1.5}
+  #app{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  textarea,select,input[type=text],input[type=email],input[type=search],input[type=number],input[type=date],input[type=time]{background:var(--field);color:var(--text);font:inherit;font-size:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+  h1{font-size:22px;margin:4px 0 2px;line-height:1.25}
+  .muted{color:var(--muted);font-size:14px}
+  .reminder{background:var(--accentSoft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px;font-size:15px;line-height:1.55}
+  .reminder b{color:var(--accent)}
+  .tabs{display:flex;gap:8px;margin:18px 0 14px}
+  .tab-btn{flex:1;padding:10px;min-height:44px;border:1px solid var(--line);background:var(--field);border-radius:10px;font-weight:600;font-size:14.5px;cursor:pointer;color:var(--text)}
+  .tab-btn.active{background:var(--accent);color:var(--onAccent);border-color:var(--accent)}
+  .outil-desc{color:var(--muted);font-size:14.5px;line-height:1.5;margin-bottom:14px;font-style:italic}
+  .rv-summary{background:var(--accentSoft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6;margin-bottom:14px}
+  .rv-dom{background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:0 14px}
+  .rv-dom[open]{padding-bottom:14px}
+  .rv-dhead{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:13px 0;min-height:48px}
+  .rv-dhead::-webkit-details-marker{display:none}
+  .rv-title{flex:1;font-weight:600;font-size:15.5px;line-height:1.4}
+  .rv-dscore{display:flex;flex-direction:column;align-items:flex-end;color:var(--accent);line-height:1.1}
+  .rv-dscore b{font-size:20px}
+  .rv-dscore small{font-size:12px;color:var(--muted)}
+  .rv-chev{font-size:20px;color:var(--muted);transition:transform .2s}
+  .rv-dom[open] .rv-chev{transform:rotate(90deg)}
+  .rv-q{padding:12px 0 10px;border-top:1px solid var(--line)}
+  .rv-q-top{display:flex;align-items:flex-start;gap:10px}
+  .rv-q-text{flex:1;font-size:15.5px;line-height:1.5}
+  .rv-q-score{min-width:26px;text-align:right;font-weight:700;font-size:18px;color:var(--accent)}
+  .rv-slider{width:100%;margin:10px 0 2px;accent-color:var(--accent);height:34px}
+  .rv-slider.untouched{opacity:.6}
+  .rv-scale{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+  .rv-note{width:100%;margin-top:9px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;line-height:1.45;background:var(--field);color:var(--text)}
+  .rv-saved{font-size:13px;color:var(--ok);text-align:right;min-height:17px}
+  .btn{display:inline-block;background:var(--accent);color:var(--onAccent);border:none;border-radius:10px;padding:12px 18px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
+  .contract-view{border:0;padding:0;background:transparent}
+  .empty{color:var(--muted);font-size:14.5px;text-align:center;padding:30px 10px}
+  /* Affichage clair / sombre : libellés du bouton (sans JavaScript supplémentaire) */
+  .theme-btn{min-height:44px;padding:8px 12px;border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:10px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .th-light,.th-dark{display:none}
+  html[data-theme="light"] .th-auto,html[data-theme="light"] .th-dark{display:none}
+  html[data-theme="light"] .th-light{display:inline}
+  html[data-theme="dark"] .th-auto,html[data-theme="dark"] .th-light{display:none}
+  html[data-theme="dark"] .th-dark{display:inline}
+  /* Lecture du contrat : feuille toujours lisible, texte agrandissable, fond clair ou sombre au choix */
+  .lecture-contrat{margin-top:8px}
+  .lecture-barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  .lecture-barre button{min-height:44px;min-width:44px;padding:8px 12px;border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:10px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .papier{background:var(--paperBg);color:var(--paperText);border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;max-height:70vh;zoom:var(--ct-zoom,1.3);-webkit-overflow-scrolling:touch}
+  html[data-ct-nuit="1"] .papier{background:#E3E7ED;filter:invert(1) hue-rotate(180deg)}
+  html[data-ct-nuit="1"] .si-nuit,html[data-ct-nuit="0"] .si-clair{display:none}
+  @media (max-width:560px){
+    .papier div[style*="display:flex"]{flex-wrap:wrap !important}
+    .papier div[style*="flex:1"]{flex:1 1 100% !important;min-width:0}
+  }
+</style>
+<script>(function(){try{var t=localStorage.getItem("portail_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<script>
+/* Espace client : modification de ses informations personnelles, du motif et du format,
+   et choix de son prochain créneau. Tout passe par le lien personnel du client. */
+(function () {
+  "use strict";
+  var MAX = 200;
+  var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var TEL = /^(\+33|0)[1-9]( ?\d{2}){4}$/;
+
+  function nettoyer(v) { return String(v || "").trim().slice(0, MAX); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function isoDate(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function minutes(h) { var p = String(h || "").split(":"); return (+p[0]) * 60 + (+p[1] || 0); }
+
+  // Créneaux libres (avant prise en compte des réservations) sur un nombre de jours donné
+  function genererCreneaux(horaires, dureeMin, maintenant, nbJours) {
+    var out = [];
+    var duree = +dureeMin || 60;
+    for (var i = 0; i < nbJours; i++) {
+      var d = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + i);
+      var jour = horaires && horaires[JOURS[d.getDay()]];
+      if (!jour || !jour.plages) continue;
+      jour.plages.forEach(function (p) {
+        if (!p.ouvert) return;
+        var fin = minutes(p.fin);
+        for (var m = minutes(p.debut); m + duree <= fin; m += duree) {
+          var dt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(m / 60), m % 60);
+          if (dt <= maintenant) continue;
+          out.push({ date: isoDate(d), heure: pad(Math.floor(m / 60)) + ":" + pad(m % 60), dt: dt });
+        }
+      });
+    }
+    return out.sort(function (a, b) { return a.dt - b.dt; });
+  }
+
+  function reclamer(token) {
+    var db = firebase.firestore();
+    var ref = db.collection("portalLinks").doc(token);
+    return ref.get().then(function (snap) {
+      if (!snap.exists) return snap;
+      var user = firebase.auth().currentUser;
+      if (user && !snap.data().authUid) {
+        return ref.update({ authUid: user.uid }).then(function () { return ref.get(); });
+      }
+      return snap;
+    });
+  }
+
+  function champ(id, label, type, auto) {
+    return '<div style="margin-bottom:12px"><label for="' + id + '" style="display:block;font-weight:600;margin-bottom:4px">' + label + '</label>' +
+      '<input id="' + id + '" type="' + type + '" autocomplete="' + auto + '" maxlength="' + MAX + '" style="width:100%;padding:10px;border:1px solid #9AA59E;border-radius:8px;font:inherit;box-sizing:border-box"></div>';
+  }
+
+  function squelette() {
+    return '<section aria-labelledby="espace-titre" style="margin:32px 0;padding:20px;border:2px solid #4E6B5C;border-radius:16px;background:#fff">' +
+      '<h2 id="espace-titre" style="margin:0 0 16px;font-size:22px">Mon espace</h2>' +
+
+      '<form id="formCreneau" novalidate style="margin-bottom:32px">' +
+        '<fieldset style="border:0;padding:0;margin:0">' +
+          '<legend style="font-weight:700;margin-bottom:8px">Choisir mon prochain rendez-vous</legend>' +
+          '<div id="creneauxListe" style="margin-bottom:12px"></div>' +
+          '<p id="creneauStatut" role="status" aria-live="polite" style="min-height:1.4em"></p>' +
+          '<button type="submit" id="creneauBouton" style="padding:12px 22px;border-radius:999px;border:2px solid #4E6B5C;background:#4E6B5C;color:#fff;font:inherit;font-weight:700;cursor:pointer" disabled>Confirmer ce créneau</button>' +
+        '</fieldset>' +
+      '</form>' +
+
+      '<form id="formInfos" novalidate>' +
+        '<fieldset style="border:0;padding:0;margin:0 0 20px">' +
+          '<legend style="font-weight:700;margin-bottom:8px">Mon rendez-vous</legend>' +
+          '<label for="demType" style="display:block;font-weight:600;margin-bottom:4px">Que souhaitez-vous changer ?</label>' +
+          '<select id="demType" style="width:100%;padding:10px;border:1px solid #9AA59E;border-radius:8px;font:inherit;margin-bottom:12px">' +
+            '<option value="">Choisir</option>' +
+            '<option value="motif">Le motif du rendez-vous</option>' +
+            '<option value="format">Le format : visio, présentiel ou domicile</option>' +
+          '</select>' +
+          '<label for="demRdv" style="display:block;font-weight:600;margin-bottom:4px">Précisez</label>' +
+          '<textarea id="demRdv" maxlength="' + MAX + '" rows="3" style="width:100%;padding:10px;border:1px solid #9AA59E;border-radius:8px;font:inherit;box-sizing:border-box"></textarea>' +
+        '</fieldset>' +
+        '<fieldset style="border:0;padding:0;margin:0 0 20px"><legend style="font-weight:700;margin-bottom:8px">Mon identité</legend>' +
+          champ('demPrenom', 'Prénom', 'text', 'given-name') + champ('demNom', 'Nom', 'text', 'family-name') +
+        '</fieldset>' +
+        '<fieldset style="border:0;padding:0;margin:0 0 20px"><legend style="font-weight:700;margin-bottom:8px">Mes coordonnées</legend>' +
+          champ('demTel', 'Téléphone', 'tel', 'tel') + champ('demEmail', 'E-mail', 'email', 'email') +
+        '</fieldset>' +
+        '<fieldset style="border:0;padding:0;margin:0 0 20px"><legend style="font-weight:700;margin-bottom:8px">Mon adresse</legend>' +
+          champ('demRue', 'Rue et numéro', 'text', 'street-address') + champ('demCp', 'Code postal', 'text', 'postal-code') + champ('demVille', 'Ville', 'text', 'address-level2') +
+        '</fieldset>' +
+        '<p id="demErreur" role="alert" style="color:#8A2B1E;font-weight:600;min-height:1.4em"></p>' +
+        '<button type="submit" style="padding:12px 22px;border-radius:999px;border:2px solid #4E6B5C;background:#4E6B5C;color:#fff;font:inherit;font-weight:700;cursor:pointer">Enregistrer mes informations</button>' +
+        '<p id="demStatut" role="status" aria-live="polite" style="margin-top:12px"></p>' +
+      '</form>' +
+      '</section>';
+  }
+
+  function lireInfos() {
+    var v = function (id) { return nettoyer(document.getElementById(id).value); };
+    var rue = v("demRue"), cp = v("demCp"), ville = v("demVille");
+    return {
+      rdvType: document.getElementById("demType").value,
+      rdvPrecision: nettoyer(document.getElementById("demRdv").value),
+      coords: {
+        prenom: v("demPrenom"), nom: v("demNom"), tel: v("demTel"), email: v("demEmail"),
+        adresse: [rue, [cp, ville].filter(Boolean).join(" ")].filter(Boolean).join(", ")
+      }
+    };
+  }
+
+  function valider(d) {
+    var e = [];
+    var c = d.coords;
+    var rien = !d.rdvType && !d.rdvPrecision && !c.prenom && !c.nom && !c.tel && !c.email && !c.adresse;
+    if (rien) e.push("Remplissez au moins un champ à modifier.");
+    if (d.rdvPrecision && !d.rdvType) e.push("Choisissez ce que vous souhaitez changer dans le rendez-vous.");
+    if (d.rdvType && !d.rdvPrecision) e.push("Précisez votre demande.");
+    if (c.tel && !TEL.test(c.tel)) e.push("Le téléphone ne semble pas valide.");
+    if (c.email && !EMAIL.test(c.email)) e.push("L’adresse e-mail ne semble pas valide.");
+    return e;
+  }
+
+  // Écrit dans la fiche client seulement les coordonnées personnelles, et le motif ou le format du rendez-vous
+  function enregistrerInfos(db, clientId, d) {
+    var taches = [];
+    var c = d.coords, maj = {};
+    if (c.prenom) maj.prenom = c.prenom;
+    if (c.nom) maj.nom = c.nom;
+    if (c.tel) maj.tel = c.tel;
+    if (c.email) maj.email = c.email;
+    if (c.adresse) maj.adresse = c.adresse;
+    if (Object.keys(maj).length) taches.push(db.collection("clients").doc(clientId).update(maj));
+    if (d.rdvType) {
+      var rdv = {};
+      rdv[d.rdvType] = d.rdvPrecision;
+      taches.push(db.collection("sessions").doc(clientId + "_current").update(rdv));
+    }
+    return Promise.all(taches);
+  }
+
+  function afficherCreneaux(hote, libres, onChoix) {
+    var zone = hote.querySelector("#creneauxListe");
+    var bouton = hote.querySelector("#creneauBouton");
+    zone.innerHTML = "";
+    libres.forEach(function (c, i) {
+      var id = "creneau_" + i;
+      var label = c.dt.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + c.heure.replace(":", "h");
+      var wrap = document.createElement("div");
+      wrap.style.marginBottom = "8px";
+      wrap.innerHTML = '<input type="radio" name="creneau" id="' + id + '" value="' + i + '"> <label for="' + id + '">' + label + "</label>";
+      zone.appendChild(wrap);
+    });
+    zone.addEventListener("change", function () { bouton.disabled = false; });
+    onChoix(libres);
+  }
+
+  function chargerCreneaux(db, hote, clientId) {
+    var statut = hote.querySelector("#creneauStatut");
+    var liste = [];
+    return db.collection("settings").doc("coach").get().then(function (s) {
+      var cfg = s.exists ? s.data() : {};
+      var candidats = genererCreneaux(cfg.horaires, cfg.dureeSeanceMin, new Date(), 14);
+      var dates = candidats.map(function (c) { return c.date; }).filter(function (d, i, a) { return a.indexOf(d) === i; });
+      return Promise.all(dates.map(function (d) {
+        return db.collection("bookedSlots").where("date", "==", d).get();
+      })).then(function (snaps) {
+        var pris = {};
+        snaps.forEach(function (sn) { sn.forEach(function (doc) { var x = doc.data(); pris[x.date + "_" + x.heure] = true; }); });
+        liste = candidats.filter(function (c) { return !pris[c.date + "_" + c.heure]; });
+        afficherCreneaux(hote, liste, function () {});
+        statut.textContent = liste.length ? "" : "Aucun créneau libre dans les 14 prochains jours. Écrivez à votre coach.";
+      });
+    }).catch(function () {
+      statut.textContent = "Les horaires ne sont pas disponibles pour le moment.";
+    }).then(function () { return liste; });
+  }
+
+  // Réserve le créneau choisi : crée le créneau (refusé s'il existe déjà), met le rendez-vous à jour,
+  // puis libère l'ancien créneau. En cas d'échec de la mise à jour, le créneau créé est retiré.
+  function reserver(db, clientId, choisi) {
+    var ref = db.collection("sessions").doc(clientId + "_current");
+    var idNouveau = choisi.date + "_" + choisi.heure;
+    var nouveau = db.collection("bookedSlots").doc(idNouveau);
+    return ref.get().then(function (snap) {
+      var ancien = snap.exists ? snap.data() : {};
+      return nouveau.set({ date: choisi.date, heure: choisi.heure, reservedAt: new Date().toISOString(), clientId: clientId })
+        .then(function () {
+          return ref.update({ date: choisi.date, heure: choisi.heure }).catch(function (err) {
+            return nouveau.delete().then(function () { throw err; });
+          });
+        })
+        .then(function () {
+          if (ancien.date && ancien.heure && ancien.date + "_" + ancien.heure !== idNouveau) {
+            return db.collection("bookedSlots").doc(ancien.date + "_" + ancien.heure).delete().catch(function () {});
+          }
+        });
+    });
+  }
+
+  function monter(app, token, clientId) {
+    if (!app || !token || !clientId || !window.firebase || !firebase.firestore) return;
+    if (document.getElementById("portailEspace")) return;
+    var db = firebase.firestore();
+    var hote = document.createElement("div");
+    hote.id = "portailEspace";
+    hote.innerHTML = squelette();
+    app.parentNode.insertBefore(hote, app.nextSibling);
+
+    var libresCourants = [];
+    chargerCreneaux(db, hote, clientId).then(function (liste) { libresCourants = liste; });
+
+    hote.querySelector("#formCreneau").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var statut = hote.querySelector("#creneauStatut");
+      var bouton = hote.querySelector("#creneauBouton");
+      var choix = hote.querySelector('input[name="creneau"]:checked');
+      if (!choix) { statut.textContent = "Choisissez un créneau."; return; }
+      var creneau = libresCourants[+choix.value];
+      bouton.disabled = true; statut.textContent = "Réservation en cours…";
+      reserver(db, clientId, creneau).then(function () {
+        statut.textContent = "Votre rendez-vous est fixé : " + creneau.date + " à " + creneau.heure.replace(":", "h") + ".";
+        hote.querySelector("#creneauxListe").innerHTML = "";
+        libresCourants = [];
+      }).catch(function () {
+        bouton.disabled = false;
+        chargerCreneaux(db, hote, clientId).then(function (liste) {
+          libresCourants = liste;
+          statut.textContent = "Ce créneau vient d’être pris, ou le rendez-vous n’a pas pu être mis à jour. Choisissez un autre créneau ou écrivez à votre coach.";
+        });
+      });
+    });
+
+    var formInfos = hote.querySelector("#formInfos");
+    formInfos.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var erreur = hote.querySelector("#demErreur");
+      var statut = hote.querySelector("#demStatut");
+      var bouton = formInfos.querySelector("button[type=submit]");
+      var d = lireInfos();
+      var erreurs = valider(d);
+      erreur.textContent = erreurs.join(" ");
+      if (erreurs.length) return;
+      bouton.disabled = true; statut.textContent = "Enregistrement…";
+      enregistrerInfos(db, clientId, d).then(function () {
+        formInfos.reset();
+        statut.textContent = "Vos informations sont enregistrées.";
+      }).catch(function () {
+        statut.textContent = "L’enregistrement n’a pas abouti. Réessayez dans un instant.";
+      }).then(function () { bouton.disabled = false; });
+    });
+  }
+
+  window.PortailDemandes = { reclamer: reclamer, monter: monter, valider: valider, genererCreneaux: genererCreneaux };
+})();
+
+</script>
+</head>
+<body>
+<div role="status" style="background:#fff3cd;color:#5c4400;padding:10px 14px;font:600 14px system-ui,sans-serif;text-align:center;border-bottom:2px solid #d4a017">BANC D’ESSAI : données fictives, aucune donnée réelle. Rechargez la page pour tout réinitialiser.</div>
+<div id="app"><div class="empty">Chargement…</div></div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDMV0s1MPRzjswK_WFKO7VrV3rxl0p4xdM",
+  authDomain: "la-clairiere-3e804.firebaseapp.com",
+  projectId: "la-clairiere-3e804",
+  storageBucket: "la-clairiere-3e804.appspot.com"
+};
+try { firebase.initializeApp(firebaseConfig); } catch (e) { console.error("firebase init:", e); }
+
+/* ═══ Moteur Outils (Ikigaï / Arbre de vie) — identique au côté coach ═══ */
+const OUTILS_DEF = {
+  ikigai: {
+    titre: "Ikigaï",
+    intro: "4 thèmes, chacun exploré par 5 questions notées de 1 à 10. Prends ton temps, il n'y a pas de bonne réponse.",
+    domaines: [
+      { id:"passion", icone:"❤️", court:"Passion", titre:"Passion — Ce que j'aime",
+        questions:[
+          "Je sais nommer ce qui me passionne vraiment.",
+          "Je m'offre régulièrement du temps pour ces activités.",
+          "Quand je m'y consacre, j'oublie le temps qui passe.",
+          "Ces activités me donnent de l'énergie plutôt que d'en prendre.",
+          "J'ose défendre ce que j'aime, même si les autres ne comprennent pas." ] },
+      { id:"talent", icone:"💪", court:"Talent", titre:"Talent — Ce en quoi je suis doué(e)",
+        questions:[
+          "Je sais nommer mes points forts sans hésiter.",
+          "Les autres reconnaissent mes qualités et me sollicitent pour elles.",
+          "J'utilise mes talents dans mon quotidien.",
+          "J'ai confiance dans mes compétences.",
+          "Je continue d'apprendre et de progresser dans ce que je fais bien." ] },
+      { id:"mission", icone:"🌍", court:"Mission", titre:"Mission — Ce dont le monde a besoin",
+        questions:[
+          "Je vois à qui ce que je sais faire peut être utile.",
+          "Je sais quel problème j'ai envie d'aider à résoudre.",
+          "Je ressens que mon action a un effet concret sur les autres.",
+          "Mes valeurs guident ce que je propose autour de moi.",
+          "Je me sens utile là où je suis aujourd'hui." ] },
+      { id:"profession", icone:"💰", court:"Profession", titre:"Profession — Ce pour quoi on peut me payer",
+        questions:[
+          "Je vois des moyens concrets de transformer mes talents en revenus.",
+          "Je connais des personnes prêtes à payer pour ce que je propose.",
+          "Mes revenus actuels couvrent mes besoins essentiels.",
+          "Je sais présenter et valoriser ce que je propose.",
+          "Je me sens légitime de demander une juste rémunération." ] }
+    ]
+  },
+  arbre: {
+    titre: "Arbre de vie",
+    intro: "6 thèmes, chacun exploré par 5 questions notées de 1 à 10. Prends ton temps, il n'y a pas de bonne réponse.",
+    domaines: [
+      { id:"racines", icone:"🌱", court:"Racines", titre:"Racines — D'où je viens, ce qui me porte",
+        questions:[
+          "Je connais mon histoire et d'où je viens.",
+          "Je m'appuie sur des personnes qui comptent pour moi (famille, amis, mentors).",
+          "Je me sens soutenu(e) quand j'en ai besoin.",
+          "Je reconnais ce que mes origines m'ont transmis de précieux.",
+          "Je me sens ancré(e) et stable dans ma vie actuelle." ] },
+      { id:"tronc", icone:"🌳", court:"Tronc", titre:"Tronc — Mes valeurs, mon identité",
+        questions:[
+          "Je sais nommer mes valeurs essentielles.",
+          "Mes choix de vie sont en accord avec mes valeurs.",
+          "Je me sens fidèle à moi-même.",
+          "Je sais dire non à ce qui va contre mes valeurs.",
+          "Je me sens en sécurité dans qui je suis." ] },
+      { id:"branches", icone:"🌿", court:"Branches", titre:"Branches — Mes compétences, mes domaines de vie",
+        questions:[
+          "Je sais nommer mes compétences et mes ressources.",
+          "Je me sens capable de faire face aux imprévus.",
+          "Je m'appuie sur plusieurs domaines de vie qui m'équilibrent (travail, famille, loisirs...).",
+          "Je fais confiance à ma capacité d'apprendre de nouvelles choses.",
+          "Je sais demander de l'aide quand j'en ai besoin." ] },
+      { id:"feuilles", icone:"🍃", court:"Feuilles", titre:"Feuilles — Ce qui me fait grandir en ce moment",
+        questions:[
+          "J'ai un projet ou un objectif qui me motive en ce moment.",
+          "Je passe à l'action, même à tout petits pas.",
+          "J'apprends régulièrement quelque chose de nouveau.",
+          "Je prends le temps de me reposer et de respirer.",
+          "Je me sens en mouvement dans ma vie." ] },
+      { id:"fleurs", icone:"🌸", court:"Fleurs", titre:"Fleurs — La joie, la beauté, la créativité",
+        questions:[
+          "Je vis des moments de joie dans ma semaine.",
+          "Je m'accorde du temps pour des activités créatives ou qui me font plaisir.",
+          "Je remarque la beauté autour de moi.",
+          "Je sais rire et jouer, sans culpabiliser.",
+          "Je m'exprime de façon authentique (paroles, gestes, création)." ] },
+      { id:"fruits", icone:"🍎", court:"Fruits", titre:"Fruits — Ce que je réalise et transmets",
+        questions:[
+          "Je reconnais ce que j'ai accompli dans ma vie.",
+          "Je suis fier(e) de certaines de mes réalisations.",
+          "Je transmets ou partage ce que je sais.",
+          "Je vois l'effet positif de ce que j'apporte aux autres.",
+          "Je me laisse recevoir la reconnaissance des autres." ] }
+    ]
+  }
+};
+
+function esc(s){ return String(s===undefined||s===null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+function fmt1(v){ return (Math.round(v*10)/10).toString().replace(".",","); }
+
+const PORTAL = { clientId:null, client:null, sid:null, outils:{ikigai:{q:{},note:{},scores:{}},arbre:{q:{},note:{},scores:{}}}, tab:"ikigai" };
+
+function recalc(def, d){
+  d.scores = {};
+  def.domaines.forEach(dom=>{
+    const q = d.q[dom.id] || {};
+    const vals = Object.keys(q).map(k=>q[k]).filter(v=>typeof v==="number");
+    if (vals.length) d.scores[dom.id] = vals.reduce((a,b)=>a+b,0)/vals.length;
+  });
+}
+function statsOf(def, d){
+  let answered=0,total=0,lowQ=null,highQ=null;
+  def.domaines.forEach(dom=>{
+    total += dom.questions.length;
+    const q = d.q[dom.id]||{};
+    dom.questions.forEach((txt,i)=>{
+      const v=q[i]; if (typeof v!=="number") return;
+      answered++;
+      if (!lowQ||v<lowQ.v) lowQ={v,txt};
+      if (!highQ||v>highQ.v) highQ={v,txt};
+    });
+  });
+  const rated = def.domaines.filter(x=>d.scores[x.id]!==undefined);
+  const avg = rated.length ? rated.reduce((a,x)=>a+d.scores[x.id],0)/rated.length : null;
+  const lowDom = rated.length>1 ? rated.reduce((m,x)=>d.scores[x.id]<d.scores[m.id]?x:m, rated[0]) : null;
+  return {answered,total,avg,lowDom,lowQ,highQ};
+}
+function radarSvg(def, scores){
+  const n=def.domaines.length, cx=190, cy=175, R=100;
+  const ang = i => -Math.PI/2 + i*2*Math.PI/n;
+  const pt = (i,v) => [cx+Math.cos(ang(i))*R*v/10, cy+Math.sin(ang(i))*R*v/10];
+  const f = p => p[0].toFixed(1)+","+p[1].toFixed(1);
+  let rings=""; [2,4,6,8,10].forEach(k=>{ rings += `<polygon points="${def.domaines.map((_,i)=>f(pt(i,k))).join(" ")}" fill="none" stroke="var(--line)" stroke-width="1"/>`; });
+  let axes="",labels="",dots="";
+  def.domaines.forEach((dom,i)=>{
+    const e=pt(i,10);
+    axes += `<line x1="${cx}" y1="${cy}" x2="${e[0].toFixed(1)}" y2="${e[1].toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`;
+    const lx=cx+Math.cos(ang(i))*(R+22), ly=cy+Math.sin(ang(i))*(R+22);
+    labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="18">${dom.icone}</text>`;
+    const s=scores[dom.id];
+    if (s!==undefined){ const p=pt(i,s); dots += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="var(--accent)"/>`; }
+  });
+  const poly = def.domaines.map((dom,i)=>f(pt(i, scores[dom.id]===undefined?0:scores[dom.id]))).join(" ");
+  return `<svg viewBox="0 0 380 350" width="100%" style="max-width:340px;display:block;margin:0 auto">
+    ${rings}${axes}
+    <polygon points="${poly}" fill="rgba(156,122,46,0.18)" stroke="var(--accent)" stroke-width="2.3" stroke-linejoin="round"/>
+    ${dots}${labels}
+  </svg>`;
+}
+function summaryHtml(def, d){
+  const st = statsOf(def, d);
+  if (!st.answered) return `<span>Aucune question notée pour l'instant.</span>`;
+  let h = `<div><b>Moyenne :</b> ${fmt1(st.avg)}/10 · ${st.answered}/${st.total} questions notées</div>`;
+  if (st.lowDom) h += `<div><b>À regarder en premier :</b> ${st.lowDom.icone} ${esc(st.lowDom.court)} (${fmt1(d.scores[st.lowDom.id])}/10)</div>`;
+  return h;
+}
+function headScoreHtml(dom, d){
+  const q=d.q[dom.id]||{}; const n=Object.keys(q).filter(k=>typeof q[k]==="number").length;
+  const s=d.scores[dom.id];
+  return `<b>${s===undefined?"—":fmt1(s)}</b><small>${n}/${dom.questions.length}</small>`;
+}
+function questionHtml(tool, dom, i, d){
+  const v=(d.q[dom.id]||{})[i]; const has=typeof v==="number";
+  return `<div class="rv-q-top">
+      <div class="rv-q-text">${esc(dom.questions[i])}</div>
+      <div class="rv-q-score" id="qs-${tool}-${dom.id}-${i}">${has?v:"—"}</div>
+    </div>
+    <input type="range" class="rv-slider${has?"":" untouched"}" min="1" max="10" step="1" value="${has?v:5}"
+      oninput="slide('${tool}','${dom.id}',${i},this)" onpointerup="slideCommit('${tool}','${dom.id}',${i},this)">
+    <div class="rv-scale"><span>1 · pas du tout</span><span>10 · tout à fait</span></div>`;
+}
+function domainHtml(tool, dom, d, open){
+  const qs = dom.questions.map((_,i)=>{
+    const has = typeof (d.q[dom.id]||{})[i] === "number";
+    return `<div class="rv-q${has?" has":""}" id="q-${tool}-${dom.id}-${i}">${questionHtml(tool,dom,i,d)}</div>`;
+  }).join("");
+  return `<details class="rv-dom" id="dom-${tool}-${dom.id}"${open?" open":""}>
+    <summary class="rv-dhead">
+      <span class="rv-title">${dom.icone} ${esc(dom.titre)}</span>
+      <span class="rv-dscore" id="ds-${tool}-${dom.id}">${headScoreHtml(dom,d)}</span>
+      <span class="rv-chev">›</span>
+    </summary>
+    ${qs}
+    <input type="text" class="rv-note" placeholder="Tes mots sur ce thème (facultatif)" value="${esc(d.note[dom.id]||"")}" oninput="noteChange('${tool}','${dom.id}',this.value)">
+  </details>`;
+}
+function panelHtml(tool){
+  const def = OUTILS_DEF[tool], d = PORTAL.outils[tool];
+  return `<p class="outil-desc">${esc(def.intro)}</p>
+    <div id="radar-${tool}">${radarSvg(def, d.scores)}</div>
+    <div class="rv-summary" id="sum-${tool}">${summaryHtml(def, d)}</div>
+    ${def.domaines.map((dom,k)=>domainHtml(tool, dom, d, k===0)).join("")}
+    <div class="rv-saved" id="saved-${tool}"></div>`;
+}
+function refreshRadar(tool){
+  const def = OUTILS_DEF[tool], d = PORTAL.outils[tool];
+  recalc(def, d);
+  const r = document.getElementById("radar-"+tool); if (r) r.innerHTML = radarSvg(def, d.scores);
+  const s = document.getElementById("sum-"+tool); if (s) s.innerHTML = summaryHtml(def, d);
+  def.domaines.forEach(dom=>{ const h=document.getElementById("ds-"+tool+"-"+dom.id); if (h) h.innerHTML = headScoreHtml(dom, d); });
+}
+let _saveTimer=null;
+function persist(){
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(()=>{
+    firebase.firestore().collection("outils").doc(PORTAL.sid).set({
+      clientId: PORTAL.clientId, ikigai: PORTAL.outils.ikigai, arbre: PORTAL.outils.arbre,
+      updatedAt: new Date().toISOString()
+    }, { merge:true }).then(()=>{
+      ["ikigai","arbre"].forEach(t=>{ const el=document.getElementById("saved-"+t); if (el) el.textContent="✓ Enregistré"; });
+    }).catch(e=>console.error("Enregistrement impossible:", e));
+  }, 700);
+}
+function slide(tool, domId, i, el){
+  const d = PORTAL.outils[tool];
+  if (!d.q[domId]) d.q[domId]={};
+  const val = Number(el.value);
+  d.q[domId][i] = val;
+  el.classList.remove("untouched");
+  const row = el.closest(".rv-q"); if (row) row.classList.add("has");
+  const sc = document.getElementById(`qs-${tool}-${domId}-${i}`); if (sc) sc.textContent = String(val);
+  refreshRadar(tool); persist();
+}
+function slideCommit(tool, domId, i, el){ if (el.classList.contains("untouched")) slide(tool, domId, i, el); }
+function noteChange(tool, domId, val){ PORTAL.outils[tool].note[domId]=val; persist(); }
+function switchTab(tool){
+  PORTAL.tab = tool;
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active", b.dataset.tool===tool));
+  document.getElementById("panel").innerHTML = panelHtml(tool);
+}
+
+function frenchDate(iso){
+  if (!iso) return null;
+  const d = new Date(iso+"T00:00:00");
+  if (isNaN(d)) return null;
+  return d.toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
+}
+
+function parcoursHtml(parcours){
+  parcours = parcours || { phases: [], objectifs: [] };
+  const phasesHtml = (parcours.phases||[]).map(ph => `
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)">
+      <span style="font-size:17px">${ph.done ? "✅" : "⬜"}</span>
+      <span style="font-size:14px;${ph.done ? "text-decoration:line-through;color:var(--muted)" : ""}">${esc(ph.label)}</span>
+    </div>`).join("");
+  const objHtml = (parcours.objectifs||[]).map(ob => `
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px">
+        <span>${esc(ob.titre)}</span><b style="color:var(--accent)">${ob.progression||0}%</b>
+      </div>
+      <div style="background:var(--line);border-radius:6px;height:8px;overflow:hidden">
+        <div style="background:var(--accent);height:100%;width:${ob.progression||0}%"></div>
+      </div>
+    </div>`).join("");
+  return `
+    <div style="font-weight:700;margin-bottom:8px">🧗 Mon parcours</div>
+    ${phasesHtml || '<p class="muted" style="margin:4px 0">Les étapes seront ajoutées par ton coach.</p>'}
+    ${objHtml ? `<div style="margin-top:16px">${objHtml}</div>` : ""}
+  `;
+}
+
+function exerciceSimpleHtml(ex, idx){
+  return `
+    <label style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer">
+      <input type="checkbox" ${ex.done ? "checked" : ""} onchange="toggleExercice(${idx}, this.checked)" style="margin-top:3px">
+      <span>
+        <span style="font-size:14px;${ex.done ? "text-decoration:line-through;color:var(--muted)" : ""}">${esc(ex.titre)}</span>
+        ${ex.consigne ? `<div style="font-size:14px;color:var(--muted);margin-top:2px">${esc(ex.consigne)}</div>` : ""}
+      </span>
+    </label>`;
+}
+
+// Exercice avec questions : le client répond directement, l'enregistrement est automatique.
+// Résultats partagés par le coach (le portail ne reçoit que des chiffres déjà calculés : aucun barème).
+function resultatsPartagesHtml(res){
+  if (!res || !Array.isArray(res.barres) || !res.barres.length) return "";
+  const haut = Math.max.apply(null, res.barres.map(b => Number(b.valeur) || 0));
+  const intro = res.type === "drivers"
+    ? "Voici ce que ton coach a relevé avec toi. Plus la barre est haute, plus ce message est présent dans ta vie ces temps-ci. Ce n'est pas un diagnostic : c'est un point de départ pour en parler ensemble."
+    : "Voici les positions que tu as le plus choisies dans ta vie de tous les jours. Elles décrivent des habitudes, pas ce que tu vaux, et elles peuvent évoluer.";
+  const barres = res.barres.map(b => { const v = Number(b.valeur) || 0, m = Number(b.max) || 1, fort = v === haut && haut > 0;
+    return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px;${fort ? "font-weight:700" : ""}"><span>${esc(b.nom)}</span><span>${v} / ${m}</span></div><div style="height:9px;border-radius:5px;background:var(--line);margin-top:3px"><div style="height:9px;border-radius:5px;background:var(--accent);width:${Math.min(100, Math.round(v * 100 / m))}%"></div></div></div>`; }).join("");
+  const detail = (res.detail || []).length ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-size:14.5px">Voir le détail par situation</summary>${res.detail.map(d => `<div style="font-size:14.5px;margin-top:4px"><b>${esc(d.theme)}</b> → ${esc(d.position)}</div>`).join("")}</details>` : "";
+  const mot = res.message ? `<div style="margin-top:8px;padding:8px 10px;border-left:3px solid var(--accent);background:var(--accentSoft);font-size:13.5px;white-space:pre-wrap"><b>Le mot de ton coach :</b> ${esc(res.message)}</div>` : "";
+  return `<div style="margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)"><div style="font-weight:700;font-size:14px">📊 Mes résultats</div><p class="muted" style="font-size:14.5px;margin:4px 0 6px">${esc(intro)}</p>${barres}${detail}${mot}</div>`;
+}
+
+// Question « noter chaque réponse » (par exemple de 1 à 8, avec un total qui ne dépasse pas 10), total contrôlé en direct.
+function pointsChampHtml(c, idx, rep){
+  const tot = c.total || 10, mx = c.max || tot, toutes = !!c.toutes, p = String(rep[c.id] || "").split(",").map(x => x.trim());
+  const somme = p.reduce((a, x) => a + (parseInt(x, 10) || 0), 0), vides = toutes ? (c.options || []).filter((o, k) => !(parseInt(p[k], 10) > 0)).length : 0;
+  const lignes = (c.options || []).map((o, k) => { const v = p[k] === undefined || (p[k] === "0" && !toutes) ? "" : p[k];
+    return `<label style="display:flex;align-items:center;gap:10px;padding:8px 10px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.4;background:var(--field)"><span style="flex:1">${esc(o.texte)}</span><input type="number" inputmode="numeric" min="${toutes ? 1 : 0}" max="${mx}" step="1" value="${esc(v)}" placeholder="–" data-pts="rep_${idx}_${esc(c.id)}" oninput="saisiePoints(${idx}, '${esc(c.id)}', ${tot}, ${mx}, ${toutes ? 1 : 0})" aria-label="Note de 1 à ${mx} pour : ${esc(o.texte)}" style="width:62px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:inherit;font-size:16px;text-align:center"></label>`; }).join("");
+  return `<fieldset style="margin:12px 0;border:0;padding:0;min-width:0"><legend style="font-weight:600;font-size:13.5px;padding:0">${esc(c.label)}</legend>${c.aide ? `<div class="muted" style="font-size:14px;margin:2px 0 4px">${esc(c.aide)}</div>` : ""}${lignes}<div id="tot_${idx}_${esc(c.id)}" style="font-size:14.5px;margin:4px 2px;font-weight:600;color:${couleurTotal(somme, tot, vides)}">${libelleTotal(somme, tot, vides)}</div></fieldset>`;
+}
+function couleurTotal(somme, tot, vides){ return somme > tot || vides ? "#8F5200" : (somme === 0 ? "#6B6355" : "#2F7D3B"); }
+function libelleTotal(somme, tot, vides){
+  if (somme > tot) { const e = somme - tot; return "Total : " + somme + " / " + tot + " — tu as dépassé de " + e + " point" + (e > 1 ? "s" : ""); }
+  if (vides) return "Total : " + somme + " / " + tot + " — il manque une note pour " + vides + " réponse" + (vides > 1 ? "s" : "");
+  return somme === 0 ? "Total : 0 / " + tot + " (maximum)" : "✅ Total : " + somme + " / " + tot + " (maximum)";
+}
+function saisiePoints(idx, champId, tot, mx, toutes){
+  const champs = Array.from(document.querySelectorAll('input[data-pts="rep_' + idx + '_' + champId + '"]'));
+  let somme = 0;
+  const vals = champs.map(i => { let v = parseInt(i.value, 10); if (isNaN(v)) v = 0; if (v < 0) { v = 0; i.value = "0"; } if (v > mx) { v = mx; i.value = String(mx); } somme += v; return v; });
+  const vides = toutes ? vals.filter(v => v < 1).length : 0, t = document.getElementById("tot_" + idx + "_" + champId);
+  if (t) { t.textContent = libelleTotal(somme, tot, vides); t.style.color = couleurTotal(somme, tot, vides); }
+  saisieReponse(idx, champId, champs.every(i => i.value === "") ? "" : vals.join(","));
+}
+
+// Séance en direct : le coach partage un protocole pendant la séance ; la personne voit la question montrée et répond.
+let _liveUnsub = null, _liveCourant = null, _liveTimer = null;
+// Visioconférence (Google Meet) : le lien permanent du coaché, mis en avant quand le coach démarre la séance.
+const MEET_RE = /^https:\/\/meet\.google\.com\/(?:[a-z]{3}-[a-z]{4}-[a-z]{3}|lookup\/[A-Za-z0-9_\-]{3,60})$/;
+const meetUrlValide = u => { const s = String(u || "").trim(); return MEET_RE.test(s) ? s : null; };
+let _titreInitial = null;
+function renderVisio(){
+  const z = document.getElementById("visioZone"); if (!z) return;
+  if (_titreInitial === null) _titreInitial = document.title;
+  const v = PORTAL.client && PORTAL.client.visio, url = v ? meetUrlValide(v.meetUrl) : null;
+  if (!url) { z.innerHTML = ""; document.title = _titreInitial; return; }
+  const actif = !!v.actif; document.title = (actif ? "🔴 " : "") + _titreInitial;
+  z.innerHTML = `<div class="card" style="border:2px solid ${actif ? "#C0392B66" : "var(--line)"}"><div style="font-weight:700">${actif ? "🔴 Ton coach t'attend en visio" : "📹 Ta salle de visio"}</div>
+    <p class="muted" style="margin:4px 0 10px">${actif ? "La séance est ouverte : tu peux rejoindre maintenant." : "Voici ton lien de visio personnel : c'est toujours le même. Le jour de votre rendez-vous, rejoins-nous ici."}</p>
+    <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;border-radius:12px;padding:14px 16px;background:var(--accent);color:var(--onAccent);font-weight:700;font-size:16px;text-decoration:none">📹 Rejoindre la visio (Google Meet)</a>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-size:13.5px">Avant de rejoindre : quelques conseils</summary>
+      <ul style="margin:8px 0 6px 18px;padding:0;font-size:13.5px;line-height:1.55"><li>Quand Google Meet s'ouvre, saisis ton prénom si on te le demande, puis clique sur « Demander à participer » : ton coach t'accepte aussitôt.</li><li>Autorise la caméra et le micro quand ton navigateur te le demande.</li><li>Un casque ou des écouteurs améliorent beaucoup le son.</li><li>Installe-toi dans un endroit calme, avec une bonne connexion (au besoin, passe en 4G ou 5G).</li></ul>
+      <div class="muted" style="font-size:14px;margin-top:6px">Pendant la séance : si ton coach partage son écran, tu le vois directement dans la visio. Pour répondre à un exercice, reviens sur cette page : ta réponse apparaît en direct chez ton coach.</div>
+      <div class="muted" style="font-size:14px;margin-top:8px">Si le bouton ne s'ouvre pas, copie ce lien :</div>
+      <input readonly value="${esc(url)}" onclick="this.select()" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:inherit;font-size:16px;margin-top:4px"></details></div>`;
+}
+
+function demarrerLive(){
+  renderVisio();
+  if (_liveUnsub || !PORTAL.clientId) return;
+  try { _liveUnsub = firebase.firestore().collection("clients").doc(PORTAL.clientId).onSnapshot(s => { const d = s.data && s.data(); if (PORTAL.client) { PORTAL.client.seanceDirect = d ? d.seanceDirect : null; PORTAL.client.visio = d ? d.visio : null; } renderLive(); renderVisio(); }, e => { console.error("direct:", e); _liveUnsub = null; }); } catch (e) { console.error("direct:", e); }
+}
+function renderLive(){
+  const z = document.getElementById("liveZone"); if (!z) return;
+  const l = PORTAL.client && PORTAL.client.seanceDirect;
+  if (!l || !l.actif) { z.innerHTML = ""; _liveCourant = null; return; }
+  const i = typeof l.courant === "number" ? l.courant : -1, ch = (l.champs || [])[i];
+  const vv = PORTAL.client && PORTAL.client.visio, urlV = vv && vv.actif ? meetUrlValide(vv.meetUrl) : null, cle = i + "|" + (urlV ? 1 : 0);
+  if (z.querySelector("#live_rep") && _liveCourant === cle) return;   // on ne reconstruit pas la zone pendant que la personne écrit
+  _liveCourant = cle;
+  const rep = ch && l.reponses ? (l.reponses[ch.id] || "") : "";
+  z.innerHTML = `<div class="card" style="border:2px solid #C0392B55"><div style="font-weight:700">🔴 Séance en direct avec ton coach</div><div class="muted" style="margin:2px 0 6px">${esc(l.titre || "")}</div>${urlV ? `<a href="${esc(urlV)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:2px 0 6px;font-size:14px;font-weight:600;color:var(--accent)">📹 Rejoindre la visio</a>` : ""}` + (ch
+    ? `<div style="font-weight:600;font-size:15px;margin:8px 0 2px">${esc(ch.label)}</div>${ch.aide ? `<div class="muted" style="font-size:14.5px">${esc(ch.aide)}</div>` : ""}<textarea id="live_rep" rows="4" placeholder="Écris ici, ton coach te voit en direct" oninput="saisieLive(this.value)" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:16px;margin-top:8px">${esc(rep)}</textarea><div id="live_etat" class="muted" style="font-size:13.5px;min-height:16px"></div>`
+    : `<p class="muted" style="font-size:14px">${l.consigne ? esc(l.consigne) + "<br><br>" : ""}Ton coach va te présenter les questions une par une. Tu peux répondre ici, ou à l'oral.</p>`) + `</div>`;
+}
+function saisieLive(valeur){
+  clearTimeout(_liveTimer);
+  const l = PORTAL.client && PORTAL.client.seanceDirect; if (!l || !l.actif) return;
+  const ch = (l.champs || [])[l.courant]; if (!ch) return;
+  const etat = document.getElementById("live_etat"); if (etat) etat.textContent = "…";
+  _liveTimer = setTimeout(async () => {
+    try { await firebase.firestore().collection("clients").doc(PORTAL.clientId).update({ ["seanceDirect.reponses." + ch.id]: String(valeur).slice(0, 4000), "seanceDirect.majLe": new Date().toISOString() }); const e2 = document.getElementById("live_etat"); if (e2) e2.textContent = "✓ Vu par ton coach"; }
+    catch (e) { console.error("direct:", e); const e2 = document.getElementById("live_etat"); if (e2) e2.textContent = "⚠️ Non envoyé, réessaie"; }
+  }, 700);
+}
+
+function exerciceStructureHtml(ex, idx, rep){
+  const remplis = ex.champs.filter(c => String(rep[c.id] || "").trim()).length;
+  const res = (PORTAL.client.resultatsPartages || {})[ex.id];
+  const champs = ex.champs.map(c => c.type === "choix" ? `
+    <fieldset style="margin:12px 0;border:0;padding:0;min-width:0">
+      <legend style="font-weight:600;font-size:13.5px;padding:0">${esc(c.label)}</legend>
+      ${c.aide ? `<div class="muted" style="font-size:14px;margin:2px 0 4px">${esc(c.aide)}</div>` : ""}
+      ${(c.options || []).map(o => `<label style="display:flex;align-items:flex-start;gap:10px;padding:9px 10px;margin:5px 0;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.4;cursor:pointer;background:var(--field)"><input type="radio" name="rep_${idx}_${esc(c.id)}" value="${esc(o.id)}" ${rep[c.id] === o.id ? "checked" : ""} data-champ="${esc(c.id)}" onchange="saisieReponse(${idx}, this.dataset.champ, this.value)" style="margin-top:2px;width:18px;height:18px;flex:none"><span>${esc(o.texte)}</span></label>`).join("")}
+    </fieldset>` : c.type === "points" ? pointsChampHtml(c, idx, rep) : `
+    <div style="margin:12px 0">
+      <label for="rep_${idx}_${esc(c.id)}" style="font-weight:600;font-size:13.5px">${esc(c.label)}</label>
+      ${c.aide ? `<div class="muted" style="font-size:14px;margin:2px 0 4px">${esc(c.aide)}</div>` : ""}
+      <textarea id="rep_${idx}_${esc(c.id)}" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:inherit;font-size:16px" data-champ="${esc(c.id)}" oninput="saisieReponse(${idx}, this.dataset.champ, this.value)">${esc(rep[c.id] || "")}</textarea>
+    </div>`).join("");
+  return `
+    <details style="border-bottom:1px solid var(--line);padding:10px 0">
+      <summary style="cursor:pointer;font-size:14px;font-weight:600">${esc(ex.titre)} <span class="muted" style="font-weight:400;font-size:14px">· ${remplis}/${ex.champs.length} rempli(s)${ex.done ? " · terminé ✅" : ""}${res && res.barres ? " · 📊 résultats partagés" : ""}</span></summary>
+      ${ex.consigne ? `<p class="muted" style="font-size:14.5px;white-space:pre-line">${esc(ex.consigne)}</p>` : ""}
+      ${resultatsPartagesHtml(res)}
+      ${champs}
+      <label style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13.5px"><input type="checkbox" ${ex.done ? "checked" : ""} onchange="toggleExercice(${idx}, this.checked)"> J'ai terminé cet exercice</label>
+      <div id="msg_${idx}" class="muted" style="font-size:13.5px;min-height:16px;margin-top:4px"></div>
+    </details>`;
+}
+
+function exercicesHtml(client){
+  const exos = client.exercices || [];
+  if (!exos.length) return "";
+  const rep = client.reponsesExercices || {};
+  const rows = exos.map((ex, idx) => (ex.champs && ex.champs.length) ? exerciceStructureHtml(ex, idx, rep[ex.id] || {}) : exerciceSimpleHtml(ex, idx)).join("");
+  return `<div class="card"><div style="font-weight:700;margin-bottom:6px">📝 Mes exercices</div>${rows}</div>`;
+}
+
+const _repTimers = {};
+function saisieReponse(idx, champId, valeur){
+  const ex = (PORTAL.client.exercices || [])[idx];
+  if (!ex) return;
+  PORTAL.client.reponsesExercices = PORTAL.client.reponsesExercices || {};
+  (PORTAL.client.reponsesExercices[ex.id] = PORTAL.client.reponsesExercices[ex.id] || {})[champId] = valeur;
+  const msg = document.getElementById("msg_" + idx);
+  if (msg) msg.textContent = "…";
+  const cle = ex.id + "." + champId;
+  clearTimeout(_repTimers[cle]);
+  _repTimers[cle] = setTimeout(() => {
+    firebase.firestore().collection("clients").doc(PORTAL.clientId).update({
+      ["reponsesExercices." + ex.id + "." + champId]: valeur,
+      ["reponsesExercices." + ex.id + "._maj"]: new Date().toISOString()
+    }).then(() => { if (msg) msg.textContent = "✓ Enregistré"; })
+      .catch(e => { console.error("réponse:", e); if (msg) msg.textContent = "⚠️ Non enregistré, vérifie ta connexion"; });
+  }, 800);
+}
+
+function toggleExercice(idx, done){
+  PORTAL.client.exercices[idx].done = done;
+  firebase.firestore().collection("clients").doc(PORTAL.clientId).update({
+    exercices: PORTAL.client.exercices
+  }).catch(e => { console.error("exercice:", e); });
+}
+
+function echangeEntry(author, text){ return { author, text, createdAt: new Date().toISOString() }; }
+
+function echangesHtml(client){
+  const entries = (client.echanges || []).slice().sort((a,b)=> new Date(a.createdAt) - new Date(b.createdAt));
+  const list = entries.length ? entries.map(e => {
+    const isClient = e.author === "client";
+    return `<div style="margin-bottom:10px;text-align:${isClient ? "right" : "left"}">
+      <div style="display:inline-block;max-width:80%;text-align:left;padding:8px 12px;border-radius:12px;font-size:13.5px;line-height:1.4;background:${isClient ? "var(--accentSoft)" : "#fff"};border:1px solid var(--line)">
+        <div style="font-size:12.5px;font-weight:700;color:var(--accent);margin-bottom:3px">${isClient ? "Toi" : "Ton coach"}</div>
+        <div>${esc(e.text)}</div>
+      </div>
+    </div>`;
+  }).join("") : '<p class="muted" style="text-align:center;padding:14px 0">Aucun échange pour le moment.</p>';
+  return `
+    <div style="font-weight:700;margin-bottom:10px">💬 Échanger avec mon coach</div>
+    <div id="echangesList" style="max-height:280px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px">${list}</div>
+    <div style="display:flex;gap:8px">
+      <textarea id="echangeInput" class="rv-note" style="flex:1;min-height:44px" placeholder="Écrire un message…"></textarea>
+      <button class="btn" id="echangeSend">Envoyer</button>
+    </div>
+  `;
+}
+
+function sendEchange(){
+  const input = document.getElementById("echangeInput");
+  const text = input.value.trim();
+  if (!text) return;
+  if (!PORTAL.client.echanges) PORTAL.client.echanges = [];
+  PORTAL.client.echanges.push(echangeEntry("client", text));
+  firebase.firestore().collection("clients").doc(PORTAL.clientId).update({
+    echanges: firebase.firestore.FieldValue.arrayUnion(PORTAL.client.echanges[PORTAL.client.echanges.length - 1])
+  }).then(() => {
+    input.value = "";
+    document.getElementById("echangeZone").innerHTML = echangesHtml(PORTAL.client);
+    document.getElementById("echangeSend").addEventListener("click", sendEchange);
+  }).catch(e => {
+    console.error("échange:", e);
+    PORTAL.client.echanges.pop();
+    alert("Message non envoyé, réessaie dans un instant.");
+  });
+}
+
+const RYTHMES = {
+  play:    { court:"Play",    label:"J'avance !",  emoji:"▶️", color:"#3E9B4F" },
+  pause:   { court:"Pause",   label:"Je souffle…", emoji:"⏸️", color:"#4A90C8" },
+  blocage: { court:"Blocage", label:"Je coince !", emoji:"🧩", color:"#E08A1E" },
+  sos:     { court:"SOS",     label:"Urgence",     emoji:"🆘", color:"#D9534F" }
+};
+
+function rythmesHtml(client) {
+  const cur = client.rythme && client.rythme.etat;
+  const btns = Object.keys(RYTHMES).map(k => {
+    const r = RYTHMES[k], on = cur === k;
+    return `<button type="button" onclick="setRythme('${k}')" style="border:2px solid ${r.color};background:${on ? r.color : "#fff"};color:${on ? "#fff" : r.color};border-radius:14px;padding:12px 8px;font-weight:700;font-size:13.5px;cursor:pointer;min-height:64px;line-height:1.3">${r.emoji}<br>${r.court}<br><span style="font-weight:500;font-size:13.5px">${esc(r.label)}</span></button>`;
+  }).join("");
+  const msgs = {
+    play: "Super, continue à ton rythme 🌱",
+    pause: "Prends le temps de souffler. Tu reprends quand tu le sens.",
+    blocage: "Merci de me l'avoir dit. Ton coach le verra à sa prochaine ouverture de l'application. Tu peux aussi lui écrire dans « Échanger avec mon coach » plus bas."
+  };
+  let msg = "";
+  if (cur === "sos") {
+    msg = `<div style="margin-top:12px;border:2px solid var(--alertLine);background:var(--alertBg);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5">
+      <b>Ton coach n'est pas prévenu instantanément.</b><br>
+      Si tu es en danger ou en grande détresse, appelle maintenant :<br>
+      📞 <a href="tel:3114"><b>3114</b></a> — numéro national de prévention du suicide, gratuit, 24h/24 et 7j/7<br>
+      📞 <a href="tel:15"><b>15</b></a> — SAMU · 📞 <a href="tel:112"><b>112</b></a> — urgences<br>
+      Tu peux aussi écrire à ton coach dans « Échanger avec mon coach » plus bas.</div>`;
+  } else if (cur && msgs[cur]) {
+    msg = `<p class="muted" style="margin:12px 0 0;font-size:13.5px">${esc(msgs[cur])}</p>`;
+  }
+  return `<div style="font-weight:700;margin-bottom:4px">🎛️ Mon rythme</div>
+    <p class="muted" style="margin-top:0">Indique où tu en es en ce moment. Tu peux changer à tout moment.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${btns}</div>${msg}`;
+}
+
+function setRythme(etat) {
+  if (!RYTHMES[etat]) return;
+  const entry = { etat: etat, date: new Date().toISOString() };
+  const prev = PORTAL.client.rythme;
+  PORTAL.client.rythme = entry;
+  firebase.firestore().collection("clients").doc(PORTAL.clientId).update({
+    rythme: entry,
+    rythmeHistorique: firebase.firestore.FieldValue.arrayUnion(entry)
+  }).then(() => {
+    document.getElementById("rythmeZone").innerHTML = rythmesHtml(PORTAL.client);
+  }).catch(e => {
+    console.error("rythme:", e);
+    PORTAL.client.rythme = prev;
+    document.getElementById("rythmeZone").innerHTML = rythmesHtml(PORTAL.client);
+    alert("Ton rythme n'a pas pu être enregistré. Réessaie dans un instant.");
+  });
+}
+
+function agendaLien(client) {
+  const date = client.nextSession, heure = client.nextSessionHeure || "";
+  const p = x => String(x).padStart(2, "0");
+  const ymd = d => d.getFullYear() + p(d.getMonth()+1) + p(d.getDate());
+  let dates;
+  if (!heure) { const nd = new Date(date + "T00:00:00"); nd.setDate(nd.getDate() + 1); dates = date.replace(/-/g, "") + "/" + ymd(nd); }
+  else { const st = new Date(date + "T" + heure + ":00"), en = new Date(st.getTime() + 3600000); const f = d => ymd(d) + "T" + p(d.getHours()) + p(d.getMinutes()) + "00"; dates = f(st) + "/" + f(en); }
+  return "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action:"TEMPLATE", text:"Séance de coaching", dates:dates }).toString();
+}
+
+function plantSvg(stage) {
+  const top = { 1:115, 2:80, 3:55, 4:38 }[stage];
+  const leaf = (x, y, rot) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="4.8" fill="#5FA05A" transform="rotate(${rot} ${x} ${y})"/>`;
+  const flower = (x, y, c) => { let u = ""; for (let i = 0; i < 5; i++) u += `<ellipse cx="${x}" cy="${y-8}" rx="4.8" ry="7.5" fill="${c}" transform="rotate(${i*72} ${x} ${y})"/>`; return u + `<circle cx="${x}" cy="${y}" r="3.6" fill="#F2C94C"/>`; };
+  const bud = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="6" fill="#E88A8A"/>`;
+  const pairs = { 1:1, 2:2, 3:3, 4:3 }[stage];
+  let leaves = "";
+  for (let k = 0; k < pairs; k++) { const y = 138 - k * 26; leaves += leaf(68, y, -30) + leaf(92, y - 6, 30); }
+  let haut = "";
+  if (stage === 3) haut = bud(80, top - 4) + bud(66, top + 16) + bud(94, top + 12);
+  if (stage === 4) haut = flower(80, top, "#E87A7A") + flower(60, top + 24, "#F29BA0") + flower(100, top + 20, "#E87A7A");
+  if (stage <= 2) haut = leaf(72, top, -40) + leaf(88, top - 2, 40);
+  return `<svg viewBox="0 0 160 190" width="130" height="154" role="img" aria-label="Plante, étape ${stage} sur 4"><path d="M80 152 L80 ${top}" stroke="#4E8B4A" stroke-width="4" stroke-linecap="round" fill="none"/>${leaves}${haut}<ellipse cx="80" cy="152" rx="34" ry="6" fill="#6B4A32"/><path d="M46 152 L54 186 L106 186 L114 152 Z" fill="#C8734A"/><rect x="44" y="148" width="72" height="9" rx="3" fill="#B5633C"/></svg>`;
+}
+function progressionParcours(p) {
+  if (!p) return 0;
+  const ph = p.phases || [];
+  if (ph.length) return ph.filter(x => x.done).length / ph.length;
+  const ob = p.objectifs || [];
+  if (ob.length) return ob.reduce((a, o) => a + (o.progression || 0), 0) / ob.length / 100;
+  return 0;
+}
+function planteHtml(client) {
+  const r = progressionParcours(client.parcours), st = r < 0.25 ? 1 : r < 0.5 ? 2 : r < 0.75 ? 3 : 4;
+  const noms = ["Le lancement", "La mise en place", "La pratique", "La floraison"];
+  return `<div class="card" id="planteZone" style="display:flex;align-items:center;gap:14px">${plantSvg(st)}<div><div class="muted" style="font-size:13.5px;letter-spacing:.08em">ÉVOLUTION DE MON PROJET</div><div style="font-size:17px;font-weight:700;margin:4px 0">Étape ${st} · ${noms[st-1]}</div><div class="muted" style="font-size:14.5px">${Math.round(r * 100)}% des étapes franchies</div></div></div>`;
+}
+function rdvPortailListe(client) {
+  const l = (client.rendezVous || []).filter(r => r && r.date);
+  if (l.length) return l;
+  return client.nextSession ? [{ id: "next", date: client.nextSession, heure: client.nextSessionHeure || "", motif: "" }] : [];
+}
+function rdvPortailHtml(client) {
+  const tous = rdvPortailListe(client);
+  const p2 = x => String(x).padStart(2, "0"), d0 = new Date();
+  const maintenant = d0.getFullYear() + "-" + p2(d0.getMonth()+1) + "-" + p2(d0.getDate()) + "T" + p2(d0.getHours()) + ":" + p2(d0.getMinutes());
+  const cle = r => r.date + "T" + (r.heure || "00:00");
+  const jolie = d => { const x = new Date(d + "T00:00:00"); return isNaN(x) ? d : x.toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long", year:"numeric" }); };
+  const avenir = tous.filter(r => cle(r) >= maintenant).sort((a, b) => cle(a) < cle(b) ? -1 : 1);
+  const passes = tous.filter(r => cle(r) < maintenant).sort((a, b) => cle(a) < cle(b) ? 1 : -1);
+  const ligne = (r, lien) => `<div style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;font-size:14px"><b>${esc(jolie(r.date))}</b>${r.heure ? " à " + esc(r.heure) : ""}${r.motif ? '<span class="muted"> — ' + esc(r.motif) + "</span>" : ""}${lien ? '<br><a href="' + agendaLien({ nextSession: r.date, nextSessionHeure: r.heure }) + '" target="_blank" rel="noopener" style="font-size:14px;color:var(--accent);font-weight:600;text-decoration:none">📅 Ajouter à mon agenda</a>' : ""}</div>`;
+  const bloc = (titre, liste, lien) => `<div style="font-weight:700;font-size:14.5px;margin:10px 0 6px">${titre} (${liste.length})</div>` + (liste.length ? liste.map(r => ligne(r, lien)).join("") : '<div class="muted" style="font-size:14.5px">Aucun</div>');
+  if (!tous.length) return `<div class="card" id="rdvZone"><div style="font-weight:700">📅 Mes rendez-vous</div><p class="muted">Pas encore de rendez-vous ici. Dès que ton coach en planifie un, il apparaîtra juste ici 🌿</p></div>`;
+  return `<div class="card" id="rdvZone"><div style="font-weight:700">📅 Mes rendez-vous</div>${bloc("À venir", avenir, true)}${bloc("Passés", passes, false)}</div>`;
+}
+
+function checkinInterieur(client, envoye) {
+  const k = (client.checkins || []).filter(x => x && x.date);
+  const dernier = k[k.length - 1];
+  const info = dernier ? `Dernier check-in : le ${new Date(dernier.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} (énergie ${dernier.energie}/5, charge mentale ${dernier.charge}/5)` : "Pas encore de check-in.";
+  const bas = envoye && dernier && (dernier.energie <= 2 || dernier.charge >= 4) ? `<p style="margin:10px 0 0;font-size:13.5px">Merci de l'avoir dit. Si c'est lourd en ce moment, tu peux écrire à ton coach dans « Échanger avec mon coach » ou utiliser « Mon rythme » plus haut.</p>` : (envoye ? `<p style="margin:10px 0 0;font-size:13.5px">✅ Merci, c'est envoyé.</p>` : "");
+  return `<div style="font-weight:700">⚡ Mon énergie du jour</div>
+    <p class="muted" style="margin-top:2px">Deux curseurs, en quelques secondes. Ça aide ton coach à adapter la séance.</p>
+    <label style="font-size:13.5px">Mon énergie : <b id="ck_e_val">3</b>/5 <span class="muted">(1 = épuisé·e, 5 = en pleine forme)</span></label>
+    <input type="range" id="ck_e" min="1" max="5" value="3" style="width:100%" oninput="document.getElementById('ck_e_val').textContent=this.value">
+    <label style="font-size:13.5px;display:block;margin-top:8px">Ma charge mentale : <b id="ck_c_val">3</b>/5 <span class="muted">(1 = légère, 5 = très lourde)</span></label>
+    <input type="range" id="ck_c" min="1" max="5" value="3" style="width:100%" oninput="document.getElementById('ck_c_val').textContent=this.value">
+    <textarea id="ck_note" rows="2" maxlength="300" placeholder="Un mot si tu veux (facultatif)" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;margin-top:8px"></textarea>
+    <button type="button" id="ck_btn" onclick="envoyerCheckin()" style="margin-top:8px;border:none;border-radius:10px;padding:10px 14px;background:var(--accent);color:var(--onAccent);font:inherit;font-weight:600;cursor:pointer">Envoyer mon check-in</button>
+    <div class="muted" id="ck_msg" style="font-size:14px;margin-top:6px">${esc(info)}</div>${bas}`;
+}
+function checkinHtml(client) { return `<div class="card" id="checkinZone">${checkinInterieur(client, false)}</div>`; }
+function envoyerCheckin() {
+  const btn = document.getElementById("ck_btn"); if (!btn || btn.disabled) return;
+  const energie = Math.min(5, Math.max(1, parseInt(document.getElementById("ck_e").value, 10) || 3));
+  const charge = Math.min(5, Math.max(1, parseInt(document.getElementById("ck_c").value, 10) || 3));
+  const note = (document.getElementById("ck_note").value || "").trim().slice(0, 300);
+  const entree = { date: new Date().toISOString(), energie, charge }; if (note) entree.note = note;
+  btn.disabled = true; btn.textContent = "Envoi…";
+  firebase.firestore().collection("clients").doc(PORTAL.clientId).update({ checkins: firebase.firestore.FieldValue.arrayUnion(entree) })
+    .then(() => { PORTAL.client.checkins = (PORTAL.client.checkins || []).concat([entree]); document.getElementById("checkinZone").innerHTML = checkinInterieur(PORTAL.client, true); })
+    .catch(e => { console.error("check-in:", e); btn.disabled = false; btn.textContent = "Envoyer mon check-in"; document.getElementById("ck_msg").textContent = "⚠️ Non envoyé, vérifie ta connexion et réessaie."; });
+}
+
+const QUESTIONS_ACCUEIL = [
+  { id: "q1", label: "Qu'est-ce qui vous amène à consulter aujourd'hui ?" },
+  { id: "q2", label: "Qu'est-ce qui est important pour vous dans cet accompagnement ?" },
+  { id: "q3", label: "Qu'attendez-vous concrètement de nos échanges ?" },
+  { id: "q4", label: "Y a-t-il quelque chose que vous aimeriez que je sache avant notre premier rendez-vous ?" },
+  { id: "q5", label: "Comment préférez-vous être accompagné·e ?", options: ["Direct et concret", "Doux et progressif", "Structuré, avec des outils précis", "Je préfère qu'on en discute ensemble"] }
+];
+function accueilVisible(client) { return !(client && client.portailOutils && client.portailOutils.accueil === false); }
+function questionnaireInterieur(client, modif) {
+  const r = client.questionnaireAccueil;
+  if (r && !modif) {
+    const quand = new Date(r.modifieLe || r.envoyeLe);
+    const lignes = QUESTIONS_ACCUEIL.filter(x => r[x.id]).map(x => `<div style="margin:10px 0"><div style="font-weight:600;font-size:14.5px">${esc(x.label)}</div><div style="white-space:pre-wrap;font-size:14px;margin-top:2px">${esc(r[x.id])}</div></div>`).join("");
+    return `<div style="font-weight:700">📋 Mon questionnaire d'accueil</div>
+      <p class="muted" style="margin:2px 0 6px">✅ Envoyé${isNaN(quand) ? "" : " le " + quand.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}. Merci, cela m'aide à préparer notre premier rendez-vous.</p>${lignes}
+      <button type="button" onclick="modifierQuestionnaire()" style="margin-top:6px;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer">Modifier mes réponses</button>`;
+  }
+  const champs = QUESTIONS_ACCUEIL.map(x => {
+    const val = (r && r[x.id]) || "";
+    if (x.options) return `<div style="margin:12px 0"><label for="qa_${x.id}" style="font-weight:600;font-size:13.5px">${esc(x.label)}</label><select id="qa_${x.id}" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:9px;font-family:inherit;font-size:16px;margin-top:4px"><option value="">— Pas de préférence particulière —</option>${x.options.map(o => `<option${o === val ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`;
+    return `<div style="margin:12px 0"><label for="qa_${x.id}" style="font-weight:600;font-size:13.5px">${esc(x.label)}</label><textarea id="qa_${x.id}" rows="3" maxlength="2000" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px;font-family:inherit;font-size:16px;margin-top:4px">${esc(val)}</textarea></div>`;
+  }).join("");
+  return `<div style="font-weight:700">📋 Mon questionnaire d'accueil</div>
+    <p class="muted" style="margin:2px 0 4px">Quelques questions pour préparer notre premier rendez-vous. Il n'y a pas de bonne ou de mauvaise réponse, et tu peux laisser vide ce que tu ne souhaites pas partager.</p>${champs}
+    <button type="button" id="qa_btn" onclick="envoyerQuestionnaire()" style="border:none;border-radius:10px;padding:10px 14px;background:var(--accent);color:var(--onAccent);font:inherit;font-weight:600;cursor:pointer">Envoyer mes réponses</button>
+    <div class="muted" id="qa_msg" style="font-size:14px;margin-top:6px;min-height:16px"></div>`;
+}
+function questionnaireHtml(client) { return accueilVisible(client) ? `<div class="card" id="questZone">${questionnaireInterieur(client, false)}</div>` : ""; }
+function modifierQuestionnaire() { document.getElementById("questZone").innerHTML = questionnaireInterieur(PORTAL.client, true); }
+function envoyerQuestionnaire() {
+  const btn = document.getElementById("qa_btn"), msg = document.getElementById("qa_msg");
+  if (!btn || btn.disabled) return;
+  const rep = {};
+  QUESTIONS_ACCUEIL.forEach(x => { const el = document.getElementById("qa_" + x.id); rep[x.id] = ((el && el.value) || "").trim().slice(0, 2000); });
+  if (!Object.values(rep).some(v => v)) { msg.textContent = "Écris au moins une réponse avant d'envoyer."; return; }
+  const avant = PORTAL.client.questionnaireAccueil, maintenant = new Date().toISOString();
+  const data = Object.assign({}, rep, { envoyeLe: (avant && avant.envoyeLe) || maintenant });
+  if (avant) data.modifieLe = maintenant;
+  btn.disabled = true; btn.textContent = "Envoi…";
+  firebase.firestore().collection("clients").doc(PORTAL.clientId).update({ questionnaireAccueil: data })
+    .then(() => { PORTAL.client.questionnaireAccueil = data; document.getElementById("questZone").innerHTML = questionnaireInterieur(PORTAL.client, false); })
+    .catch(e => { console.error("questionnaire:", e); btn.disabled = false; btn.textContent = "Envoyer mes réponses"; msg.textContent = "⚠️ Non envoyé, vérifie ta connexion et réessaie. Tes réponses sont toujours là."; });
+}
+
+// ═════════ Consentement et accès à l'espace ═════════
+const CONSENT_VERSION = 2;
+function consentementValide(c) { const k = c && c.consentementPortail; return !!(k && !k.retire && Number(k.version) >= CONSENT_VERSION); }
+// Un lien renouvelé ou désactivé par le coach ne donne plus accès (un lien ancien sans marque de renouvellement reste valable).
+function lienInactif(c, token) {
+  if (!c) return false;
+  if (typeof c.portalToken === "string" && c.portalToken !== "" && c.portalToken !== token) return true;
+  if (c.lienRevoqueLe && !c.portalToken) return true;
+  return false;
+}
+function messagePortail(html) { document.getElementById("app").innerHTML = '<div class="empty">' + html + "</div>"; }
+function afficherConsentement(etat) {
+  const retire = etat === "retire";
+  document.getElementById("app").innerHTML = `<div class="card" id="consentZone">
+    <h1>🔒 ${retire ? "Ton accord a été retiré" : "Avant d'ouvrir ton espace"}</h1>
+    ${retire ? `<p>Ton coach n'utilisera plus cet espace avec toi tant que tu n'auras pas redonné ton accord. Pour faire supprimer tes données, demande-le-lui directement.</p>` : `
+    <p>Cet espace te permet de retrouver tes exercices, tes rendez-vous, ton contrat et ton suivi avec ton coach.</p>
+    <p><b>Quelles informations ?</b> Celles que tu saisis ici (réponses aux exercices, check-ins d'énergie, évaluations, échanges) et celles de ton accompagnement (rendez-vous, notes de séance, contrat). Certaines peuvent concerner ton bien-être ou ta santé.</p>
+    <p><b>Pour quoi faire ?</b> Uniquement ton accompagnement de coaching. Elles ne servent jamais à poser un diagnostic médical ou psychologique.</p>
+    <p><b>Qui y accède ?</b> Ton coach. Elles sont hébergées via les services Google Firebase.</p>
+    <p><b>Combien de temps ?</b> Le temps de ton accompagnement, puis selon la durée indiquée par ton coach dans ton contrat.</p>
+    <p><b>Le cadre de notre accompagnement.</b> Ton coach s'engage à la confidentialité (secret professionnel) sur ce qui se dit en séance, sauf situation de danger grave. Son rôle est de te guider par des questions, sans décider à ta place : tu restes responsable de tes choix et vous construisez ensemble ton objectif. Il est tenu à une obligation de moyens, pas de résultat. Si ta demande relève du soin (médical ou psychologique), il t'orientera vers un professionnel.</p>
+    <p><b>Tes droits.</b> Tu peux à tout moment demander à ton coach d'accéder à tes données, de les corriger, de les supprimer ou de les récupérer, et retirer cet accord (bouton en bas de ton espace). Tu peux aussi saisir la CNIL : <a href="https://www.cnil.fr/" target="_blank" rel="noopener noreferrer">cnil.fr</a>.</p>`}
+    <div id="consentMsg" style="color:var(--alertLine);font-size:14.5px;margin:10px 0;min-height:20px" role="alert"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn" id="consentOk" onclick="accepterConsentement()">${retire ? "Redonner mon accord" : "J'ai compris et j'accepte le cadre et l'usage de mes données"}</button>
+      ${retire ? "" : '<button type="button" class="theme-btn" onclick="refuserConsentement()">Je préfère ne pas accepter</button>'}
+    </div></div>`;
+}
+function accepterConsentement() {
+  const b = document.getElementById("consentOk"), m = document.getElementById("consentMsg"); if (!b || b.disabled) return;
+  b.disabled = true; m.textContent = "";
+  const rec = { version: CONSENT_VERSION, date: new Date().toISOString() };
+  firebase.firestore().collection("clients").doc(PORTAL.clientId).update({ consentementPortail: rec }).then(function () {
+    PORTAL.client.consentementPortail = rec; renderPortal(); if (window.PortailDemandes) PortailDemandes.monter(document.getElementById("app"), new URLSearchParams(location.search).get("t"), PORTAL.clientId);
+  }).catch(function (e) {
+    console.error("consentement:", e); b.disabled = false;
+    m.textContent = "Ton accord n'a pas pu être enregistré. Vérifie ta connexion et réessaie (code : " + ((e && (e.code || e.name)) || "erreur") + ").";
+  });
+}
+function refuserConsentement() { messagePortail("Sans ton accord, ton espace ne peut pas s'ouvrir.<br>Tu peux en parler avec ton coach, puis revenir sur ce lien quand tu le souhaites."); }
+function retirerConsentement() {
+  if (!confirm("Retirer ton accord ?\n\nTon espace se fermera. Tu pourras redonner ton accord plus tard.")) return;
+  const ancien = PORTAL.client.consentementPortail || {};
+  const rec = { version: ancien.version || CONSENT_VERSION, date: ancien.date || null, retire: new Date().toISOString() };
+  firebase.firestore().collection("clients").doc(PORTAL.clientId).update({ consentementPortail: rec }).then(function () {
+    PORTAL.client.consentementPortail = rec; afficherConsentement("retire");
+  }).catch(function (e) { console.error("retrait:", e); alert("Ton accord n'a pas pu être retiré pour le moment (code : " + ((e && (e.code || e.name)) || "erreur") + "). Réessaie ou préviens ton coach."); });
+}
+function donneesFooterHtml() {
+  return `<div class="card" id="donneesZone"><div style="font-weight:700">🔒 Mes données</div>
+    <p class="muted" style="margin:6px 0 10px">Pour consulter, corriger, récupérer ou faire supprimer tes données, écris à ton coach. Tu peux aussi saisir la CNIL (<a href="https://www.cnil.fr/" target="_blank" rel="noopener noreferrer">cnil.fr</a>).</p>
+    <button type="button" class="theme-btn" onclick="retirerConsentement()">Retirer mon accord</button></div>`;
+}
+function demarrerPortail() { if (PORTAL.clientExiste && !consentementValide(PORTAL.client)) afficherConsentement(); else renderPortal(); }
+
+// ═════════ Affichage : thème clair / sombre et confort de lecture du contrat ═════════
+function stockage(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
+const zoomParDefaut = () => (window.innerWidth <= 560 ? 1.35 : 1.2);
+function themeSombreActif() { const t = document.documentElement.getAttribute("data-theme"); if (t === "dark") return true; if (t === "light") return false; return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); }
+function appliquerAffichage() {
+  const root = document.documentElement;
+  const z = parseFloat(stockage("ct_zoom")) || zoomParDefaut();
+  root.style.setProperty("--ct-zoom", String(Math.max(1, Math.min(2, z))));
+  const n = stockage("ct_nuit");
+  root.setAttribute("data-ct-nuit", (n === "1" || n === "0") ? n : (themeSombreActif() ? "1" : "0"));
+}
+function basculerTheme() {
+  const root = document.documentElement, t = root.getAttribute("data-theme");
+  const suivant = !t ? "light" : (t === "light" ? "dark" : null);
+  if (suivant) root.setAttribute("data-theme", suivant); else root.removeAttribute("data-theme");
+  stockage("portail_theme", suivant); stockage("ct_nuit", null); appliquerAffichage();
+}
+function ctZoom(delta) {
+  const actuel = parseFloat(document.documentElement.style.getPropertyValue("--ct-zoom")) || zoomParDefaut();
+  stockage("ct_zoom", Math.max(1, Math.min(2, actuel + delta)).toFixed(2)); appliquerAffichage();
+}
+function ctNuit() { stockage("ct_nuit", document.documentElement.getAttribute("data-ct-nuit") === "1" ? "0" : "1"); appliquerAffichage(); }
+function lectureContratHtml(inner) {
+  return '<div class="lecture-contrat"><div class="lecture-barre" role="group" aria-label="Confort de lecture du contrat">'
+    + '<button type="button" onclick="ctZoom(-0.15)" aria-label="Réduire le texte">A−</button>'
+    + '<button type="button" onclick="ctZoom(0.15)" aria-label="Agrandir le texte">A+</button>'
+    + '<button type="button" onclick="ctNuit()"><span class="si-nuit">🌙 Fond sombre</span><span class="si-clair">☀️ Fond clair</span></button></div>'
+    + '<div class="papier" tabindex="0" aria-label="Texte du contrat">' + inner + '</div></div>';
+}
+
+// ═════════ CONTRAT v2 : texte officiel, statuts, signature du client ═════════
+const escC = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const dateLongue = iso => { const d = new Date(String(iso) + "T00:00:00"); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); };
+
+// Texte officiel (Articles 1 à 6) : les champs entre crochets rouges sont ceux qu'il reste à renseigner.
+function contratHtml(p, sig) {
+  p = p || {}; sig = sig || {};
+  const rouge = x => '<span style="color:#B0413E">[' + x + ']</span>';
+  const val = (x, nom) => String(x || "").trim() ? "<b>" + escC(String(x).trim()) + "</b>" : rouge(nom);
+  const montant = Number(p.montant) > 0 ? String(p.montant).replace(".", ",") : "";
+  const dd = dateLongue(p.debut), df = dateLongue(p.fin), dj = p.faitLe ? dateLongue(p.faitLe) : "";
+  const H = t => '<div style="font-weight:700;font-size:10pt;color:#9C7A2E;margin:9px 0 3px;border-bottom:1px solid #E4DAC0;padding-bottom:2px">' + t + '</div>';
+  const L = (a, b) => '<div style="margin:2px 0 2px 8px"><b>' + a + '</b> ' + b + '</div>';
+  const pied = n => '<div style="margin-top:12px;padding-top:4px;border-top:1px solid #E4DAC0;font-size:8pt;color:#6B6355;display:flex;justify-content:space-between"><span>Julien TIEUFRI — Contrat de Prestation de Coaching</span><span>Page ' + n + ' sur 2</span></div>';
+  const precision = String(p.precision || "").trim() ? " " + escC(String(p.precision).trim()) : "";
+  const img = (src, nom) => src ? '<img alt="Signature ' + nom + '" src="' + escC(src) + '" style="max-height:58px;max-width:100%;display:block;margin:4px 0">' : '<div style="height:58px"></div>';
+  const audit = sig.signeLe ? '<div style="margin-top:8px;font-size:8pt;color:#6B6355">Signé électroniquement par le client le ' + escC(new Date(sig.signeLe).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })) + " — adresse IP : " + escC(sig.ip || "non disponible") + (sig.empreinte ? " — empreinte : " + escC(String(sig.empreinte).slice(0, 12)) : "") + ".</div>" : "";
+  const page1 = '<div class="contrat-page1">'
+    + '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #9C7A2E;padding-bottom:6px"><div style="font-size:15pt;font-weight:700;color:#2E2A20">CONTRAT DE COACHING PROFESSIONNEL</div><div style="font-size:9pt;font-weight:700;color:#9C7A2E">CONVENTION CADRE</div></div>'
+    + '<div style="font-style:italic;color:#5A5648;margin:3px 0 10px">Convention d\'accompagnement individuel et d\'autonomisation</div>'
+    + '<div style="display:flex;gap:14px"><div style="flex:1;border:1px solid #E4DAC0;border-radius:6px;padding:7px 9px"><div style="font-weight:700;color:#9C7A2E;font-size:9pt">LE COACH</div>Julien TIEUFRI — Julien Coaching<br>7 bis route de Beaulieu, 60300 Baron<br>Email : julien.coaching60@gmail.com</div>'
+    + '<div style="flex:1;border:1px solid #E4DAC0;border-radius:6px;padding:7px 9px"><div style="font-weight:700;color:#9C7A2E;font-size:9pt">LE CLIENT (COACHÉ)</div>Nom &amp; Prénom : ' + val(p.nom, "Nom et Prénom du client") + '<br>Adresse : ' + val(p.adresse, "Adresse complète") + '<br>Email : ' + val(p.email, "Email du client") + ' | Tél : ' + val(p.tel, "Téléphone") + '</div></div>'
+    + H("PRÉAMBULE &amp; OBJET DE LA CONVENTION")
+    + "<div>Le coaching professionnel est un accompagnement personnalisé favorisant la prise de conscience, l'autonomie et la mise en mouvement du Client afin qu'il atteigne ses propres objectifs en mobilisant ses ressources et en dépassant ses blocages.</div>"
+    + '<div style="margin:6px 0;padding:6px 9px;background:#FBF7EC;border-left:3px solid #9C7A2E"><b>Objectif principal de l\'accompagnement :</b> ' + val(p.objectif, "Détailler ici les objectifs et résultats visés par le client lors du cadrage") + "</div>"
+    + H("ARTICLE 1 — DÉROULEMENT &amp; MODALITÉS PRATIQUES")
+    + L("Période d'accompagnement :", "Du " + val(dd, "Date de début") + " au " + val(df, "Date de fin") + " .")
+    + L("Nombre et rythme des séances :", "L'accompagnement comprend " + val(p.nbSeances, "Nombre") + " séances d'une durée de 1h00 à 1h30 chacune, à raison d'au moins deux séances par mois." + precision)
+    + L("Format :", "Les séances se déroulent en présentiel ou à distance (visioconférence).")
+    + L("Ajustement du cadre :", "Les modalités pratiques peuvent être adaptées ponctuellement d'un commun accord.")
+    + H("ARTICLE 2 — ESPACE NUMÉRIQUE, SUIVI &amp; SOUTIEN TÉLÉPHONIQUE")
+    + L("Espace Client Digital :", "Le Client dispose d'un accès personnel à la plateforme Coaching Studio (julien-coaching.vercel.app) permettant la messagerie directe inter-séances, la consultation de l'historique et le suivi des objectifs. Le Coach assure le support fonctionnel de cet outil.")
+    + L("Soutien Téléphonique Inter-Séances :", "Un accompagnement téléphonique d'urgence ou d'écoute est ouvert du lundi au vendredi, de 8h00 à 20h00 (jours ouvrables). Ce service est suspendu durant les vacances scolaires (Zone B). En cas d'indisponibilité immédiate du Coach, un message peut être laissé pour un rappel dans les plus brefs délais.")
+    + H("ARTICLE 3 — MODALITÉS FINANCIÈRES &amp; ENGAGEMENT INTÉGRAL DU FORFAIT")
+    + L("Montant du forfait :", "Le tarif total de l'accompagnement est fixé à " + val(montant, "Montant") + " € TTC, payable selon les modalités convenues lors de la signature.")
+    + L("Règlement des séances à distance :", "Le paiement doit être effectif avant la tenue de la séance.")
+    + L("Exigibilité du forfait &amp; Amélioration de l'état :", "Tout forfait souscrit et commencé est intégralement dû au Coach. Si le Client choisit de suspendre ou d'interrompre le suivi au motif qu'il se sent mieux, qu'il constate la résolution de ses problématiques ou l'atteinte précoce de ses objectifs (« la personne va mieux » traduisant le succès du travail d'autonomisation), la totalité des honoraires du forfait demeure acquise au Coach sans possibilité de remboursement ou de proratisation.")
+    + H("ARTICLE 4 — ENGAGEMENTS &amp; DÉONTOLOGIE DU COACH")
+    + "<div>Le Coach exerce dans le respect du code de déontologie de la profession. Il s'astreint au secret professionnel le plus strict concernant les entretiens et les échanges numériques ou téléphoniques. Il met en œuvre tous les moyens nécessaires au développement du Client (obligation de moyens) sans abus d'influence.</div>"
+    + pied(1) + "</div>";
+  const page2 = '<div class="contrat-page2" style="page-break-before:always">'
+    + H("ARTICLE 5 — DEVOIRS DU CLIENT &amp; ANNULATION")
+    + "<div>Le Client reste pleinement responsable des choix, décisions et actions issus du coaching. En cas d'empêchement pour une séance, le Client s'engage à prévenir le Coach au moins 48 heures à l'avance. Passé ce délai, ou en cas de retard supérieur à 15 minutes, la séance est considérée comme due et effectuée.</div>"
+    + H("ARTICLE 6 — RÉSILIATION DU CONTRAT")
+    + "<div>Chaque partie peut interrompre la présente convention sous réserve d'un préavis écrit de 7 jours, étant rappelé que l'interruption à l'initiative du Client ne le dispense pas du règlement intégral du forfait souscrit (Article 3).</div>"
+    + '<div style="margin-top:16px"><b>Fait à Baron, le ' + val(dj, "Date du jour") + " , en deux exemplaires originaux.</b></div>"
+    + '<div style="font-style:italic;color:#5A5648;margin:2px 0 8px">(Faire précéder la signature de la mention manuscrite « Lu et approuvé »)</div>'
+    + '<div style="display:flex;gap:18px"><div style="flex:1;border:1px solid #E4DAC0;border-radius:6px;padding:8px 10px;min-height:110px"><div style="font-weight:700;color:#9C7A2E;font-size:9pt">Pour le Client :</div><div style="font-style:italic;min-height:16px">' + escC(sig.mention || "") + "</div>" + img(sig.client, "du client") + "<div>" + escC(p.nom || "") + "</div></div>"
+    + '<div style="flex:1;border:1px solid #E4DAC0;border-radius:6px;padding:8px 10px;min-height:110px"><div style="font-weight:700;color:#9C7A2E;font-size:9pt">Pour le Coach :</div><div style="min-height:16px"></div>' + img(sig.coach, "du coach") + "<div>Julien TIEUFRI</div></div></div>"
+    + audit + pied(2) + "</div>";
+  return '<div class="contrat" style="font-family:Georgia,\'Times New Roman\',serif;color:#2E2A20;font-size:9.6pt;line-height:1.42">' + page1 + page2 + "</div>";
+}
+
+// Empreinte SHA-256 des éléments du contrat (détecte toute modification après signature).
+async function contratEmpreinte(p, mention) {
+  try {
+    const t = JSON.stringify([p.nom, p.adresse, p.email, p.tel, p.objectif, p.debut, p.fin, String(p.nbSeances), String(p.montant), p.precision || "", p.faitLe || "", mention || ""]);
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  } catch (e) { return null; }
+}
+
+// Zone de signature manuscrite (doigt, stylet ou souris).
+function creerPadSignature(canvas, onChange) {
+  const ctx = canvas.getContext && canvas.getContext("2d"); let dessin = false, trace = false;
+  const r0 = canvas.getBoundingClientRect(), ratio = window.devicePixelRatio || 1;
+  if (r0.width && ctx) { canvas.width = Math.round(r0.width * ratio); canvas.height = Math.round((r0.height || 140) * ratio); ctx.scale(ratio, ratio); }
+  if (ctx) { ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#1a1a1a"; }
+  canvas.style.touchAction = "none";
+  const pos = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  canvas.addEventListener("pointerdown", e => { if (!ctx) return; dessin = true; const q = pos(e); ctx.beginPath(); ctx.moveTo(q.x, q.y); try { canvas.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+  canvas.addEventListener("pointermove", e => { if (!dessin || !ctx) return; const q = pos(e); ctx.lineTo(q.x, q.y); ctx.stroke(); const avant = trace; trace = true; if (!avant && onChange) onChange(); e.preventDefault(); });
+  const fin = () => { dessin = false; };
+  canvas.addEventListener("pointerup", fin); canvas.addEventListener("pointercancel", fin); canvas.addEventListener("pointerleave", fin);
+  return { vide: () => !trace, dataUrl: () => trace ? canvas.toDataURL("image/png") : null, effacer: () => { trace = false; if (ctx) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore(); } } };
+}
+
+// PDF de 2 pages (la page 2 commence à l'Article 5).
+function telechargerContratPDF(p, sig, nomFichier) {
+  if (typeof html2pdf === "undefined") { alert("Le PDF n'est pas disponible pour le moment (bibliothèque non chargée). Réessaie dans un instant."); return Promise.resolve(false); }
+  const el = document.createElement("div"); el.style.cssText = "position:fixed;left:-10000px;top:0;width:190mm;background:#fff;padding:0"; el.innerHTML = contratHtml(p, sig); document.body.appendChild(el);
+  return html2pdf().set({ margin: [8, 10, 8, 10], filename: nomFichier, image: { type: "jpeg", quality: 0.95 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }, pagebreak: { mode: ["css"] } }).from(el).save().then(() => { el.remove(); return true; }).catch(e => { el.remove(); throw e; });
+}
+
+// Contrat v2 : relecture et signature du client.
+async function chargerContratV2() {
+  const zone = document.getElementById("contractZone"); if (!zone) return false;
+  let q; try { q = await firebase.firestore().collection("clients").doc(PORTAL.clientId).collection("clients").doc(PORTAL.clientId).collection("contracts").orderBy("createdAt", "desc").limit(5).get(); } catch (e) { console.error("contrat:", e); return false; }
+  const l = []; q.forEach(d => l.push({ id: d.id, data: d.data() }));
+  const dernier = l[0]; if (!dernier || dernier.data.version !== 2) return false;
+  PORTAL.contrat = dernier; const d = dernier.data;
+  const rel = PORTAL.client && PORTAL.client.signatureRelais, relaisRecu = !!(rel && rel.contractId === dernier.id);
+  if (d.status === "signed") zone.innerHTML = contratSigneHtml(d); else if (d.status === "pending_signature") zone.innerHTML = relaisRecu ? contratRelaisHtml(d, rel) : contratASignerHtml(d); else { zone.innerHTML = ""; return true; }
+  if (d.status === "pending_signature" && !relaisRecu) initContratSignature();
+  return true;
+}
+const contratSigObj = d => ({ coach: d.coachSignature, client: d.clientSignature, mention: d.mention, signeLe: d.signedAt, ip: d.signerIp, empreinte: d.contentHash });
+function contratSigneHtml(d) {
+  const quand = new Date(d.signedAt);
+  return `<div class="card" id="contratV2Zone"><div style="font-weight:700">📄 Mon contrat de coaching</div>
+    <p style="margin:6px 0;color:var(--ok);font-weight:600">✅ Signé le ${escC(quand.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }))}. Merci pour ta confiance 🌿</p>
+    <button type="button" onclick="telechargerContratClient()" style="border:none;border-radius:10px;padding:10px 14px;background:var(--accent);color:var(--onAccent);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer">📥 Télécharger mon contrat (PDF)</button>
+    <details style="margin-top:10px"><summary style="cursor:pointer">Relire le contrat</summary>${lectureContratHtml(contratHtml(d.params, contratSigObj(d)))}</details></div>`;
+}
+function contratASignerHtml(d) {
+  return `<div class="card" id="contratV2Zone"><div style="font-weight:700">📄 Mon contrat à signer</div>
+    <p class="muted" style="margin:4px 0 8px">Prends ton temps pour le relire. Tu signes ici, directement avec ton doigt. Rien n'est envoyé avant que tu valides.</p>
+    ${lectureContratHtml(contratHtml(d.params, { coach: d.coachSignature }))}
+    <div style="margin-top:12px"><label for="ct_mention" style="font-weight:600;font-size:14px">Écris la mention « Lu et approuvé »</label>
+      <input id="ct_mention" type="text" autocomplete="off" placeholder="Lu et approuvé" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:9px;font-family:inherit;font-size:16px;margin-top:4px" oninput="majContratSignature()"></div>
+    <div style="margin-top:10px;font-weight:600;font-size:14px">Ta signature</div>
+    <canvas id="ct_canvas" style="width:100%;height:150px;border:1px dashed var(--accent);border-radius:8px;background:#fff;display:block"></canvas>
+    <button type="button" onclick="effacerContratSignature()" style="margin-top:6px;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:8px 12px;font-family:inherit;font-size:16px;cursor:pointer">Effacer</button>
+    <p class="muted" style="font-size:14px;margin:10px 0 6px">En signant, la date et l'heure de ta signature ainsi que l'adresse IP de ta connexion sont enregistrées, pour prouver que c'est bien toi qui as signé.</p>
+    <button type="button" id="ct_btn" disabled onclick="signerContratV2()" style="border:none;border-radius:10px;padding:11px 16px;background:var(--accent);color:var(--onAccent);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;opacity:.5">✍️ Signer le contrat</button>
+    <div id="ct_etat" style="font-size:14.5px;line-height:1.6;margin-top:8px"></div>
+    <div class="muted" id="ct_msg" style="font-size:14px;margin-top:6px;min-height:16px"></div></div>`;
+}
+// Les anciens contrats sont réaffichés depuis du HTML enregistré : on en retire tout ce qui pourrait s'exécuter.
+function assainirHtml(html) {
+  const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+  doc.querySelectorAll("script,iframe,object,embed,link,meta,base,form").forEach(n => n.remove());
+  doc.querySelectorAll("*").forEach(n => Array.from(n.attributes).forEach(a => { const nom = a.name.toLowerCase(), v = String(a.value).trim().toLowerCase(); if (nom.indexOf("on") === 0 || ((nom === "href" || nom === "src" || nom === "xlink:href" || nom === "action" || nom === "formaction") && (v.indexOf("javascript:") === 0 || (v.indexOf("data:") === 0 && v.indexOf("data:image/") !== 0)))) n.removeAttribute(a.name); }));
+  return doc.body.innerHTML;
+}
+let _ctPad = null;
+function initContratSignature() { const cv = document.getElementById("ct_canvas"); if (!cv) return; _ctPad = creerPadSignature(cv, majContratSignature); ["pointerup", "pointercancel", "pointerleave"].forEach(ev => cv.addEventListener(ev, majContratSignature)); majContratSignature(); }
+const mentionOk = t => { const n = String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z ]/g, " ").replace(/\s+/g, " ").trim().toLowerCase(); return /^lu(?: et)? approuve$/.test(n); };
+function majContratSignature() { const b = document.getElementById("ct_btn"); if (!b) return; const aTrace = !!(_ctPad && !_ctPad.vide()), aMention = mentionOk((document.getElementById("ct_mention") || {}).value), ok = aTrace && aMention; b.disabled = !ok; b.style.opacity = ok ? "1" : ".5"; const e = document.getElementById("ct_etat"); if (e) e.innerHTML = (aMention ? "✅" : "⬜") + " Mention « Lu et approuvé » écrite<br>" + (aTrace ? "✅" : "⬜") + " Signature dessinée" + (ok ? "<br><b>Tu peux maintenant valider.</b>" : ""); }
+function effacerContratSignature() { if (_ctPad) _ctPad.effacer(); majContratSignature(); }
+async function adresseIp() { try { const c = new AbortController(), t = setTimeout(() => c.abort(), 4000); const r = await fetch("https://api.ipify.org?format=json", { signal: c.signal }); clearTimeout(t); const j = await r.json(); return j && j.ip ? String(j.ip) : null; } catch (e) { return null; } }
+function messageErreurSignature(code) {
+  const base = "⚠️ La signature n'a pas pu être enregistrée. Ton dessin est conservé";
+  if (code === "unavailable" || code === "deadline-exceeded" || code === "network-request-failed") return base + " : vérifie ta connexion internet puis réessaie. (code : " + code + ")";
+  if (code === "invalid-argument" || code === "resource-exhausted" || code === "out-of-range") return base + " : efface ta signature et refais-la plus simplement. (code : " + code + ")";
+  if (code === "permission-denied") return base + ". Préviens ton coach en lui disant : « accès refusé à la signature ». (code : " + code + ")";
+  return base + " : réessaie dans un instant. (code : " + code + ")";
+}
+// Plan B : si l'écriture directe dans le contrat est refusée, la signature est déposée sur la fiche client ; le coach la valide automatiquement.
+async function deposerSignatureRelais(d, signature, maintenant, ip, empreinte) {
+  const rel = { contractId: PORTAL.contrat.id, clientSignature: signature, mention: "Lu et approuvé", signedAt: maintenant, signerIp: ip || null, ipStatus: ip ? "ok" : "indisponible",
+    signerUserAgent: String(navigator.userAgent || "").slice(0, 300), contentHash: empreinte || await contratEmpreinte(d.params, "Lu et approuvé") };
+  await firebase.firestore().collection("clients").doc(PORTAL.clientId).update({ signatureRelais: rel });
+  PORTAL.client = Object.assign({}, PORTAL.client, { signatureRelais: rel });
+  document.getElementById("contractZone").innerHTML = contratRelaisHtml(d, rel);
+}
+function contratRelaisHtml(d, r) {
+  const quand = new Date(r.signedAt);
+  return `<div class="card" id="contratV2Zone"><div style="font-weight:700">✍️ Mon contrat de coaching</div>
+    <p style="margin:6px 0;color:var(--ok);font-weight:600">✓ Ta signature a bien été reçue le ${escC(quand.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }))}. Ton coach la valide : le contrat apparaîtra ici comme « signé » très bientôt.</p>
+    <details style="margin-top:10px"><summary style="cursor:pointer">Relire le contrat</summary>${lectureContratHtml(contratHtml(d.params, { coach: d.coachSignature, client: r.clientSignature, mention: r.mention, signeLe: r.signedAt, ip: r.signerIp, empreinte: r.contentHash }))}</details></div>`;
+}
+// Comparaison robuste : l'ordre des champs ne compte pas (deux lectures du même contrat peuvent les renvoyer dans un ordre différent).
+function canonValeur(v) {
+  if (v === undefined || v === null) return "null";
+  if (typeof v !== "object") return JSON.stringify(v);
+  if (typeof v.toMillis === "function") return "T" + v.toMillis();
+  if (Array.isArray(v)) return "[" + v.map(canonValeur).join(",") + "]";
+  return "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + canonValeur(v[k])).join(",") + "}";
+}
+function champsDifferents(a, b) {
+  a = a || {}; b = b || {};
+  return Array.from(new Set(Object.keys(a).concat(Object.keys(b)))).filter(k => canonValeur(a[k]) !== canonValeur(b[k]));
+}
+function afficherMessageSignature(t) { const m = document.getElementById("ct_msg"); if (m) m.textContent = t; }
+async function signerContratV2() {
+  const btn = document.getElementById("ct_btn"), msg = document.getElementById("ct_msg"); if (!btn || btn.disabled || !PORTAL.contrat) return;
+  const mention = document.getElementById("ct_mention").value.trim(), signature = _ctPad && _ctPad.dataUrl();
+  if (!signature || !mentionOk(mention)) { msg.textContent = "Écris « Lu et approuvé » et signe avant de valider."; return; }
+  if (signature.length > 400000) { msg.textContent = "Ta signature est trop détaillée pour être enregistrée : efface-la et signe plus simplement."; return; }
+  btn.disabled = true; btn.textContent = "Signature en cours…"; msg.textContent = "";
+  const remettre = () => { btn.disabled = false; btn.textContent = "✍️ Signer le contrat"; };
+  const recharger = async texte => { try { await chargerContratV2(); } catch (e) { console.error(e); } afficherMessageSignature(texte); };
+  let d = null, ip = null, empreinte = null; const maintenant = new Date().toISOString();
+  try {
+    const db = firebase.firestore();
+    const ref = db.collection("clients").doc(PORTAL.clientId).collection("clients").doc(PORTAL.clientId).collection("contracts").doc(PORTAL.contrat.id);
+    const frais = await ref.get();
+    if (!frais.exists) { remettre(); msg.textContent = "Ce contrat est introuvable (code : introuvable). Recharge la page ; si cela continue, préviens ton coach."; return; }
+    d = frais.data();
+    if (d.status === "signed") { PORTAL.contrat = { id: PORTAL.contrat.id, data: d }; document.getElementById("contractZone").innerHTML = contratSigneHtml(d); return; }
+    if (d.status !== "pending_signature") { remettre(); msg.textContent = "Ton coach a repris ce contrat pour le modifier (code : statut " + d.status + "). Recharge la page dans un instant pour voir la nouvelle version."; return; }
+    const diff = champsDifferents(PORTAL.contrat.data.params, d.params);
+    if (diff.length) { await recharger("Ton coach a modifié le contrat depuis ton affichage (code : champs " + diff.join(", ") + "). J'ai chargé la dernière version : relis-la puis signe."); return; }
+    ip = await adresseIp(); empreinte = await contratEmpreinte(d.params, "Lu et approuvé");
+    const sig = { coach: d.coachSignature, client: signature, mention: "Lu et approuvé", signeLe: maintenant, ip, empreinte };
+    const charge = { status: "signed", clientSignature: signature, mention: "Lu et approuvé", signedAt: maintenant, signedAtServer: firebase.firestore.FieldValue.serverTimestamp(), signerIp: ip, ipStatus: ip ? "ok" : "indisponible", signerUserAgent: String(navigator.userAgent || "").slice(0, 300), contentHash: empreinte, htmlContent: contratHtml(d.params, sig) };
+    const verifier = s => {
+      if (!s.exists) throw Object.assign(new Error("introuvable"), { code: "introuvable" });
+      const sd = s.data(); if (sd.status !== "pending_signature") throw Object.assign(new Error("statut"), { code: "statut " + sd.status, modifie: true });
+      const dx = champsDifferents(d.params, sd.params); if (dx.length) throw Object.assign(new Error("champs"), { code: "champs " + dx.join(", "), modifie: true });
+    };
+    if (typeof db.runTransaction === "function") { await db.runTransaction(async tx => { const s = await tx.get(ref); verifier(s); tx.update(ref, charge); }); } else { await ref.update(charge); }
+    try { await firebase.firestore().collection("clients").doc(PORTAL.clientId).update({ contractStatus: "signed" }); } catch (e) { console.error("statut client:", e); }
+    PORTAL.contrat = { id: PORTAL.contrat.id, data: Object.assign({}, d, { status: "signed", clientSignature: signature, mention: "Lu et approuvé", signedAt: maintenant, signerIp: ip, contentHash: empreinte }) };
+    document.getElementById("contractZone").innerHTML = contratSigneHtml(PORTAL.contrat.data);
+  } catch (e) {
+    console.error("signature:", e);
+    const code = (e && (e.code || e.name)) || "erreur inconnue";
+    if (e && e.modifie) { await recharger("Le contrat a changé pendant la signature (code : " + code + "). J'ai chargé la dernière version : relis-la puis signe."); return; }
+    const dd = d || (PORTAL.contrat && PORTAL.contrat.data);
+    if (dd && (code === "permission-denied" || /permission/i.test(String(e && e.message)))) {
+      try { await deposerSignatureRelais(dd, signature, maintenant, ip, empreinte); return; } catch (e2) { console.error("relais signature:", e2); }
+    }
+    remettre(); msg.textContent = messageErreurSignature(code);
+  }
+}
+function telechargerContratClient() { const d = PORTAL.contrat && PORTAL.contrat.data; if (d) telechargerContratPDF(d.params, contratSigObj(d), "mon-contrat-de-coaching.pdf").catch(() => alert("Le PDF n'a pas pu être créé. Réessaie dans un instant.")); }
+
+// ===== BILAN DE PROGRESSION : éléments communs (coach + portail) =====
+const BILAN_TYPES = { "mi-parcours": "Bilan de mi-parcours", "final": "Bilan final", "point": "Point d'étape" };
+const BILAN_RECO = { "poursuivre": "Poursuivre le parcours", "ajuster": "Ajuster les objectifs", "cloturer": "Clôturer : objectifs atteints", "pause": "Faire une pause" };
+function bilanEsc(s) { return String(s === undefined || s === null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function bilanDateFr(iso) { try { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } }
+function bilanNombre(n) { return n === null || n === undefined ? "—" : String(n).replace(".", ","); }
+
+// Courbe énergie / charge mentale (1 à 5). Couleurs passées en paramètre (valeurs ou variables CSS).
+function bilanGraphiqueSvg(serie, couleurs) {
+  serie = (serie || []).filter(x => x && (x.energie || x.charge));
+  if (serie.length < 2) return "";
+  const c = couleurs || { energie: "#2F7D3B", charge: "#B8651B" }, W = 320, H = 120, P = 12;
+  const x = i => P + i * (W - 2 * P) / (serie.length - 1), y = v => H - P - (Math.min(5, Math.max(1, v)) - 1) / 4 * (H - 2 * P);
+  const ligne = (cle, couleur) => {
+    const pts = serie.map((s, i) => s[cle] ? [x(i), y(Number(s[cle]))] : null).filter(Boolean);
+    if (pts.length < 2) return "";
+    return '<polyline points="' + pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ") + '" style="fill:none;stroke:' + couleur + ';stroke-width:2.5;stroke-linejoin:round"/>'
+      + pts.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" style="fill:' + couleur + '"/>').join("");
+  };
+  const grille = [1, 3, 5].map(v => '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" style="stroke:' + (couleurs && couleurs.grille || "#D8CBA8") + ';stroke-width:1;stroke-dasharray:3 3"/>').join("");
+  return '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Évolution de l\'énergie et de la charge mentale, de 1 à 5" style="max-width:420px">' + grille + ligne("charge", c.charge) + ligne("energie", c.energie) + "</svg>"
+    + '<div style="font-size:12.5px;margin-top:2px"><span style="color:' + c.energie + ';font-weight:700">● Énergie</span> &nbsp; <span style="color:' + c.charge + ';font-weight:700">● Charge mentale</span> &nbsp; <span style="opacity:.75">(échelle de 1 à 5)</span></div>';
+}
+
+// Document imprimable / enregistrable en PDF (mêmes contenus côté coach et côté coaché).
+function bilanHtmlImprimable(nom, b) {
+  const m = b.mesures || {}, ck = m.checkins || {}, obj = m.objectifs || [];
+  const bloc = (titre, texte) => texte && String(texte).trim() ? "<h2>" + bilanEsc(titre) + "</h2><p>" + bilanEsc(texte).replace(/\n/g, "<br>") + "</p>" : "";
+  const chiffre = (lib, val) => '<div class="k"><div class="kl">' + bilanEsc(lib) + '</div><div class="kv">' + val + "</div></div>";
+  const evo = (a, z) => a === null || a === undefined || z === null || z === undefined ? "" : bilanNombre(a) + " → " + bilanNombre(z);
+  const kpis = [chiffre("Séances suivies", bilanEsc(m.seances === undefined ? "—" : m.seances)),
+    m.exercices && m.exercices.total ? chiffre("Exercices réalisés", bilanEsc(m.exercices.faits) + " / " + bilanEsc(m.exercices.total)) : "",
+    m.phases && m.phases.total ? chiffre("Étapes du parcours", bilanEsc(m.phases.faites) + " / " + bilanEsc(m.phases.total)) : "",
+    m.progressionMoyenne !== null && m.progressionMoyenne !== undefined ? chiffre("Progression des objectifs", bilanEsc(m.progressionMoyenne) + " %") : "",
+    evo(ck.energieDebut, ck.energieRecent) ? chiffre("Énergie (début → récent)", bilanEsc(evo(ck.energieDebut, ck.energieRecent)) + " / 5") : "",
+    evo(ck.chargeDebut, ck.chargeRecent) ? chiffre("Charge mentale (début → récent)", bilanEsc(evo(ck.chargeDebut, ck.chargeRecent)) + " / 5") : ""].join("");
+  const objectifs = obj.length ? "<h2>Objectifs</h2>" + obj.map(o => '<div class="o"><div>' + bilanEsc(o.titre) + ' <b>' + bilanEsc(o.progression) + ' %</b></div><div class="bar"><div style="width:' + Math.max(0, Math.min(100, Number(o.progression) || 0)) + '%"></div></div></div>').join("") : "";
+  const sg = n => (n > 0 ? "+" : "") + n;
+  const gasHtml = (m.gas || []).length ? "<h2>Atteinte des objectifs (échelle de −2 à +2)</h2>" + m.gas.map(g => '<div class="o">' + bilanEsc(g.titre) + " : <b>" + bilanEsc(sg(g.initial)) + " → " + bilanEsc(sg(g.actuel)) + "</b></div>").join("") : "";
+  const graph = bilanGraphiqueSvg(ck.serie, { energie: "#2F7D3B", charge: "#B8651B", grille: "#D8CBA8" });
+  const periode = m.debut ? "Suivi depuis le " + bilanDateFr(m.debut) + (m.jours ? " (" + m.jours + " jours)" : "") : "";
+  return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + bilanEsc((BILAN_TYPES[b.type] || "Bilan") + " – " + nom) + "</title><style>"
+    + "body{font-family:Georgia,'Times New Roman',serif;color:#2E2A20;background:#fff;max-width:760px;margin:0 auto;padding:24px 18px 40px;line-height:1.6;font-size:16px}"
+    + "h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:24px 0 6px;color:#7A5C1A;border-bottom:1px solid #D8CBA8;padding-bottom:4px}p{margin:6px 0}"
+    + ".sub{color:#5A5648;font-size:14px}.ks{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.k{border:1px solid #D8CBA8;border-radius:10px;padding:8px 12px;min-width:130px}.kl{font-size:12.5px;color:#5A5648}.kv{font-size:20px;font-weight:700;color:#7A5C1A}"
+    + ".o{margin:8px 0;font-size:15px}.bar{background:#E4DAC0;border-radius:6px;height:9px;overflow:hidden;margin-top:3px}.bar div{background:#7A5C1A;height:100%}"
+    + ".pied{margin-top:34px;padding-top:10px;border-top:1px solid #D8CBA8;font-size:12.5px;color:#5A5648}.imp{margin:0 0 16px}"
+    + "@media print{.imp{display:none}body{padding:0}h2{break-after:avoid}.o,.k{break-inside:avoid}}</style></head><body>"
+    + '<div class="imp"><button onclick="window.print()" style="font-size:16px;padding:10px 16px;border-radius:10px;border:1px solid #7A5C1A;background:#7A5C1A;color:#fff;cursor:pointer">🖨️ Imprimer / enregistrer en PDF</button></div>'
+    + "<h1>" + bilanEsc(BILAN_TYPES[b.type] || "Bilan de progression") + "</h1><div class=\"sub\">" + bilanEsc(nom) + " · " + bilanEsc(bilanDateFr(b.date)) + (periode ? " · " + bilanEsc(periode) : "") + "</div>"
+    + '<div class="ks">' + kpis + "</div>" + (graph ? "<h2>Énergie et charge mentale</h2>" + graph : "") + objectifs + gasHtml
+    + bloc("Ce qui a changé", b.constats) + bloc("Points forts", b.pointsForts) + bloc("Axes de travail et prochaines étapes", b.axes)
+    + (b.recommandation && BILAN_RECO[b.recommandation] ? "<h2>Recommandation</h2><p>" + bilanEsc(BILAN_RECO[b.recommandation]) + "</p>" : "")
+    + (b.citation && String(b.citation).trim() && b.citationAutorisee ? "<h2>Parole du coaché</h2><p><i>« " + bilanEsc(b.citation) + " »</i></p>" : "")
+    + '<div class="pied">Document confidentiel établi dans le cadre d\'un accompagnement de coaching professionnel. Il ne constitue ni un diagnostic ni un avis médical ou psychologique.</div></body></html>';
+}
+function bilanOuvrirImpression(nom, b) {
+  const w = window.open("", "_blank");
+  if (!w) { alert("Ton navigateur a bloqué la fenêtre. Autorise les pop-ups pour ce site, puis réessaie."); return false; }
+  w.document.open(); w.document.write(bilanHtmlImprimable(nom, b)); w.document.close();
+  setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 500);
+  return true;
+}
+// ===== FIN BILAN COMMUN =====
+
+// ===== BILAN DE PROGRESSION : côté coaché (uniquement les bilans que le coach a choisi de partager) =====
+function bilanPortailHtml(client) {
+  const l = (client.bilans || []).filter(b => b && b.partage).sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (!l.length) return "";
+  const b = l[0], m = b.mesures || {}, ck = m.checkins || {}, obj = m.objectifs || [];
+  const bloc = (titre, texte) => texte && String(texte).trim() ? `<div style="margin-top:12px"><div style="font-weight:700;font-size:15px">${esc(titre)}</div><div style="font-size:15px;line-height:1.55;margin-top:2px">${esc(texte).replace(/\n/g, "<br>")}</div></div>` : "";
+  const chiffre = (lib, val) => `<div style="flex:1;min-width:120px;border:1px solid var(--line);border-radius:10px;padding:8px 11px"><div class="muted" style="font-size:13px">${esc(lib)}</div><div style="font-size:19px;font-weight:700;color:var(--accent)">${val}</div></div>`;
+  const evo = (a, z) => a === null || a === undefined || z === null || z === undefined ? "" : bilanNombre(a) + " → " + bilanNombre(z);
+  const chiffres = [chiffre("Séances suivies", esc(m.seances === undefined ? "—" : m.seances)),
+    m.exercices && m.exercices.total ? chiffre("Exercices réalisés", esc(m.exercices.faits) + " / " + esc(m.exercices.total)) : "",
+    m.progressionMoyenne !== null && m.progressionMoyenne !== undefined ? chiffre("Progression de tes objectifs", esc(m.progressionMoyenne) + " %") : "",
+    evo(ck.energieDebut, ck.energieRecent) ? chiffre("Ton énergie", esc(evo(ck.energieDebut, ck.energieRecent)) + " / 5") : ""].join("");
+  const objectifs = obj.map(o => `<div style="margin-top:10px;font-size:14.5px">${esc(o.titre)} <b>${esc(o.progression)} %</b><div style="background:var(--line);border-radius:6px;height:9px;overflow:hidden;margin-top:3px"><div style="background:var(--accent);height:100%;width:${Math.max(0, Math.min(100, Number(o.progression) || 0))}%"></div></div></div>`).join("");
+  const graph = bilanGraphiqueSvg(ck.serie, { energie: "var(--ok)", charge: "var(--accent)", grille: "var(--line)" });
+  const anciens = l.slice(1).map(x => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)"><span style="font-size:14.5px">${esc(BILAN_TYPES[x.type] || "Bilan")} · ${esc(bilanDateFr(x.date))}</span><button type="button" class="theme-btn" onclick="imprimerBilan('${esc(x.id)}')">🖨️ PDF</button></div>`).join("");
+  return `<div class="card" id="bilanZone"><div style="font-weight:700;font-size:17px">📈 Mon bilan de progression</div>
+    <div class="muted" style="margin-top:2px">${esc(BILAN_TYPES[b.type] || "Bilan")} · ${esc(bilanDateFr(b.date))}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${chiffres}</div>
+    ${graph ? `<div style="margin-top:12px">${graph}</div>` : ""}${objectifs}
+    ${bloc("Ce qui a changé", b.constats)}${bloc("Tes points forts", b.pointsForts)}${bloc("Prochaines étapes", b.axes)}
+    ${b.recommandation && BILAN_RECO[b.recommandation] ? bloc("Recommandation de ton coach", BILAN_RECO[b.recommandation]) : ""}
+    <div style="margin-top:14px"><button type="button" class="btn" onclick="imprimerBilan('${esc(b.id)}')">🖨️ Imprimer / enregistrer en PDF</button></div>
+    ${anciens ? `<details style="margin-top:12px"><summary style="cursor:pointer;font-size:14.5px">Mes bilans précédents</summary>${anciens}</details>` : ""}</div>`;
+}
+function imprimerBilan(id) {
+  const b = ((PORTAL.client && PORTAL.client.bilans) || []).find(x => x && x.id === id && x.partage);
+  if (b) bilanOuvrirImpression((PORTAL.client && PORTAL.client.name) || "", b);
+}
+// ===== FIN BILAN PORTAIL =====
+
+// ===== SUIVI DE SÉANCE CÔTÉ COACHÉ : compte rendu, engagements, retour sur la séance, cadre =====
+const MENTION_CADRE = "Le coaching est un accompagnement vers des objectifs : ce n'est ni une thérapie, ni un soin, ni un diagnostic, et il ne remplace pas un suivi médical ou psychologique. Les outils utilisés (CNV, sophrologie, PNL, etc.) sont des outils d'accompagnement : leur niveau de preuve scientifique varie et aucun résultat n'est garanti.";
+const URGENCE_TEXTE = "3114 (numéro national de prévention du suicide, gratuit, 24 h/24 et 7 j/7) · 15 (SAMU) ou 112 en cas de risque imminent.";
+const ALLIANCE_ITEMS = [["lien", "Je me suis senti(e) écouté(e) et compris(e)"], ["objectifs", "Nous avons travaillé sur ce qui compte pour moi"], ["methode", "La façon de travailler me convient"], ["utilite", "Cette séance m'a été utile"]];
+function actionStatutDe(c, a) { const s = c.actionsStatut && c.actionsStatut[a.id]; return s && s.statut ? s : { statut: "a-faire" }; }
+function suiviDateFr(iso) { try { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } }
+
+function compteRenduPortailHtml(client) {
+  const l = (client.comptesRendus || []).filter(x => x && x.partage).sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (!l.length) return "";
+  const bloc = (t, x) => x && String(x).trim() ? `<div style="margin-top:10px"><div style="font-weight:700;font-size:15px">${esc(t)}</div><div style="font-size:15px;line-height:1.55;margin-top:2px">${esc(x).replace(/\n/g, "<br>")}</div></div>` : "";
+  const un = x => `${bloc("Ce qu'on a regardé", x.vu)}${bloc("Ce que tu retiens · ce que nous avons décidé", x.decisions)}${bloc("Prochain pas", x.prochain)}`;
+  const anciens = l.slice(1).map(x => `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:14.5px">Séance du ${esc(suiviDateFr(x.date))}</summary>${un(x)}</details>`).join("");
+  return `<div class="card" id="compteRenduZone"><div style="font-weight:700;font-size:17px">📝 Compte rendu de ma dernière séance</div><div class="muted" style="margin-top:2px">Séance du ${esc(suiviDateFr(l[0].date))}</div>${un(l[0])}${anciens ? `<div style="margin-top:12px;font-size:14.5px;font-weight:600">Séances précédentes</div>${anciens}` : ""}</div>`;
+}
+function engagementsPortailHtml(client) {
+  const acts = (client.actions || []).filter(a => a && a.texte); if (!acts.length) return "";
+  const ouvertes = acts.filter(a => actionStatutDe(client, a).statut !== "fait"), faites = acts.length - ouvertes.length;
+  const bouton = (id, st, lib) => `<button type="button" class="theme-btn" onclick="marquerEngagement('${esc(id)}','${st}')">${lib}</button>`;
+  const lignes = ouvertes.map(a => { const st = actionStatutDe(client, a).statut; return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div style="font-size:15px">${esc(a.texte)}</div>${a.echeance ? `<div class="muted">pour le ${esc(suiviDateFr(a.echeance + "T12:00:00"))}</div>` : ""}${st === "partiel" ? `<div class="muted">Tu as indiqué : en partie fait</div>` : st === "non" ? `<div class="muted">Tu as indiqué : pas fait pour l'instant</div>` : ""}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${bouton(a.id, "fait", "✓ Fait")}${bouton(a.id, "partiel", "En partie")}${bouton(a.id, "non", "Pas encore")}</div></div>`; }).join("");
+  return `<div class="card" id="engagementsZone"><div style="font-weight:700;font-size:17px">🎯 Mes engagements</div><div class="muted" style="margin-top:2px">${ouvertes.length ? ouvertes.length + " à faire d'ici la prochaine séance. Pas de jugement : on en parle ensemble." : "Tout est fait. Bravo !"}${faites ? " · " + faites + " déjà fait(s)" : ""}</div>${lignes}</div>`;
+}
+function rafraichirSuivi() { const z = document.getElementById("suiviWrap"); if (z) z.innerHTML = compteRenduPortailHtml(PORTAL.client) + engagementsPortailHtml(PORTAL.client) + alliancePortailHtml(PORTAL.client); }
+function marquerEngagement(id, statut) {
+  const v = { statut, date: new Date().toISOString(), par: "coache" };
+  firebase.firestore().collection("clients").doc(PORTAL.clientId).update({ ["actionsStatut." + id]: v }).then(function () {
+    PORTAL.client.actionsStatut = Object.assign({}, PORTAL.client.actionsStatut, { [id]: v }); rafraichirSuivi();
+  }).catch(function (e) { console.error("engagement:", e); alert("Ta réponse n'a pas pu être enregistrée (code : " + ((e && (e.code || e.name)) || "erreur") + "). Réessaie dans un instant."); });
+}
+function alliancePortailHtml(client) {
+  const d = client.allianceDemande; if (!d || !d.date || (client.alliance && client.alliance[d.date])) return "";
+  const q = ALLIANCE_ITEMS.map(i => `<div style="margin-top:14px"><div style="font-size:15px">${esc(i[1])}</div><input type="range" min="0" max="10" step="1" value="5" class="rv-slider untouched" data-item="${i[0]}" oninput="allianceMaj(this)" aria-label="${esc(i[1])}"><div class="rv-scale"><span>Pas du tout</span><b class="allianceVal">—</b><span>Tout à fait</span></div></div>`).join("");
+  return `<div class="card" id="allianceZone"><div style="font-weight:700;font-size:17px">🤝 Ton avis sur la séance du ${esc(suiviDateFr(d.date + "T12:00:00"))}</div><div class="muted" style="margin-top:2px">Une minute. Ça aide ton coach à s'ajuster : il n'y a pas de mauvaise réponse.</div>${q}
+    <textarea id="allianceCom" class="rv-note" rows="2" placeholder="Un mot de plus, si tu veux (facultatif)"></textarea>
+    <div id="allianceMsg" style="color:var(--alertLine);font-size:14.5px;min-height:20px;margin-top:6px" role="alert"></div>
+    <button type="button" class="btn" onclick="soumettreAlliance('${esc(d.date)}')">Envoyer mon avis</button></div>`;
+}
+function allianceMaj(el) { el.classList.remove("untouched"); el.setAttribute("data-t", "1"); const v = el.parentNode.querySelector(".allianceVal"); if (v) v.textContent = el.value; }
+function soumettreAlliance(date) {
+  const zone = document.getElementById("allianceZone"), msg = document.getElementById("allianceMsg"); if (!zone) return;
+  const sl = Array.from(zone.querySelectorAll("input[type=range]"));
+  if (sl.some(s => s.getAttribute("data-t") !== "1")) { msg.textContent = "Réponds aux quatre questions en déplaçant chaque curseur."; return; }
+  const v = { date: new Date().toISOString(), par: "coache" }; sl.forEach(s => { v[s.getAttribute("data-item")] = Number(s.value); });
+  const com = document.getElementById("allianceCom"); if (com && com.value.trim()) v.commentaire = com.value.trim().slice(0, 500);
+  firebase.firestore().collection("clients").doc(PORTAL.clientId).update({ ["alliance." + date]: v }).then(function () {
+    PORTAL.client.alliance = Object.assign({}, PORTAL.client.alliance, { [date]: v });
+    zone.innerHTML = '<div style="font-weight:700;font-size:17px">🤝 Merci pour ton avis !</div><div class="muted" style="margin-top:4px">Ton coach le lira avant votre prochaine séance.</div>';
+  }).catch(function (e) { console.error("alliance:", e); msg.textContent = "Ton avis n'a pas pu être envoyé (code : " + ((e && (e.code || e.name)) || "erreur") + "). Réessaie dans un instant."; });
+}
+function cadreFooterHtml() {
+  return `<div class="card" id="cadreZone"><div style="font-weight:700">ℹ️ Le cadre du coaching</div><p class="muted" style="margin:6px 0">${esc(MENTION_CADRE)}</p><p style="margin:8px 0 0;font-size:14.5px"><b>Si tu traverses un moment très difficile :</b> ${esc(URGENCE_TEXTE)}</p></div>`;
+}
+
+// ── Questionnaire préparatoire RPBD et objectif ──
+const RPBD_CHAMPS = [["reel", "Réel", "Où en es-tu aujourd'hui ? Décris la situation concrètement et ce qui bloque."], ["projet", "Projet", "Qu'est-ce que tu voudrais vivre à la place ? Qu'est-ce qui compte pour toi derrière ce projet ?"], ["besoin", "Besoin", "De quoi aurais-tu besoin pour avancer (ressources, compétences, soutien) ?"], ["demande", "Demande", "Qu'attends-tu de cet accompagnement, précisément ?"]];
+function rpbdHtml(client) {
+  if (client.cadrageFaitLe || (typeof accueilVisible === "function" && !accueilVisible(client))) return "";
+  const r = client.rpbdAccueil || {};
+  const champs = RPBD_CHAMPS.map(([k, t, q]) => `<div style="margin-top:14px"><div style="font-weight:700;font-size:15px">${esc(t)}</div><div class="muted" style="margin:2px 0 4px">${esc(q)}</div><textarea id="rpbd_${k}" class="rv-note" rows="3">${esc(r[k] || "")}</textarea></div>`).join("");
+  return `<div class="card" id="rpbdZone"><div style="font-weight:700;font-size:17px">📝 Préparons notre premier rendez-vous</div><div class="muted" style="margin-top:2px">Quatre questions, à ton rythme. Quelques mots suffisent : vous les affinerez ensemble.</div>${champs}<div id="rpbdMsg" style="font-size:14.5px;min-height:20px;margin-top:8px" role="alert">${r.modifieLe ? "✓ Enregistré le " + esc(suiviDateFr(r.modifieLe)) + ". Tu peux encore compléter." : ""}</div><button type="button" class="btn" onclick="envoyerRpbd()">Enregistrer mes réponses</button></div>`;
+}
+function envoyerRpbd() {
+  const msg = document.getElementById("rpbdMsg"), d = {}; RPBD_CHAMPS.forEach(([k]) => { const el = document.getElementById("rpbd_" + k); d[k] = el ? el.value.trim().slice(0, 1500) : ""; });
+  if (!RPBD_CHAMPS.some(([k]) => d[k])) { msg.style.color = "var(--alertLine)"; msg.textContent = "Écris au moins quelques mots dans l'une des quatre cases."; return; }
+  const maintenant = new Date().toISOString(), avant = PORTAL.client.rpbdAccueil; d.envoyeLe = (avant && avant.envoyeLe) || maintenant; d.modifieLe = maintenant;
+  firebase.firestore().collection("clients").doc(PORTAL.clientId).update({ rpbdAccueil: d }).then(function () { PORTAL.client.rpbdAccueil = d; msg.style.color = "var(--ok)"; msg.textContent = "✓ Merci, c'est enregistré. Tu peux encore compléter jusqu'à notre rendez-vous."; })
+    .catch(function (e) { console.error("rpbd:", e); msg.style.color = "var(--alertLine)"; msg.textContent = "Tes réponses n'ont pas pu être enregistrées (code : " + ((e && (e.code || e.name)) || "erreur") + "). Réessaie dans un instant."; });
+}
+function objectifPortailHtml(client) {
+  const g = client.programme; if (!g || !String(g.objectif || "").trim()) return "";
+  const n = (client.seancesGuidees || []).length, nb = Number(g.nbSeances) || 0, pct = nb ? Math.min(100, Math.round(n / nb * 100)) : 0;
+  return `<div class="card" id="objectifZone"><div style="font-weight:700;font-size:17px">🎯 Mon objectif</div><div style="margin-top:6px;font-size:15.5px;line-height:1.55">${esc(g.objectif)}</div>${nb ? `<div class="muted" style="margin-top:10px">${n} séance(s) faite(s) sur ${nb}</div><div style="background:var(--line);border-radius:6px;height:9px;overflow:hidden;margin-top:4px"><div style="background:var(--accent);height:100%;width:${pct}%"></div></div>` : ""}${g.debut && g.fin ? `<div class="muted" style="margin-top:8px">Du ${esc(suiviDateFr(g.debut + "T12:00:00"))} au ${esc(suiviDateFr(g.fin + "T12:00:00"))}</div>` : ""}</div>`;
+}
+// ===== FIN SUIVI CÔTÉ COACHÉ =====
+
+function renderContractButton(){ chargerContratV2().then(v2 => { if (!v2) renderContractButtonLegacy(); }).catch(() => renderContractButtonLegacy()); }
+function renderContractButtonLegacy(){
+  const box = document.getElementById("contractZone");
+  firebase.firestore().collection("clients").doc(PORTAL.clientId).collection("contracts")
+    .orderBy("createdAt","desc").limit(1).get().then(qs=>{
+      if (qs.empty) { box.innerHTML = ""; return; }
+      const doc = qs.docs[0].data();
+      box.innerHTML = `<div class="card">
+        <div style="font-weight:700;margin-bottom:10px">📄 Mon contrat ${doc.status==="signed" ? "(signé)" : "(brouillon)"}</div>
+        <button class="btn" id="btnShowContract" style="background:transparent;color:var(--accent);border:1px solid var(--accent);padding:9px 14px">Afficher</button>
+        <div id="contractHtml" style="display:none;margin-top:12px" class="contract-view"></div>
+      </div>`;
+      document.getElementById("btnShowContract").addEventListener("click", function(){
+        const z = document.getElementById("contractHtml");
+        if (z.style.display==="none"){ z.style.display="block"; z.innerHTML = lectureContratHtml(assainirHtml(doc.htmlContent)); this.textContent="Masquer"; }
+        else { z.style.display="none"; this.textContent="Afficher"; }
+      });
+    }).catch(()=>{ box.innerHTML=""; });
+}
+
+// Les outils (Ikigaï, Arbre de vie) restent masqués tant que le coach ne les a pas activés pour ce client.
+function outilsActifs(client) {
+  const po = (client && client.portailOutils) || {};
+  return ["ikigai", "arbre"].filter(k => po[k] === true);
+}
+function outilsCardHtml(client) {
+  const actifs = outilsActifs(client);
+  if (!actifs.length) return "";
+  const noms = { ikigai: "🎯 Ikigaï", arbre: "🌳 Arbre de Vie" };
+  PORTAL.tab = actifs[0];
+  return `<div class="card">
+      <div style="font-weight:700;margin-bottom:4px">🛠️ Mes outils</div>
+      <p class="muted" style="margin-top:0">À remplir avant notre prochaine séance, si tu en as l'occasion — pas d'obligation.</p>
+      <div class="tabs">${actifs.map((k, i) => `<button class="tab-btn${i === 0 ? " active" : ""}" data-tool="${k}" onclick="switchTab('${k}')">${noms[k]}</button>`).join("")}</div>
+      <div id="panel">${panelHtml(actifs[0])}</div>
+    </div>`;
+}
+
+function renderPortal(){
+  const app = document.getElementById("app");
+  const nom = (PORTAL.client && PORTAL.client.name) || "";
+  const next = frenchDate(PORTAL.client && PORTAL.client.nextSession);
+  app.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h1>👋 Bonjour ${esc(nom)}</h1><button type="button" class="theme-btn" onclick="basculerTheme()" aria-label="Changer l'affichage : automatique, clair ou sombre"><span class="th-auto">🌓 Auto</span><span class="th-light">☀️ Clair</span><span class="th-dark">🌙 Nuit</span></button></div>
+    <p class="muted" style="margin-bottom:16px">Ton espace personnel de coaching</p>
+    <div id="liveZone"></div>
+    <div id="visioZone"></div>
+    ${rdvPortailHtml(PORTAL.client)}
+    <div id="contractZone"></div>
+    ${PORTAL.client.questionnaireAccueil ? questionnaireHtml(PORTAL.client) : rpbdHtml(PORTAL.client)}
+    <div class="card" id="rythmeZone">${rythmesHtml(PORTAL.client)}</div>
+    ${checkinHtml(PORTAL.client)}
+    ${planteHtml(PORTAL.client)}
+    ${(PORTAL.client.parcours && (PORTAL.client.parcours.phases||[]).length) ? `<div class="card">${parcoursHtml(PORTAL.client.parcours)}</div>` : ""}
+    ${bilanPortailHtml(PORTAL.client)}
+    ${objectifPortailHtml(PORTAL.client)}
+    <div id="suiviWrap">${compteRenduPortailHtml(PORTAL.client)}${engagementsPortailHtml(PORTAL.client)}${alliancePortailHtml(PORTAL.client)}</div>
+    ${exercicesHtml(PORTAL.client)}
+    ${outilsCardHtml(PORTAL.client)}
+    <div class="card" id="echangeZone">${echangesHtml(PORTAL.client)}</div>
+    ${donneesFooterHtml()}
+    ${cadreFooterHtml()}
+  `;
+  renderContractButton(); demarrerLive();
+  document.getElementById("echangeSend").addEventListener("click", sendEchange);
+}
+
+(function init(){
+  appliquerAffichage();
+  const params = new URLSearchParams(location.search);
+  const token = params.get("t");
+  const app = document.getElementById("app");
+  if (!token){ app.innerHTML = '<div class="empty">Lien invalide.<br>Demande un nouveau lien à ton coach.</div>'; return; }
+
+  firebase.auth().signInAnonymously().then(function(){
+    return PortailDemandes.reclamer(token);
+  }).then(function(snap){
+    if (!snap.exists){ app.innerHTML = '<div class="empty">Ce lien a expiré.<br>Demande un nouveau lien à ton coach.</div>'; return; }
+    const clientId = snap.data().clientId;
+    PORTAL.clientId = clientId;
+    PORTAL.sid = clientId + "_current";
+    if (window.PortailDemandes && consentementValide(PORTAL.client)) PortailDemandes.monter(app, token, clientId);
+    return firebase.firestore().collection("clients").doc(clientId).get().then(function(csnap){
+      PORTAL.client = csnap.exists ? csnap.data() : {};
+      PORTAL.clientExiste = !!csnap.exists;
+      if (lienInactif(PORTAL.client, token)) { PORTAL.client = {}; messagePortail("Ce lien n'est plus actif.<br>Demande le nouveau lien à ton coach."); return null; }
+      return firebase.firestore().collection("outils").doc(PORTAL.sid).get().then(function(osnap){
+        if (osnap.exists){
+          const data = osnap.data();
+          if (data.ikigai) PORTAL.outils.ikigai = Object.assign({q:{},note:{},scores:{}}, data.ikigai);
+          if (data.arbre) PORTAL.outils.arbre = Object.assign({q:{},note:{},scores:{}}, data.arbre);
+        }
+        recalc(OUTILS_DEF.ikigai, PORTAL.outils.ikigai);
+        recalc(OUTILS_DEF.arbre, PORTAL.outils.arbre);
+        demarrerPortail();
+      });
+    });
+  }).catch(function(e){
+    console.error("portail:", e);
+    app.innerHTML = '<div class="empty">⚠️ Problème de connexion.<br>Réessaie dans un instant.</div>';
+  });
+})();
+</script>
+</body>
+</html>
