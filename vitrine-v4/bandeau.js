@@ -1,3 +1,4 @@
+/* © 2026 Julien Tieufri, coach. Code et contenus originaux : tous droits réservés. Toute copie ou reprise sans accord écrit est interdite. */
 /* Bandeau d’information commun : même comportement que sur la page de réservation.
    Le message et son activation viennent des réglages du coach (settings/coach, champ messageInfo). */
 (function () {

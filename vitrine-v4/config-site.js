@@ -1,3 +1,4 @@
+/* © 2026 Julien Tieufri, coach. Code et contenus originaux : tous droits réservés. Toute copie ou reprise sans accord écrit est interdite. */
 /*
   FICHE ADMINISTRATIVE DU SITE — un seul endroit à remplir.
   Laissez une valeur vide ("") : la page affiche alors le rappel « À compléter ».
