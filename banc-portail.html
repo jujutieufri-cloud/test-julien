@@ -529,6 +529,19 @@
     // Le portail redessine son contenu : on remet « Mes informations » au-dessus du contrat
     new MutationObserver(placerInfos).observe(app, { childList: true });
 
+    // « Réserver ma prochaine séance » : juste au-dessus de « Échanger avec mon coach »
+    function placerReserver() {
+      var cible = app.querySelector("#echangeZone");
+      if (cible && cible.parentNode) {
+        if (hoteReserver.parentNode === cible.parentNode && hoteReserver.nextElementSibling === cible) return;
+        cible.parentNode.insertBefore(hoteReserver, cible);
+      } else if (hoteReserver.parentNode !== app.parentNode) {
+        app.parentNode.insertBefore(hoteReserver, app.nextSibling);
+      }
+    }
+    placerReserver();
+    new MutationObserver(placerReserver).observe(app, { childList: true });
+
     var infosBouton = document.getElementById("infosBouton");
     infosBouton.addEventListener("click", function () {
       var zone = document.getElementById("infosZone");
