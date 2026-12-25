@@ -380,6 +380,9 @@
       var wrap = document.createElement("div");
       wrap.style.marginBottom = "8px";
       wrap.innerHTML = '<input type="radio" name="creneau" id="' + id + '" value="' + i + '"> <label for="' + id + '">' + label + "</label>";
+      var radio = wrap.querySelector("input");
+      radio.setAttribute("data-date", c.date);
+      radio.setAttribute("data-heure", c.heure);
       (i < CRENEAUX_VISIBLES ? principal : plus).appendChild(wrap);
     });
     zone.appendChild(principal);
@@ -406,12 +409,38 @@
     onChoix(libres);
   }
 
+  // Délai minimum entre la dernière séance et la proposition de nouveaux créneaux
+  var DELAI_JOURS_APRES_SEANCE = 10;
+  function ajouterJours(iso, n) {
+    var p = iso.split("-");
+    return isoDate(new Date(+p[0], +p[1] - 1, +p[2] + n));
+  }
+
   function chargerCreneaux(db, hote, clientId) {
     var statut = hote.querySelector("#creneauStatut");
     var liste = [];
-    return db.collection("settings").doc("coach").get().then(function (s) {
-      var cfg = s.exists ? s.data() : {};
-      var candidats = genererCreneaux(cfg.horaires, cfg.dureeSeanceMin, new Date(), 14).filter(function (c) { return !estReserveNouveau(c, cfg.creneauxNouveaux); });
+    return Promise.all([
+      db.collection("settings").doc("coach").get(),
+      db.collection("sessions").doc(clientId + "_current").get()
+    ]).then(function (res) {
+      var cfg = res[0].exists ? res[0].data() : {};
+      var seance = res[1].exists ? res[1].data() : {};
+      var debut = null;
+      var depart = new Date();
+      if (seance.date) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(seance.date)) {
+          statut.textContent = "La date de votre dernière séance n’est pas lisible. Écrivez à votre coach.";
+          return [];
+        }
+        debut = ajouterJours(seance.date, DELAI_JOURS_APRES_SEANCE);
+        if (debut > isoDate(new Date())) {
+          var p = debut.split("-");
+          depart = new Date(+p[0], +p[1] - 1, +p[2]);
+        }
+      }
+      var candidats = genererCreneaux(cfg.horaires, cfg.dureeSeanceMin, depart, 14)
+        .filter(function (c) { return !estReserveNouveau(c, cfg.creneauxNouveaux); })
+        .filter(function (c) { return !debut || c.date >= debut; });
       var dates = candidats.map(function (c) { return c.date; }).filter(function (d, i, a) { return a.indexOf(d) === i; });
       return Promise.all(dates.map(function (d) {
         return db.collection("bookedSlots").where("date", "==", d).get();
@@ -420,11 +449,13 @@
         snaps.forEach(function (sn) { sn.forEach(function (doc) { var x = doc.data(); pris[x.date + "_" + x.heure] = true; }); });
         liste = candidats.filter(function (c) { return !pris[c.date + "_" + c.heure]; });
         afficherCreneaux(hote, liste, function () {});
-        statut.textContent = liste.length ? "" : "Aucun créneau libre dans les 14 prochains jours. Écrivez à votre coach.";
+        statut.textContent = liste.length ? "" : "Aucun créneau libre sur les 14 prochains jours possibles. Écrivez à votre coach.";
+        return liste;
       });
     }).catch(function () {
-      statut.textContent = "Les horaires ne sont pas disponibles pour le moment.";
-    }).then(function () { return liste; });
+      statut.textContent = "Les créneaux ne sont pas disponibles pour le moment.";
+      return [];
+    });
   }
 
   // Réserve le créneau choisi : crée le créneau (refusé s'il existe déjà), met le rendez-vous à jour,
