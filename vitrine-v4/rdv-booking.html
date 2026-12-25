@@ -236,11 +236,13 @@ function valider() {
 }
 
 function reserverCreneau(c) {
-  if (etat.dejaReserve && etat.dejaReserve === c.date + "_" + c.heure) return Promise.resolve(true);
-  var ref = db.collection("bookedSlots").doc(c.date + "_" + c.heure);
-  return ref.set({ date: c.date, heure: c.heure, reservedAt: new Date().toISOString() }).then(function () {
-    etat.dejaReserve = c.date + "_" + c.heure; return true;
-  });
+  var cle = c.date + "_" + c.heure;
+  if (etat.dejaReserve === cle) return Promise.resolve();
+  var ref = db.collection("bookedSlots").doc(cle);
+  return ref.get().then(function (snap) {
+    if (snap.exists) { var e = new Error("créneau déjà pris"); e.code = "deja-pris"; throw e; }
+    return ref.set({ date: c.date, heure: c.heure, reservedAt: new Date().toISOString() });
+  }).then(function () { etat.dejaReserve = cle; });
 }
 
 function envoyerDemande(ev) {
@@ -264,11 +266,11 @@ function envoyerDemande(ev) {
   }).then(function () {
     afficherMerci(c);
   }).catch(function (err) {
-    if (err && err.code === "permission-denied" && !etat.dejaReserve) {
+    if (err && err.code === "deja-pris") {
       $("erreur").textContent = "Ce créneau vient d’être pris. Choisissez-en un autre.";
-      etat.choix = null; chargerCreneaux(); recap("");
+      etat.choix = null; recap(""); chargerCreneaux();
     } else {
-      afficherSecours(payload, c);
+      afficherSecours(payload, c, err);
     }
   }).then(function () {
     bouton.textContent = "Envoyer ma demande";
@@ -286,10 +288,11 @@ function afficherMerci(c) {
   m.textContent = "Merci. Votre demande pour " + libelleComplet(c) + " est bien envoyée. Je vous réponds par e-mail sous 48 heures.";
 }
 
-function afficherSecours(p, c) {
+function afficherSecours(p, c, err) {
   var sujet = "Demande de rendez-vous — " + p.prenom + " " + p.nom;
   var corps = "Prénom : " + p.prenom + "\nNom : " + p.nom + "\nE-mail : " + p.email + "\nTéléphone : " + (p.tel || "non renseigné") + "\nMotif : " + p.motif + "\nCréneau souhaité : " + libelleComplet(c) + "\nMessage : " + (p.message || "aucun");
-  $("erreur").textContent = "L’envoi n’a pas abouti. Vous pouvez réessayer, ou m’écrire directement :";
+  var code = (err && (err.code || err.message)) || "erreur inconnue";
+  $("erreur").textContent = "L’envoi n’a pas abouti (" + code + "). Vous pouvez réessayer, ou m’écrire directement :";
   var lien = $("secours");
   lien.href = "mailto:" + COACH_EMAIL + "?subject=" + encodeURIComponent(sujet) + "&body=" + encodeURIComponent(corps);
   lien.style.display = "inline-block";
