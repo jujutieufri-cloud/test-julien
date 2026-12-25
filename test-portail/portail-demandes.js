@@ -241,8 +241,12 @@
 
   // Réserve le créneau choisi : crée le créneau (refusé s'il existe déjà), met le rendez-vous à jour,
   // puis libère l'ancien créneau. En cas d'échec de la mise à jour, le créneau créé est retiré.
+  // Réserve le créneau choisi : crée le créneau (refusé s'il existe déjà), met à jour le rendez-vous,
+  // puis la prochaine séance et l'historique de la fiche (affichés dans « Mes rendez-vous »), puis libère l'ancien créneau.
+  // En cas d'échec, les étapes déjà faites sont annulées.
   function reserver(db, clientId, choisi) {
     var ref = db.collection("sessions").doc(clientId + "_current");
+    var fiche = db.collection("clients").doc(clientId);
     var idNouveau = choisi.date + "_" + choisi.heure;
     var nouveau = db.collection("bookedSlots").doc(idNouveau);
     return ref.get().then(function (snap) {
@@ -251,6 +255,24 @@
         .then(function () {
           return ref.update({ date: choisi.date, heure: choisi.heure }).catch(function (err) {
             return nouveau.delete().then(function () { throw err; });
+          });
+        })
+        .then(function () {
+          return fiche.get().then(function (csnap) {
+            var c = csnap.exists ? csnap.data() : {};
+            var maj = { nextSession: choisi.date, nextSessionHeure: choisi.heure };
+            if (Array.isArray(c.rendezVous)) {
+              maj.rendezVous = c.rendezVous.map(function (r) {
+                return (r && r.date === ancien.date && r.heure === ancien.heure)
+                  ? Object.assign({}, r, { date: choisi.date, heure: choisi.heure })
+                  : r;
+              });
+            }
+            return fiche.update(maj).catch(function (err) {
+              return ref.update({ date: ancien.date || null, heure: ancien.heure || null }).catch(function () {})
+                .then(function () { return nouveau.delete(); })
+                .then(function () { throw err; });
+            });
           });
         })
         .then(function () {
@@ -290,7 +312,7 @@
       var creneau = libresCourants[+choix.value];
       bouton.disabled = true; statut.textContent = "Réservation en cours…";
       reserver(db, clientId, creneau).then(function () {
-        statut.textContent = "Votre rendez-vous est fixé : " + creneau.date + " à " + creneau.heure.replace(":", "h") + ".";
+        statut.textContent = "Votre rendez-vous est fixé : " + creneau.dt.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " à " + creneau.heure.replace(":", "h") + ". Il apparaît dans « Mes rendez-vous ».";
         hote.querySelector("#creneauxListe").innerHTML = "";
         libresCourants = [];
       }).catch(function () {

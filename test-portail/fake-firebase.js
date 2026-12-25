@@ -102,7 +102,7 @@
   window.html2pdf = function () { return { from: function () { return { set: function () { return { save: function () { return Promise.resolve(); } }; }, save: function () { return Promise.resolve(); } }; } }; };
 
   // Données de test fictives
-  store["clients/TEST_C1"] = { nom: "Client", prenom: "Test", email: "test@example.com", tel: "0600000000", adresse: "1 rue du Test 60300 Senlis", statut: "actif", notes: "note coach test", portalToken: "TOKEN_TEST_1234567890" };
+  store["clients/TEST_C1"] = { nom: "Client", prenom: "Test", email: "test@example.com", tel: "0600000000", adresse: "1 rue du Test 60300 Senlis", statut: "actif", notes: "note coach test", portalToken: "TOKEN_TEST_1234567890", nextSession: "2026-12-29", nextSessionHeure: "17:30", rendezVous: [{ id: "r0", date: "2026-12-15", heure: "17:30", motif: "Séance précédente" }, { id: "r1", date: "2026-12-29", heure: "17:30", motif: "Test" }] };
   store["portalLinks/TOKEN_TEST_1234567890"] = { clientId: "TEST_C1", createdAt: "2026-12-24" };
   store["sessions/TEST_C1_current"] = { clientId: "TEST_C1", date: "2026-12-29", heure: "17:30", motif: "Test", format: "visio" };
   store["bookedSlots/2026-12-29_17:30"] = { date: "2026-12-29", heure: "17:30", clientId: "TEST_C1", reservedAt: "2026-12-01" };
