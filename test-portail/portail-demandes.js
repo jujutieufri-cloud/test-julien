@@ -1,25 +1,31 @@
-/* Espace client : modification de ses informations personnelles, du motif et du format,
-   et choix de son prochain créneau. Tout passe par le lien personnel du client. */
+/* Espace client : informations personnelles, prochain rendez-vous et historique.
+   Tout passe par le lien personnel du client. */
 (function () {
   "use strict";
   var MAX = 200;
   var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var TEL = /^(\+33|0)[1-9]( ?\d{2}){4}$/;
+  var CRENEAUX_VISIBLES = 4;
+  var DELAI_JOURS_APRES_SEANCE = 10;
+  var STYLE_CHAMP = "width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:inherit;font-size:16px";
+
+  // Créneaux réservés aux nouveaux clients, si le coach n'en a pas configuré
+  var NOUVEAUX_DEFAUT = [{ jour: "mardi", debut: "17:30", fin: "18:30" }, { jour: "jeudi", debut: "17:30", fin: "18:30" }, { jour: "mercredi", debut: "09:30", fin: "10:30" }, { jour: "samedi", debut: "09:30", fin: "10:30" }];
 
   function nettoyer(v) { return String(v || "").trim().slice(0, MAX); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function isoDate(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function minutes(h) { var p = String(h || "").split(":"); return (+p[0]) * 60 + (+p[1] || 0); }
+  function ajouterJours(iso, n) { var p = iso.split("-"); return isoDate(new Date(+p[0], +p[1] - 1, +p[2] + n)); }
 
-  // Créneaux réservés aux nouveaux clients : lus dans les réglages du coach (CoachingStudio)
-  var NOUVEAUX_DEFAUT = [{ jour: "mardi", debut: "17:30", fin: "18:30" }, { jour: "jeudi", debut: "17:30", fin: "18:30" }, { jour: "mercredi", debut: "09:30", fin: "10:30" }, { jour: "samedi", debut: "09:30", fin: "10:30" }];
+  // Un créneau est réservé aux nouveaux clients s'il figure dans les réglages du coach
   function estReserveNouveau(c, reserves) {
     var liste = reserves || NOUVEAUX_DEFAUT;
     return liste.some(function (r) { return r.debut === c.heure && r.jour === JOURS[c.dt.getDay()]; });
   }
 
-  // Créneaux libres (avant prise en compte des réservations) sur un nombre de jours donné
+  // Créneaux libres selon les horaires du coach, à partir de maintenant
   function genererCreneaux(horaires, dureeMin, maintenant, nbJours) {
     var out = [];
     var duree = +dureeMin || 60;
@@ -55,13 +61,12 @@
 
   function champ(id, label, type, auto) {
     return '<div style="margin-bottom:12px"><label for="' + id + '" style="display:block;font-weight:600;margin-bottom:4px">' + label + '</label>' +
-      '<input id="' + id + '" type="' + type + '" autocomplete="' + auto + '" maxlength="' + MAX + '" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:inherit;font-size:16px;box-sizing:border-box"></div>';
+      '<input id="' + id + '" type="' + type + '" autocomplete="' + auto + '" maxlength="' + MAX + '" style="' + STYLE_CHAMP + '"></div>';
   }
 
-  var STYLE_CHAMP = "width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);font:inherit;font-size:16px";
-
-  function squelette() {
-    return '<section class="card" aria-labelledby="infos-titre" style="margin:32px 0">' +
+  // « Mes informations » : repliée, placée au-dessus du contrat
+  function squeletteInfos() {
+    return '<section class="card" aria-labelledby="infos-titre" style="margin:0 0 16px">' +
       '<h2 id="infos-titre" style="margin:0 0 12px;font-size:20px">Mes informations</h2>' +
       '<button type="button" id="infosBouton" class="btn" aria-expanded="false" aria-controls="infosZone">Afficher mes informations</button>' +
       '<div id="infosZone" hidden style="margin-top:16px">' +
@@ -88,9 +93,12 @@
         '<p id="demErreur" role="alert" style="color:var(--alertLine);font-weight:600;min-height:1.4em"></p>' +
         '<button type="submit" class="btn">Enregistrer mes informations</button>' +
         '<p id="demStatut" role="status" aria-live="polite" style="margin-top:12px"></p>' +
-      '</form></div></section>' +
+      '</form></div></section>';
+  }
 
-      '<section class="card" aria-labelledby="reserver-titre" style="margin:32px 0">' +
+  // « Réserver ma prochaine séance » : tout en bas de l'espace
+  function squeletteReserver() {
+    return '<section class="card" aria-labelledby="reserver-titre" style="margin:32px 0">' +
       '<h2 id="reserver-titre" style="margin:0 0 12px;font-size:20px">Réserver ma prochaine séance</h2>' +
       '<form id="formCreneau" novalidate>' +
         '<fieldset style="border:0;padding:0;margin:0">' +
@@ -127,7 +135,7 @@
     return e;
   }
 
-  // Écrit dans la fiche client seulement les coordonnées personnelles, et le motif ou le format du rendez-vous
+  // Écrit dans la fiche client seulement les coordonnées, et le motif ou le format du rendez-vous
   function enregistrerInfos(db, clientId, d) {
     var taches = [];
     var c = d.coords, maj = {};
@@ -145,8 +153,6 @@
     return Promise.all(taches);
   }
 
-  // Nombre de créneaux visibles avant de déplier la liste complète
-  var CRENEAUX_VISIBLES = 4;
   function afficherCreneaux(hote, libres, onChoix) {
     var zone = hote.querySelector("#creneauxListe");
     var bouton = hote.querySelector("#creneauBouton");
@@ -190,13 +196,7 @@
     onChoix(libres);
   }
 
-  // Délai minimum entre la dernière séance et la proposition de nouveaux créneaux
-  var DELAI_JOURS_APRES_SEANCE = 10;
-  function ajouterJours(iso, n) {
-    var p = iso.split("-");
-    return isoDate(new Date(+p[0], +p[1] - 1, +p[2] + n));
-  }
-
+  // Créneaux proposés : à partir de 10 jours après la dernière séance, hors créneaux nouveaux clients et créneaux déjà pris
   function chargerCreneaux(db, hote, clientId) {
     var statut = hote.querySelector("#creneauStatut");
     var liste = [];
@@ -239,10 +239,8 @@
     });
   }
 
-  // Réserve le créneau choisi : crée le créneau (refusé s'il existe déjà), met le rendez-vous à jour,
-  // puis libère l'ancien créneau. En cas d'échec de la mise à jour, le créneau créé est retiré.
   // Réserve le créneau choisi : crée le créneau (refusé s'il existe déjà), met à jour le rendez-vous,
-  // puis la prochaine séance et l'historique de la fiche (affichés dans « Mes rendez-vous »), puis libère l'ancien créneau.
+  // puis la prochaine séance et l'historique de la fiche, puis libère l'ancien créneau.
   // En cas d'échec, les étapes déjà faites sont annulées.
   function reserver(db, clientId, choisi) {
     var ref = db.collection("sessions").doc(clientId + "_current");
@@ -285,15 +283,36 @@
 
   function monter(app, token, clientId) {
     if (!app || !token || !clientId || !window.firebase || !firebase.firestore) return;
-    if (document.getElementById("portailEspace")) return;
+    if (document.getElementById("portailReserver")) return;
     var db = firebase.firestore();
-    var hote = document.createElement("div");
-    hote.id = "portailEspace";
-    hote.innerHTML = squelette();
-    app.parentNode.insertBefore(hote, app.nextSibling);
-    var infosBouton = hote.querySelector("#infosBouton");
+
+    // « Mes informations » : juste au-dessus du contrat
+    var hoteInfos = document.createElement("div");
+    hoteInfos.id = "portailInfos";
+    hoteInfos.innerHTML = squeletteInfos();
+    // « Réserver ma prochaine séance » : tout en bas de l'espace
+    var hoteReserver = document.createElement("div");
+    hoteReserver.id = "portailReserver";
+    hoteReserver.innerHTML = squeletteReserver();
+    app.parentNode.insertBefore(hoteReserver, app.nextSibling);
+
+    function placerInfos() {
+      var zone = app.querySelector("#contractZone");
+      var carte = zone ? (zone.closest(".card") || zone) : null;
+      if (carte && carte.parentNode) {
+        if (hoteInfos.parentNode === carte.parentNode && hoteInfos.nextElementSibling === carte) return;
+        carte.parentNode.insertBefore(hoteInfos, carte);
+      } else if (hoteInfos.parentNode !== app.parentNode || hoteInfos.previousElementSibling !== app) {
+        app.parentNode.insertBefore(hoteInfos, app.nextSibling);
+      }
+    }
+    placerInfos();
+    // Le portail redessine son contenu : on remet « Mes informations » au-dessus du contrat
+    new MutationObserver(placerInfos).observe(app, { childList: true });
+
+    var infosBouton = document.getElementById("infosBouton");
     infosBouton.addEventListener("click", function () {
-      var zone = hote.querySelector("#infosZone");
+      var zone = document.getElementById("infosZone");
       var ouvrir = zone.hidden;
       zone.hidden = !ouvrir;
       infosBouton.setAttribute("aria-expanded", String(ouvrir));
@@ -301,34 +320,34 @@
     });
 
     var libresCourants = [];
-    chargerCreneaux(db, hote, clientId).then(function (liste) { libresCourants = liste; });
+    chargerCreneaux(db, document, clientId).then(function (liste) { libresCourants = liste; });
 
-    hote.querySelector("#formCreneau").addEventListener("submit", function (ev) {
+    document.getElementById("formCreneau").addEventListener("submit", function (ev) {
       ev.preventDefault();
-      var statut = hote.querySelector("#creneauStatut");
-      var bouton = hote.querySelector("#creneauBouton");
-      var choix = hote.querySelector('input[name="creneau"]:checked');
+      var statut = document.getElementById("creneauStatut");
+      var bouton = document.getElementById("creneauBouton");
+      var choix = document.querySelector('input[name="creneau"]:checked');
       if (!choix) { statut.textContent = "Choisissez un créneau."; return; }
       var creneau = libresCourants[+choix.value];
       bouton.disabled = true; statut.textContent = "Réservation en cours…";
       reserver(db, clientId, creneau).then(function () {
         statut.textContent = "Votre rendez-vous est fixé : " + creneau.dt.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " à " + creneau.heure.replace(":", "h") + ". Il apparaît dans « Mes rendez-vous ».";
-        hote.querySelector("#creneauxListe").innerHTML = "";
+        document.getElementById("creneauxListe").innerHTML = "";
         libresCourants = [];
       }).catch(function () {
         bouton.disabled = false;
-        chargerCreneaux(db, hote, clientId).then(function (liste) {
+        chargerCreneaux(db, document, clientId).then(function (liste) {
           libresCourants = liste;
           statut.textContent = "Ce créneau vient d’être pris, ou le rendez-vous n’a pas pu être mis à jour. Choisissez un autre créneau ou écrivez à votre coach.";
         });
       });
     });
 
-    var formInfos = hote.querySelector("#formInfos");
-    formInfos.addEventListener("submit", function (ev) {
+    document.getElementById("formInfos").addEventListener("submit", function (ev) {
       ev.preventDefault();
-      var erreur = hote.querySelector("#demErreur");
-      var statut = hote.querySelector("#demStatut");
+      var formInfos = document.getElementById("formInfos");
+      var erreur = document.getElementById("demErreur");
+      var statut = document.getElementById("demStatut");
       var bouton = formInfos.querySelector("button[type=submit]");
       var d = lireInfos();
       var erreurs = valider(d);
