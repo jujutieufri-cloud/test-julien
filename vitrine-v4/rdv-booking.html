@@ -380,6 +380,7 @@ form input,form select,form textarea{display:block;width:100%;margin-top:6px;pad
 .bouton{display:block;width:100%;margin-top:22px;min-height:52px;padding:14px;border:none;border-radius:12px;background:var(--teal);color:#fff;font:inherit;font-weight:700;font-size:18px;cursor:pointer}
 .bouton:disabled{background:#9bb9b7;cursor:not-allowed}
 .erreur{color:var(--alert);font-weight:600;min-height:1.4em;margin-top:12px}
+.manque{color:#5A5648;font-size:15px;font-weight:600;margin-top:14px}
 .statut{margin-top:12px;font-weight:600}
 .merci{padding:18px;background:var(--teal-soft);border-radius:12px;color:var(--navy);font-weight:600}
 .secours{display:inline-block;margin-top:10px;color:var(--teal);font-weight:600}
@@ -434,6 +435,7 @@ form input,form select,form textarea{display:block;width:100%;margin-top:6px;pad
       </label>
       <p id="erreur" class="erreur" role="alert"></p>
       <p id="statut" class="statut" role="status" aria-live="polite"></p>
+      <p id="manque" class="manque" role="status"></p>
       <button id="envoyer" type="submit" class="bouton" disabled>Envoyer ma demande</button>
       <a id="secours" class="secours" href="#" style="display:none">M’écrire par e-mail</a>
     </form>
@@ -566,7 +568,16 @@ function formulaireValide() {
   return $("prenom").value.trim() && $("nom").value.trim() && EMAIL.test($("email").value.trim()) && $("motif").value;
 }
 function majBouton() {
-  $("envoyer").disabled = !(etat.choix && formulaireValide());
+  var ok = !!etat.choix && !!formulaireValide();
+  $("envoyer").disabled = !ok;
+  var m = [];
+  if (!etat.creneaux.length) m.push("aucune séance découverte libre pour le moment, écrivez-moi");
+  else if (!etat.choix) m.push("choisir un jour et un horaire, tout en haut de la page");
+  if (!$("prenom").value.trim()) m.push("votre prénom");
+  if (!$("nom").value.trim()) m.push("votre nom");
+  if (!EMAIL.test($("email").value.trim())) m.push("une adresse e-mail valide");
+  if (!$("motif").value) m.push("le motif");
+  $("manque").textContent = ok ? "" : "Pour envoyer, il reste à : " + m.join(", ") + ".";
 }
 
 function valider() {
