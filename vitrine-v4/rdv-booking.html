@@ -54,7 +54,7 @@ form input,form select,form textarea{display:block;width:100%;margin-top:6px;pad
 <main>
   <section class="carte">
     <h1>Prendre rendez-vous</h1>
-    <p class="intro">Choisissez un jour, puis un horaire. Les horaires marqués « nouveaux clients » sont une séance découverte gratuite.</p>
+    <p class="intro">Séance découverte gratuite, pour les nouvelles personnes. Choisissez un jour, puis un horaire.</p>
 
     <p class="etape" id="etapes">1 et 2 · Jour et horaire</p>
     <div id="jours"></div>
@@ -176,7 +176,8 @@ function chargerCreneaux() {
     })).then(function (snaps) {
       var pris = {};
       snaps.forEach(function (sn) { sn.forEach(function (doc) { var x = doc.data(); pris[x.date + "_" + x.heure] = true; }); });
-      etat.creneaux = candidats.filter(function (c) { return !pris[c.date + "_" + c.heure]; });
+      // Page publique : uniquement les séances découverte réservées aux nouveaux clients
+      etat.creneaux = candidats.filter(function (c) { return c.nouveau && !pris[c.date + "_" + c.heure]; });
       afficherJours();
     });
   }).catch(function () {
@@ -207,7 +208,7 @@ function afficherHoraires() {
   etat.creneaux.filter(function (c) { return c.date === etat.jour; }).forEach(function (c) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "choix";
-    b.innerHTML = c.heure.replace(":", "h") + (c.nouveau ? '<span class="badge">Séance gratuite · nouveaux clients</span>' : "");
+    b.innerHTML = c.heure.replace(":", "h") + (c.nouveau ? '<span class="badge">Séance découverte gratuite</span>' : "");
     var actif = etat.choix && etat.choix.date === c.date && etat.choix.heure === c.heure;
     b.setAttribute("aria-pressed", String(!!actif));
     b.addEventListener("click", function () {
