@@ -1680,7 +1680,14 @@ function rpbdHtml(client) {
   if (client.cadrageFaitLe || (typeof accueilVisible === "function" && !accueilVisible(client))) return "";
   const r = client.rpbdAccueil || {};
   const champs = RPBD_CHAMPS.map(([k, t, q]) => `<div style="margin-top:14px"><div style="font-weight:700;font-size:15px">${esc(t)}</div><div class="muted" style="margin:2px 0 4px">${esc(q)}</div><textarea id="rpbd_${k}" class="rv-note" rows="3">${esc(r[k] || "")}</textarea></div>`).join("");
-  return `<div class="card" id="rpbdZone"><div style="font-weight:700;font-size:17px">📝 Préparons notre premier rendez-vous</div><div class="muted" style="margin-top:2px">Quatre questions, à ton rythme. Quelques mots suffisent : vous les affinerez ensemble.</div>${champs}<div id="rpbdMsg" style="font-size:14.5px;min-height:20px;margin-top:8px" role="alert">${r.modifieLe ? "✓ Enregistré le " + esc(suiviDateFr(r.modifieLe)) + ". Tu peux encore compléter." : ""}</div><button type="button" class="btn" onclick="envoyerRpbd()">Enregistrer mes réponses</button></div>`;
+  return `<div class="card" id="rpbdZone"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="font-weight:700;font-size:17px">📝 Préparons notre premier rendez-vous</div><button type="button" id="rpbdBascule" class="theme-btn" aria-expanded="${rpbdReplie ? "false" : "true"}" aria-controls="rpbdCorps" onclick="basculerRpbd()">${rpbdReplie ? "Déplier" : "Replier"}</button></div><div id="rpbdCorps"${rpbdReplie ? " hidden" : ""}><div class="muted" style="margin-top:2px">Quatre questions, à ton rythme. Quelques mots suffisent : vous les affinerez ensemble.</div>${champs}<div id="rpbdMsg" style="font-size:14.5px;min-height:20px;margin-top:8px" role="alert">${r.modifieLe ? "✓ Enregistré le " + esc(suiviDateFr(r.modifieLe)) + ". Tu peux encore compléter." : ""}</div><button type="button" class="btn" onclick="envoyerRpbd()">Enregistrer mes réponses</button></div></div>`;
+}
+var rpbdReplie = false;
+function basculerRpbd() {
+  rpbdReplie = !rpbdReplie;
+  const corps = document.getElementById("rpbdCorps"), b = document.getElementById("rpbdBascule");
+  if (corps) corps.hidden = rpbdReplie;
+  if (b) { b.setAttribute("aria-expanded", String(!rpbdReplie)); b.textContent = rpbdReplie ? "Déplier" : "Replier"; }
 }
 function envoyerRpbd() {
   const msg = document.getElementById("rpbdMsg"), d = {}; RPBD_CHAMPS.forEach(([k]) => { const el = document.getElementById("rpbd_" + k); d[k] = el ? el.value.trim().slice(0, 1500) : ""; });
