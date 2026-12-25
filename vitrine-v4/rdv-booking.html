@@ -569,7 +569,7 @@ function formulaireValide() {
 }
 function majBouton() {
   var ok = !!etat.choix && !!formulaireValide();
-  $("envoyer").disabled = !ok;
+  $("envoyer").disabled = false; // toujours cliquable : un message précis s'affiche si une information manque
   var m = [];
   if (!etat.creneaux.length) m.push("aucune séance découverte libre pour le moment, écrivez-moi");
   else if (!etat.choix) m.push("choisir un jour et un horaire, tout en haut de la page");
