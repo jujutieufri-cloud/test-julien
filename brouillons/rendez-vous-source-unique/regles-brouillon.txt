@@ -1,0 +1,12 @@
+BROUILLON — NON PUBLIÉ — À TESTER DANS LE RULES PLAYGROUND, SUR UN PROJET DE TEST
+
+// Lecture publique de la disponibilité, sans les noms ni les contacts
+// (la page publique n'en a besoin que pour les dates et heures)
+match /rendezVous/{id} {
+  allow create: if request.resource.data.statut == 'demande'
+    && request.resource.data.keys().hasOnly(['clientId','date','heure','type','statut','origine','prenom','nom','email','tel','motif','creeLe','modifieLe'])
+    && request.resource.data.origine == 'site';
+  allow update, delete: if estCoach();
+  allow read: if estCoach();
+  // Une vue publique séparée (sans données personnelles) serait à créer : collection `disponibilites`
+}
