@@ -672,5 +672,19 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 </script>
+<script>
+(function(){
+  var menu=document.querySelector('.menu'), liens=document.getElementById('liens');
+  menu.addEventListener('click',function(){
+    var ouvert=liens.getAttribute('data-ouvert')!=='true';
+    liens.setAttribute('data-ouvert',String(ouvert)); menu.setAttribute('aria-expanded',String(ouvert));
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&liens.getAttribute('data-ouvert')==='true'){
+      liens.setAttribute('data-ouvert','false'); menu.setAttribute('aria-expanded','false'); menu.focus();
+    }
+  });
+})();
+</script>
 </body>
 </html>
