@@ -416,7 +416,7 @@ firebase.auth().signInAnonymously().then(() => {
     const s = snap.data();
     const banner = document.getElementById("infoBanner");
     if (s.messageInfo && s.messageInfo.actif && s.messageInfo.texte) {
-      banner.innerHTML = '<span class="mq-track"><span>🦔 ' + s.messageInfo.texte + '</span><span>🦔 ' + s.messageInfo.texte + '</span></span>';
+      banner.innerHTML = '<span class="mq-track"><span> ' + s.messageInfo.texte + '</span><span> ' + s.messageInfo.texte + '</span></span>';
       banner.style.display = "block";
     } else if (banner) banner.style.display = "none";
   }, e => console.error("lecture settings:", e));
