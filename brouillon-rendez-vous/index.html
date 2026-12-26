@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Brouillon — une seule source de vérité</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;background:#F5F1E8;color:#2A2F3A}
+.banniere{background:#fff3cd;border:2px solid #d4a017;padding:10px;border-radius:10px;font-weight:600}
+nav button{margin:4px;padding:10px 14px;border-radius:10px;border:1px solid #ccc;background:#fff;font:inherit;min-height:44px}
+nav button[aria-pressed=true]{background:#2A7270;color:#fff}
+.carte{background:#fff;border-radius:14px;padding:16px;margin:12px 0}
+.grille{display:flex;flex-wrap:wrap;gap:8px}
+.creneau{padding:10px 12px;border:2px solid #cfc8b6;border-radius:10px;background:#fff;min-height:44px;font:inherit;cursor:pointer}
+.creneau[aria-pressed=true]{background:#2A7270;color:#fff;border-color:#2A7270}
+.ligne{border-bottom:1px solid #eee;padding:8px 0}
+button.action{min-height:44px;padding:10px 14px;border-radius:10px;border:none;background:#2A7270;color:#fff;font:inherit;font-weight:700}
+input,select{padding:10px;border:1px solid #cfc8b6;border-radius:8px;font:inherit;width:100%;box-sizing:border-box;margin-top:4px}
+.erreur{color:#8A2B1E;font-weight:600}</style></head><body>
+<div class="banniere">BROUILLON DE TEST — données fictives, aucune connexion à la base réelle.</div>
+<h1>Une seule source de vérité</h1>
+<nav><button data-vue="site" aria-pressed="true">Site (réservation)</button><button data-vue="client" aria-pressed="false">Espace client</button><button data-vue="coach" aria-pressed="false">CoachingStudio</button><button id="reset">Réinitialiser les données</button></nav>
+<section id="site"></section><section id="client" hidden></section><section id="coach" hidden></section>
+<script>
+(function(){
+var DUREE=90, JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+var GRILLE=["09:00","10:30","12:00","14:00","15:30"];
+var DECOUVERTE=[{j:2,h:"17:30"},{j:4,h:"17:30"},{j:3,h:"09:30"},{j:6,h:"09:30"}];
+var CLIENTS=[{id:"c1",prenom:"Anne",nom:"Durand"},{id:"c2",prenom:"Luc",nom:"Martin"}];
+var store;
+function reset(){store={n:10,rdv:[{id:"r1",clientId:"c1",date:"2027-01-06",heure:"09:30",type:"seance",statut:"confirme",origine:"coach",prenom:"Anne",nom:"Durand",motif:"Stress"}]};}
+reset();
+function min(h){var p=h.split(":");return (+p[0])*60+(+p[1]);}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s||"").replace(/[&<>"]/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch];});}
+function possibles(){var out=[],now=new Date();
+  for(var i=0;i<14;i++){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),j=d.getDay();
+    GRILLE.forEach(function(h){out.push({date:iso(d),heure:h,type:"seance",dt:new Date(d.getFullYear(),d.getMonth(),d.getDate(),+h.slice(0,2),+h.slice(3))});});
+    DECOUVERTE.forEach(function(r){if(r.j===j)out.push({date:iso(d),heure:r.h,type:"decouverte",dt:new Date(d.getFullYear(),d.getMonth(),d.getDate(),+r.h.slice(0,2),+r.h.slice(3))});});}
+  return out.filter(function(c){return c.dt>now;}).sort(function(a,b){return a.dt-b.dt;});}
+function occupe(date,heure){return store.rdv.some(function(r){return r.statut!=="annule" && r.date===date && Math.abs(min(r.heure)-min(heure))<DUREE;});}
+function proche(c){return DECOUVERTE.some(function(r){return r.j===c.dt.getDay() && Math.abs(min(r.h)-min(c.heure))<DUREE;});}
+function libelle(c){return JOURS[c.dt.getDay()]+" "+c.dt.getDate()+"/"+(c.dt.getMonth()+1)+" à "+c.heure.replace(":","h");}
+function boutons(zone,liste,onPick){zone.innerHTML="";liste.forEach(function(c){var b=document.createElement("button");b.type="button";b.className="creneau";b.textContent=libelle(c);b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){[].forEach.call(zone.children,function(x){x.setAttribute("aria-pressed","false");});b.setAttribute("aria-pressed","true");onPick(c);});zone.appendChild(b);});}
+// ----- Site : séances découverte uniquement -----
+function vueSite(){var box=$("site");box.innerHTML='<div class="carte"><h2>Séance découverte gratuite</h2><p>Choisissez un créneau réservé aux nouvelles personnes.</p><div class="grille" id="s-liste"></div><p id="s-choix"></p><form id="s-form"><label>Prénom<input id="s-prenom" required></label><label>Nom<input id="s-nom" required></label><label>E-mail<input id="s-email" type="email" required></label><label>Ce qui vous amène<input id="s-motif" required></label><p id="s-msg" class="erreur"></p><button class="action" type="submit">Envoyer ma demande</button></form></div>';
+  var sel=null,zone=$("s-liste");
+  var libres=possibles().filter(function(c){return c.type==="decouverte" && !occupe(c.date,c.heure);}).slice(0,8);
+  if(!libres.length) zone.textContent="Aucune séance découverte libre pour le moment.";
+  boutons(zone,libres,function(c){sel=c;$("s-choix").textContent="Votre choix : "+libelle(c);});
+  $("s-form").addEventListener("submit",function(e){e.preventDefault();
+    if(!sel){$("s-msg").textContent="Choisissez un créneau.";return;}
+    if(occupe(sel.date,sel.heure)){$("s-msg").textContent="Ce créneau vient d’être pris. Choisissez-en un autre.";vueSite();return;}
+    store.rdv.push({id:"r"+(++store.n),clientId:null,date:sel.date,heure:sel.heure,type:"decouverte",statut:"demande",origine:"site",prenom:$("s-prenom").value.trim(),nom:$("s-nom").value.trim(),email:$("s-email").value.trim(),motif:$("s-motif").value.trim()});
+    $("s-form").innerHTML='<p><strong>Merci.</strong> Votre demande pour '+esc(libelle(sel))+' est bien reçue.</p>';});
+}
+// ----- Espace client : ses rendez-vous, et les séances libres hors plage découverte -----
+function vueClient(){var box=$("client");box.innerHTML='<div class="carte"><label>Je suis<select id="c-qui">'+CLIENTS.map(function(c){return '<option value="'+c.id+'">'+esc(c.prenom+" "+c.nom)+'</option>';}).join("")+'</select></label></div><div class="carte"><h2>Mes rendez-vous</h2><div id="c-mes"></div></div><div class="carte"><h2>Demander un créneau</h2><div class="grille" id="c-liste"></div><p id="c-choix"></p><button class="action" id="c-envoyer" disabled>Demander ce créneau</button><p id="c-msg" class="erreur"></p></div>';
+  var sel=null;
+  function remplir(){var id=$("c-qui").value;sel=null;$("c-choix").textContent="";$("c-envoyer").disabled=true;
+    var mes=$("c-mes");mes.innerHTML="";
+    store.rdv.filter(function(r){return r.clientId===id && r.statut!=="annule";}).forEach(function(r){var d=document.createElement("div");d.className="ligne";d.textContent=r.date+" à "+r.heure+" — "+r.statut;mes.appendChild(d);});
+    if(!mes.children.length) mes.textContent="Aucun rendez-vous pour le moment.";
+    var libres=possibles().filter(function(c){return c.type==="seance" && !occupe(c.date,c.heure) && !proche(c);}).slice(0,10);
+    var zone=$("c-liste");
+    if(!libres.length) zone.textContent="Aucun créneau libre pour le moment.";
+    boutons(zone,libres,function(c){sel=c;$("c-choix").textContent="Votre choix : "+libelle(c);$("c-envoyer").disabled=false;});}
+  $("c-qui").addEventListener("change",remplir);
+  $("c-envoyer").addEventListener("click",function(){var id=$("c-qui").value,cl=CLIENTS.filter(function(c){return c.id===id;})[0];
+    if(!sel) return;
+    if(occupe(sel.date,sel.heure)||proche(sel)){$("c-msg").textContent="Ce créneau n'est plus disponible.";remplir();return;}
+    store.rdv.push({id:"r"+(++store.n),clientId:id,date:sel.date,heure:sel.heure,type:"seance",statut:"demande",origine:"espace",prenom:cl.prenom,nom:cl.nom,motif:""});
+    $("c-msg").textContent="Votre demande est envoyée. Votre coach la confirme.";remplir();});
+  remplir();
+}
+// ----- CoachingStudio : toutes les demandes, confirmation, annulation -----
+function vueCoach(){var box=$("coach");box.innerHTML='<div class="carte"><h2>Rendez-vous</h2><div id="k-liste"></div></div>';
+  var zone=$("k-liste");
+  store.rdv.slice().sort(function(a,b){return (a.date+a.heure)<(b.date+b.heure)?-1:1;}).forEach(function(r){
+    var d=document.createElement("div");d.className="ligne";
+    d.innerHTML=esc(r.date+" "+r.heure)+" — "+esc((r.prenom||"")+" "+(r.nom||""))+" — <strong>"+r.statut+"</strong> ("+r.origine+") ";
+    if(r.statut==="demande"){var c=document.createElement("button");c.className="action";c.textContent="Confirmer";c.addEventListener("click",function(){r.statut="confirme";vueCoach();});d.appendChild(c);}
+    if(r.statut!=="annule"){var a=document.createElement("button");a.textContent="Annuler (libère le créneau)";a.style.marginLeft="6px";a.addEventListener("click",function(){r.statut="annule";vueCoach();});d.appendChild(a);}
+    zone.appendChild(d);});
+  if(!zone.children.length) zone.textContent="Aucun rendez-vous.";
+}
+function montrer(v){["site","client","coach"].forEach(function(x){$(x).hidden=(x!==v);});
+  [].forEach.call(document.querySelectorAll("nav button[data-vue]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.vue===v));});
+  if(v==="site")vueSite();if(v==="client")vueClient();if(v==="coach")vueCoach();}
+document.querySelectorAll("nav button[data-vue]").forEach(function(b){b.addEventListener("click",function(){montrer(b.dataset.vue);});});
+$("reset").addEventListener("click",function(){reset();montrer("site");});
+window.__PROTO={store:function(){return store;},occupe:occupe,proche:proche,possibles:possibles};
+montrer("site");
+})();
+</script></body></html>
