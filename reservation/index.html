@@ -2,7 +2,6 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="robots" content="index, follow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prendre rendez-vous — Julien Coaching</title>
 <meta name="description" content="Prendre rendez-vous avec Julien Tieufri : une séance découverte gratuite pour les nouveaux clients, et d’autres créneaux au tarif habituel.">
@@ -480,6 +479,8 @@ var JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 var MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 var NOUVEAUX_DEFAUT = [{jour:"mardi",debut:"17:30"},{jour:"jeudi",debut:"17:30"},{jour:"mercredi",debut:"09:30"},{jour:"samedi",debut:"09:30"}];
 var NB_JOURS = 14;
+var DUREE_RDV = 90; // 1h de séance + rapport + marge
+function conflit(liste, m) { return liste.some(function (b) { return Math.abs(b - m) < DUREE_RDV; }); }
 var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 var etat = { creneaux: [], jour: null, choix: null, reserve: false, dejaReserve: null };
@@ -519,10 +520,10 @@ function chargerCreneaux() {
     return Promise.all(dates.map(function (d) {
       return db.collection("bookedSlots").where("date", "==", d).get();
     })).then(function (snaps) {
-      var pris = {};
-      snaps.forEach(function (sn) { sn.forEach(function (doc) { var x = doc.data(); pris[x.date + "_" + x.heure] = true; }); });
-      // Page publique : uniquement les séances découverte réservées aux nouveaux clients
-      etat.creneaux = candidats.filter(function (c) { return c.nouveau && !pris[c.date + "_" + c.heure]; });
+      var prisParJour = {};
+      snaps.forEach(function (sn) { sn.forEach(function (doc) { var x = doc.data(); (prisParJour[x.date] = prisParJour[x.date] || []).push(minutes(x.heure)); }); });
+      // Page publique : uniquement les séances découverte réservées aux nouveaux clients, sans chevauchement (1h30)
+      etat.creneaux = candidats.filter(function (c) { return c.nouveau && !conflit(prisParJour[c.date] || [], minutes(c.heure)); });
       afficherJours();
     });
   }).catch(function () {
@@ -591,8 +592,10 @@ function valider() {
 }
 
 function verifierLibre(c) {
-  return db.collection("bookedSlots").doc(c.date + "_" + c.heure).get().then(function (snap) {
-    if (snap.exists) { var e = new Error("créneau déjà pris"); e.code = "deja-pris"; throw e; }
+  return db.collection("bookedSlots").where("date", "==", c.date).get().then(function (sn) {
+    var liste = [];
+    sn.forEach(function (doc) { liste.push(minutes(doc.data().heure)); });
+    if (conflit(liste, minutes(c.heure))) { var e = new Error("créneau déjà pris"); e.code = "deja-pris"; throw e; }
   });
 }
 
