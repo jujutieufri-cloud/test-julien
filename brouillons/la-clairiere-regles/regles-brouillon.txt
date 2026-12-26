@@ -1,0 +1,9 @@
+// BROUILLON — NON PUBLIÉ. Remplacent les deux blocs familles et coachLinks.
+match /familles/{familyCode} {
+  allow get, create, update, delete: if request.auth != null;
+  allow list: if false;
+}
+match /coachLinks/{shareCode} {
+  allow get, create, update, delete: if request.auth != null;
+  allow list: if false;
+}
