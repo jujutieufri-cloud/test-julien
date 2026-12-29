@@ -4182,7 +4182,7 @@ const CoachLink = {
         if (!CoachSettings.data) CoachSettings.listen();
         if (!ClientsManager.data) ClientsManager.listen(); // 🔄 Sync clients temps réel
       }
-      if (["clairiere","rdv","reglages"].includes(state.tab)) render();
+      render(); // redessine dès que l'état de connexion est connu (écran de connexion ou application)
     });
   },
 
