@@ -3872,6 +3872,7 @@ function buildDiagnosticCard() {
     actions.appendChild(bouton("Relancer", lancer));
   }
   actions.appendChild(bouton("Lancer le diagnostic", lancer, true));
+  if (window.__diagAuto && CoachLink.user) { window.__diagAuto = false; setTimeout(lancer, 0); } // recherche automatique après connexion
   return card;
 }
 
@@ -4102,6 +4103,7 @@ const CoachLink = {
 
   init() {
     firebase.auth().onAuthStateChanged(u => {
+      if (u && !u.isAnonymous && u !== this.user) window.__diagAuto = true; // une recherche automatique à chaque connexion
       this.user = u;
       this.ready = true;
       if (u) {
