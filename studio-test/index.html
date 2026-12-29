@@ -9418,7 +9418,6 @@ function renderDashboard() {
   PrefsPrivees.migrerDepuisReglages();
 { const _auj = buildAujourdhuiCard(), _rappels = buildRappelsCard(); if (_rappels) wrap.insertBefore(_rappels, wrap.children[1] || null); if (_auj) wrap.insertBefore(_auj, wrap.children[1] || null); }
 wrap.appendChild(buildDiagnosticCard());
-wrap.appendChild(buildNettoyageCard());
 wrap.appendChild(buildSauvegardeCard());
   return wrap;
 }
