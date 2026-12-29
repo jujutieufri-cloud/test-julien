@@ -4006,15 +4006,22 @@ const ClientsManager = {
   
   async saveClient(clientId, patch) {
     const uid = CoachLink.user?.uid;
-    if (!uid) return;
+    if (!uid) {
+      alert("Rien n'a été envoyé : tu n'es pas connecté·e au compte coach. Reconnecte-toi, puis relance l'enregistrement. Tes données restent sur cet appareil.");
+      return false;
+    }
     try {
-      const dataWithCoach = { ...patch, coachUid: uid };
+      // Les valeurs vides (undefined) font échouer tout l'envoi : on les retire avant.
+      const propre = JSON.parse(JSON.stringify(patch));
+      const dataWithCoach = { ...propre, coachUid: uid };
       const docRef = firebase.firestore().collection("clients").doc(clientId);
       await docRef.set(dataWithCoach, { merge: true });
       notifCoach("✅ Client synchronisé");
+      return true;
     } catch (e) {
-      notifCoach("⚠️ Erreur sync : " + e.message);
+      alert("Enregistrement NON effectué : " + e.message + ". Tes données restent sur cet appareil. Ne vide pas le navigateur, et envoie-moi ce message.");
       console.error("saveClient:", e);
+      return false;
     }
   },
   
@@ -6189,7 +6196,7 @@ function boutonsEnvoi(c, texte, sujet) {
   const cp = h("button", { class: "btn-sm", type: "button" }, "📋 Copier"); cp.addEventListener("click", async () => { try { await navigator.clipboard.writeText(texte); cp.textContent = "✓ Copié"; } catch (e) { cp.textContent = "Copie impossible"; } });
   barre.appendChild(cp); return barre;
 }
-function sauverChamps(c, patch) { Object.keys(patch).forEach(k => { c[k] = patch[k]; }); try { save(); } catch (e) {} ClientsManager.saveClient(c.id, patch); }
+function sauverChamps(c, patch) { Object.keys(patch).forEach(k => { c[k] = patch[k]; }); try { save(); } catch (e) {} return ClientsManager.saveClient(c.id, patch); }
 
 // ── onglet « Cadre » ──
 function buildCadre(c) {
