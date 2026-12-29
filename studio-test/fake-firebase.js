@@ -103,9 +103,11 @@
   var _fs = firebase.firestore;
   firebase.firestore = function () { var db = _fs(); db.batch = function () { var ops = []; return { set: function (r, d, o) { ops.push(function(){ return r.set(d, o); }); return this; }, update: function (r, d) { ops.push(function(){ return r.update(d); }); return this; }, delete: function (r) { ops.push(function(){ return r.delete(); }); return this; }, commit: function () { return Promise.all(ops.map(function (f) { return f(); })); } }; }; return db; };
   firebase.firestore.FieldValue = firebase.firestore.FieldValue || {};
-  authObj.signInWithEmailAndPassword = function () { authObj.currentUser = { uid: "coach-test" }; return Promise.resolve({ user: authObj.currentUser }); };
-  authObj.signOut = function () { authObj.currentUser = null; return Promise.resolve(); };
-  authObj.onAuthStateChanged = function (cb) { setTimeout(function () { cb(authObj.currentUser || null); }, 0); return function () {}; };
+  authObj.__cbs = authObj.__cbs || [];
+  function __notifie() { authObj.__cbs.forEach(function (cb) { setTimeout(function () { cb(authObj.currentUser || null); }, 0); }); }
+  authObj.signInWithEmailAndPassword = function () { authObj.currentUser = { uid: "coach-test", email: "coach@example.com" }; __notifie(); return Promise.resolve({ user: authObj.currentUser }); };
+  authObj.signOut = function () { authObj.currentUser = null; __notifie(); return Promise.resolve(); };
+  authObj.onAuthStateChanged = function (cb) { authObj.__cbs.push(cb); setTimeout(function () { cb(authObj.currentUser || null); }, 0); return function () {}; };
   window.firebase = firebase;
   window.html2pdf = function () { return { from: function () { return { set: function () { return { save: function () { return Promise.resolve(); } }; }, save: function () { return Promise.resolve(); } }; } }; };
 
