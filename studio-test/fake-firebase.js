@@ -23,6 +23,7 @@
   function DocRef(p) { this.path = p; this.id = p.split("/").pop(); }
   DocRef.prototype.collection = function (n) { return new ColRef(this.path + "/" + n); };
   DocRef.prototype.get = function () { log.push(["get", this.path]); return Promise.resolve(instantane(this.path)); };
+  DocRef.prototype.onSnapshot = function (cb, errCb) { var self = this; setTimeout(function () { try { cb(instantane(self.path)); } catch (e) {} }, 0); return function () {}; };
   DocRef.prototype.set = function (data) {
     log.push(["set", this.path]);
     if (failRule && failRule("set", this.path)) return fail("unavailable", "simulé");
