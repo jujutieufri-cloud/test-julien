@@ -4176,6 +4176,7 @@ const CoachLink = {
   init() {
     firebase.auth().onAuthStateChanged(u => {
       this.user = u;
+      this.ready = true;
       if (u) {
         this.linkedFamilies.forEach(code => this.listen(code));
         if (!CoachSettings.data) CoachSettings.listen();
@@ -11511,6 +11512,9 @@ function renderNow() {
   renderNav();
   const main = document.getElementById("main");
   main.innerHTML = "";
+  // Connexion obligatoire : sans compte coach connecté, rien d'autre n'est affiché
+  if (!CoachLink.ready) { main.appendChild(h("div",{style:"text-align:center;margin:60px auto;color:#5A5648"},"Chargement…")); return; }
+  if (!CoachLink.user) { main.appendChild(renderCoachLogin()); return; }
 
   let content;
   if (state.tab==="dashboard")    content = renderDashboard();
