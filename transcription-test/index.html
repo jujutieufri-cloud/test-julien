@@ -14,8 +14,10 @@ button:disabled{opacity:.5}
   <div id="etat" class="note">Modèle non chargé.</div>
 </div>
 <div class="box"><div id="texte"></div><div id="duree" class="note"></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2"></script>
-<script>
+<script type="module">
+import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/+esm";
+env.allowLocalModels = false;
+window.__pipeline = pipeline;
 (function(){
   const $ = id => document.getElementById(id);
   let transcriber = null;
@@ -23,7 +25,7 @@ button:disabled{opacity:.5}
     $("charger").disabled = true; $("etat").textContent = "Chargement du modèle (une seule fois)…";
     try {
       const t0 = performance.now();
-      transcriber = await window.transformers.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny", { quantized: true });
+      transcriber = await window.__pipeline("automatic-speech-recognition", "Xenova/whisper-tiny", { quantized: true });
       $("etat").textContent = "Modèle prêt (" + Math.round((performance.now()-t0)/1000) + " s). Vous pouvez enregistrer.";
       $("enr").disabled = false;
     } catch (e) { $("etat").textContent = "Échec du chargement : " + e.message; $("charger").disabled = false; }
@@ -52,6 +54,5 @@ button:disabled{opacity:.5}
     } catch (e) { $("etat").textContent = "Échec : " + e.message; }
     $("enr").disabled = false;
   });
-  window.transformers = window.transformers || window.Xenova;
 })();
 </script></body></html>
