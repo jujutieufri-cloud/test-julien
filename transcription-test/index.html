@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Test transcription sur l'appareil</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#F5F1E8;color:#2A2F3A}
+.box{background:#fff;border-radius:12px;padding:14px;margin:12px 0}
+button{min-height:48px;padding:10px 16px;border-radius:10px;border:none;background:#2A7270;color:#fff;font:inherit;font-weight:700;margin:4px}
+button:disabled{opacity:.5}
+#texte{white-space:pre-wrap;min-height:80px;font-size:16px;line-height:1.5}
+.note{font-size:13px;color:#5A5648}</style></head><body>
+<h1>Test : transcription sur l'appareil</h1>
+<div class="box note">Test technique uniquement. Parlez seul·e, sans données de cliente. Le modèle est téléchargé une fois, puis l'audio est traité sur votre appareil.</div>
+<div class="box">
+  <button id="charger">1. Charger le modèle</button>
+  <button id="enr" disabled>2. Enregistrer (15 secondes)</button>
+  <div id="etat" class="note">Modèle non chargé.</div>
+</div>
+<div class="box"><div id="texte"></div><div id="duree" class="note"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2"></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  let transcriber = null;
+  $("charger").addEventListener("click", async () => {
+    $("charger").disabled = true; $("etat").textContent = "Chargement du modèle (une seule fois)…";
+    try {
+      const t0 = performance.now();
+      transcriber = await window.transformers.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny", { quantized: true });
+      $("etat").textContent = "Modèle prêt (" + Math.round((performance.now()-t0)/1000) + " s). Vous pouvez enregistrer.";
+      $("enr").disabled = false;
+    } catch (e) { $("etat").textContent = "Échec du chargement : " + e.message; $("charger").disabled = false; }
+  });
+  $("enr").addEventListener("click", async () => {
+    $("enr").disabled = true; $("etat").textContent = "Enregistrement en cours… parlez.";
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream); const morceaux = [];
+      rec.ondataavailable = e => morceaux.push(e.data);
+      rec.start();
+      await new Promise(r => setTimeout(r, 15000));
+      rec.stop();
+      await new Promise(r => rec.onstop = r);
+      stream.getTracks().forEach(t => t.stop());
+      $("etat").textContent = "Transcription en cours…";
+      const blob = new Blob(morceaux, { type: rec.mimeType || "audio/webm" });
+      const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+      const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
+      const pcm = audio.getChannelData(0);
+      const t1 = performance.now();
+      const res = await transcriber(pcm, { language: "french", task: "transcribe" });
+      $("texte").textContent = res.text || "(rien de reconnu)";
+      $("duree").textContent = "Temps de transcription : " + Math.round((performance.now()-t1)/1000) + " s pour 15 s d'audio.";
+      $("etat").textContent = "Terminé. Tout a été traité sur cet appareil.";
+    } catch (e) { $("etat").textContent = "Échec : " + e.message; }
+    $("enr").disabled = false;
+  });
+  window.transformers = window.transformers || window.Xenova;
+})();
+</script></body></html>
