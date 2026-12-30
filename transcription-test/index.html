@@ -9,6 +9,7 @@ button:disabled{opacity:.5}
 <h1>Test : transcription sur l'appareil</h1>
 <div class="box note">Test technique uniquement. Parlez seul·e, sans données de cliente. Le modèle est téléchargé une fois, puis l'audio est traité sur votre appareil.</div>
 <div class="box">
+  <select id="modele" style="min-height:44px;padding:8px;border-radius:10px;font:inherit;margin:4px;width:100%"><option value="Xenova/whisper-tiny">Léger (tiny) : rapide, moins précis</option><option value="Xenova/whisper-base" selected>Plus précis (base) : plus lourd</option></select>
   <button id="charger">1. Charger le modèle</button>
   <button id="enr" disabled>2. Enregistrer (15 secondes)</button>
   <div id="etat" class="note">Modèle non chargé.</div>
@@ -22,10 +23,10 @@ window.__pipeline = pipeline;
   const $ = id => document.getElementById(id);
   let transcriber = null;
   $("charger").addEventListener("click", async () => {
-    $("charger").disabled = true; $("etat").textContent = "Chargement du modèle (une seule fois)…";
+    $("charger").disabled = true; $("etat").textContent = "Chargement du modèle (une seule fois, peut être long)…";
     try {
       const t0 = performance.now();
-      transcriber = await window.__pipeline("automatic-speech-recognition", "Xenova/whisper-tiny", { quantized: true });
+      transcriber = await window.__pipeline("automatic-speech-recognition", $("modele").value, { quantized: true });
       $("etat").textContent = "Modèle prêt (" + Math.round((performance.now()-t0)/1000) + " s). Vous pouvez enregistrer.";
       $("enr").disabled = false;
     } catch (e) { $("etat").textContent = "Échec du chargement : " + e.message; $("charger").disabled = false; }
