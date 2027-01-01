@@ -3,7 +3,7 @@
 <head>
 <meta name="robots" content="noindex,nofollow">
 <script src="fake-firebase.js"></script>
-<script>window.__SEED_OVERRIDE={"clients/TEST1":{name:"Anne Durand",email:"test@example.com",tel:"0600000000",adresse:"1 rue du Test",statut:"actif",seancesGuidees:[{date:"2026-12-10T10:00:00.000Z",type:"motivation",prevuMin:20,reelMin:18,ressenti:4}]},"clients/TEST2":{name:"Luc Martin",statut:"actif",email:"test@example.com"}};</script>
+<script>window.__SEED_OVERRIDE={"clients/TEST1":{coachUid:"coach-test",name:"Anne Durand",email:"test@example.com",tel:"0600000000",adresse:"1 rue du Test",statut:"actif",seancesGuidees:[{date:"2026-12-10T10:00:00.000Z",type:"motivation",prevuMin:20,reelMin:18,ressenti:4}]},"clients/TEST2":{coachUid:"coach-test",name:"Luc Martin",statut:"actif",email:"test@example.com"}};</script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>CoachingStudio</title>
@@ -9809,34 +9809,19 @@ function renderClientDetail() {
   seanceWrap.appendChild(bVisio); box.appendChild(seanceWrap);
 
   // Subtabs
-      // Fiche réorganisée en 4 rubriques, avec leurs sous-onglets (aucun contenu supprimé)
-    const GROUPES_FICHE = [["fiche","Fiche",["fiche"]],["suivi","Suivi",["suivi","rendezvous","historique","temps","notes-c"]],["accompagnement","Accompagnement",["protocole","parcours","bilan","cadre"]],["admin","Administratif",["coordonnees","contrat","paiements"]]];
-    const LIBELLES_FICHE = {fiche:"◈ Fiche",temps:"🕒 Fil du temps",protocole:"🧭 Protocole",parcours:"🧗 Parcours",bilan:"📈 Bilan",cadre:"🧭 Cadre",suivi:"📝 Séance",historique:"🗂 Historique",paiements:"€ Paiements","notes-c":"◻ Notes",coordonnees:"👤 Coordonnées",rendezvous:"📅 Rendez-vous",contrat:"📄 Contrat & accès"};
-    const groupeActif = GROUPES_FICHE.find(g => g[2].includes(state.subTab)) || GROUPES_FICHE[0];
-    const barreGroupes = h("div",{class:"subtabs"});
-    GROUPES_FICHE.forEach(g => { const b = h("button",{class:"subtab"+(g===groupeActif?" active":"")}, g[1]); b.addEventListener("click",()=>{ state.subTab = g[2][0]; render(); }); barreGroupes.appendChild(b); });
-    box.appendChild(barreGroupes);
-    const barreSous = h("div",{class:"subtabs"});
-    groupeActif[2].forEach(id => { const b = h("button",{class:"subtab"+(state.subTab===id?" active":"")}, LIBELLES_FICHE[id]); b.addEventListener("click",()=>{ state.subTab=id; render(); }); barreSous.appendChild(b); });
-    box.appendChild(barreSous);
-
-  // Content
-  const content = h("div",{class:"fade"});
-  if (state.subTab==="fiche") { content.appendChild(buildSyntheseClient(c)); content.appendChild(buildProchaineEtapeBar(c)); }
-  if (state.subTab==="fiche")     content.appendChild(buildFiche(c));
-  if (state.subTab==="temps")     content.appendChild(buildTimelineClient(c));
-  if (state.subTab==="protocole") content.appendChild(buildProtocole(c));
-  if (state.subTab==="parcours")  content.appendChild(buildParcours(c));
-  if (state.subTab==="bilan")     content.appendChild(buildBilan(c));
-  if (state.subTab==="cadre")     content.appendChild(buildCadre(c));
-  if (state.subTab==="suivi")     content.appendChild(buildSuivi(c));
-  if (state.subTab==="historique") content.appendChild(buildHistoriqueSeances(c));
-  if (state.subTab==="rendezvous") content.appendChild(buildRdvSection(c));
-  if (state.subTab==="coordonnees") content.appendChild(buildCoordonnees(c));
-  if (state.subTab==="contrat") content.appendChild(buildContratEtAcces(c));
-  if (state.subTab==="paiements") content.appendChild(buildPaiements(c));
-  if (state.subTab==="notes-c")   content.appendChild(buildNotesClient(c));
-  box.appendChild(content);
+    // Fiche : 4 rubriques, une seule ligne de navigation, aucune sous-rubrique
+    const RUBRIQUES_FICHE = [["apercu","Aperçu"],["seances","Séances"],["accompagnement","Accompagnement"],["administratif","Administratif"]];
+    const ANCIENS_ONGLETS = {fiche:"apercu",suivi:"seances",historique:"seances",temps:"seances",rendezvous:"seances","notes-c":"seances",protocole:"accompagnement",parcours:"accompagnement",bilan:"accompagnement",cadre:"accompagnement",coordonnees:"administratif",contrat:"administratif",paiements:"administratif"};
+    const rubriqueActive = ANCIENS_ONGLETS[state.subTab] || (RUBRIQUES_FICHE.some(r => r[0] === state.subTab) ? state.subTab : "apercu");
+    const barre = h("div",{class:"subtabs"});
+    RUBRIQUES_FICHE.forEach(([id,lib]) => { const bt = h("button",{class:"subtab"+(id===rubriqueActive?" active":"")}, lib); bt.addEventListener("click",()=>{ state.subTab=id; render(); }); barre.appendChild(bt); });
+    box.appendChild(barre);
+    const content = h("div",{class:"fade"});
+    if (rubriqueActive==="apercu") { content.appendChild(buildSyntheseClient(c)); content.appendChild(buildProchaineEtapeBar(c)); content.appendChild(buildFiche(c)); }
+    if (rubriqueActive==="seances") { content.appendChild(buildSuivi(c)); content.appendChild(buildRdvSection(c)); content.appendChild(buildHistoriqueSeances(c)); content.appendChild(buildTimelineClient(c)); content.appendChild(buildNotesClient(c)); }
+    if (rubriqueActive==="accompagnement") { content.appendChild(buildCadre(c)); content.appendChild(buildProtocole(c)); content.appendChild(buildParcours(c)); content.appendChild(buildBilan(c)); }
+    if (rubriqueActive==="administratif") { content.appendChild(buildCoordonnees(c)); content.appendChild(buildContratEtAcces(c)); content.appendChild(buildPaiements(c)); }
+    box.appendChild(content);
   wrap.appendChild(box);
   return wrap;
 }
