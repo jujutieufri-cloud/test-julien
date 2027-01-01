@@ -3,7 +3,7 @@
 <head>
 <meta name="robots" content="noindex,nofollow">
 <script src="fake-firebase.js"></script>
-<script>window.__SEED_OVERRIDE={"clients/TEST1":{nom:"Durand",prenom:"Anne",statut:"actif",email:"test@example.com",seancesGuidees:[{date:"2026-12-10T10:00:00.000Z",type:"motivation",prevuMin:20,reelMin:18,ressenti:4}]},"clients/TEST2":{nom:"Martin",prenom:"Luc",statut:"actif",email:"test@example.com"}};</script>
+<script>window.__SEED_OVERRIDE={"clients/TEST1":{name:"Anne Durand",email:"test@example.com",tel:"0600000000",adresse:"1 rue du Test",statut:"actif",seancesGuidees:[{date:"2026-12-10T10:00:00.000Z",type:"motivation",prevuMin:20,reelMin:18,ressenti:4}]},"clients/TEST2":{name:"Luc Martin",statut:"actif",email:"test@example.com"}};</script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>CoachingStudio</title>
@@ -9810,8 +9810,8 @@ function renderClientDetail() {
 
   // Subtabs
       // Fiche réorganisée en 4 rubriques, avec leurs sous-onglets (aucun contenu supprimé)
-    const GROUPES_FICHE = [["fiche","Fiche",["fiche"]],["suivi","Suivi",["suivi","historique","temps"]],["accompagnement","Accompagnement",["protocole","parcours","bilan","cadre"]],["admin","Administratif",["paiements","notes-c"]]];
-    const LIBELLES_FICHE = {fiche:"◈ Fiche",temps:"🕒 Fil du temps",protocole:"🧭 Protocole",parcours:"🧗 Parcours",bilan:"📈 Bilan",cadre:"🧭 Cadre",suivi:"📝 Séance",historique:"🗂 Historique",paiements:"€ Paiements","notes-c":"◻ Notes"};
+    const GROUPES_FICHE = [["fiche","Fiche",["fiche"]],["suivi","Suivi",["suivi","historique","temps","notes-c"]],["accompagnement","Accompagnement",["protocole","parcours","bilan","cadre"]],["admin","Administratif",["coordonnees","contrat","paiements"]]];
+    const LIBELLES_FICHE = {fiche:"◈ Fiche",temps:"🕒 Fil du temps",protocole:"🧭 Protocole",parcours:"🧗 Parcours",bilan:"📈 Bilan",cadre:"🧭 Cadre",suivi:"📝 Séance",historique:"🗂 Historique",paiements:"€ Paiements","notes-c":"◻ Notes",coordonnees:"👤 Coordonnées",contrat:"📄 Contrat & accès"};
     const groupeActif = GROUPES_FICHE.find(g => g[2].includes(state.subTab)) || GROUPES_FICHE[0];
     const barreGroupes = h("div",{class:"subtabs"});
     GROUPES_FICHE.forEach(g => { const b = h("button",{class:"subtab"+(g===groupeActif?" active":"")}, g[1]); b.addEventListener("click",()=>{ state.subTab = g[2][0]; render(); }); barreGroupes.appendChild(b); });
@@ -9832,6 +9832,8 @@ function renderClientDetail() {
   if (state.subTab==="cadre")     content.appendChild(buildCadre(c));
   if (state.subTab==="suivi")     content.appendChild(buildSuivi(c));
   if (state.subTab==="historique") content.appendChild(buildHistoriqueSeances(c));
+  if (state.subTab==="coordonnees") content.appendChild(buildCoordonnees(c));
+  if (state.subTab==="contrat") content.appendChild(buildContratEtAcces(c));
   if (state.subTab==="paiements") content.appendChild(buildPaiements(c));
   if (state.subTab==="notes-c")   content.appendChild(buildNotesClient(c));
   box.appendChild(content);
@@ -10338,16 +10340,7 @@ function buildFiche(c) {
 
   function showView() {
     wrap.innerHTML="";
-    if (c.email || c.tel) {
-      const contactBox = h("div",{style:"display:flex;gap:20px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #D8CBA8;flex-wrap:wrap"});
-      if (c.email) contactBox.appendChild(h("div",{style:"font-size:13px;color:#5A5648"}, "📧 ", h("span",{style:"color:#2E2A20"}, c.email)));
-      if (c.tel) contactBox.appendChild(h("div",{style:"font-size:13px;color:#5A5648"}, "📞 ", h("span",{style:"color:#2E2A20"}, c.tel)));
-      wrap.appendChild(contactBox);
-    }
-
-    wrap.appendChild(buildContratSection(c));
     wrap.appendChild(buildVisioSection(c));
-    wrap.appendChild(buildLienPermanent(c));
     // --- Rendez-vous : section complète (À venir / Passés), tout en haut de la fiche ---
     wrap.appendChild(buildRdvSection(c));
 
@@ -10680,6 +10673,29 @@ function bilanEvolution(prec, m) {
 }
 
 const _bilanBrouillons = {};   // le brouillon survit aux rafraîchissements automatiques de l'écran
+// Administratif : coordonnées de la cliente (modifiables)
+function buildCoordonnees(c) {
+  const box = h("div",{style:"margin-top:8px"});
+  box.appendChild(h("div",{style:"font-weight:700;font-size:16px;color:#2E2A20;margin-bottom:10px"},"👤 Coordonnées"));
+  const champs = [["name","Nom et prénom"],["tel","Téléphone"],["email","Adresse e-mail"],["adresse","Adresse postale"]];
+  champs.forEach(([cle,lib]) => {
+    const inp = h("input",{type: cle==="email" ? "email" : "text", value: c[cle] || "", style:"width:100%;padding:10px;border:1px solid #D8CBA8;border-radius:8px;font:inherit;box-sizing:border-box"});
+    inp.addEventListener("change", () => { sauverChamps(c, {[cle]: inp.value.trim()}); });
+    box.appendChild(h("div",{style:"margin:10px 0"}, h("div",{style:"font-size:12.5px;color:#5A5648;margin-bottom:4px"}, lib), inp));
+  });
+  box.appendChild(h("p",{style:"font-size:12px;color:#6B6355;margin-top:12px"},"Ces informations sont enregistrées dès que vous quittez un champ."));
+  return box;
+}
+
+// Administratif : contrat et accès de la cliente à son espace
+function buildContratEtAcces(c) {
+  const box = h("div",{style:"margin-top:8px"});
+  box.appendChild(h("div",{style:"font-weight:700;font-size:16px;color:#2E2A20;margin-bottom:10px"},"📄 Contrat & accès"));
+  box.appendChild(buildContratSection(c));
+  box.appendChild(buildLienPermanent(c));
+  return box;
+}
+
 // Historique des séances passées : une ligne par séance, le détail s'ouvre au clic
 function buildHistoriqueSeances(c) {
   const box = h("div",{style:"margin-top:8px"});
