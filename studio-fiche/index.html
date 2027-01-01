@@ -9817,8 +9817,8 @@ function renderClientDetail() {
     RUBRIQUES_FICHE.forEach(([id,lib]) => { const bt = h("button",{class:"subtab"+(id===rubriqueActive?" active":"")}, lib); bt.addEventListener("click",()=>{ state.subTab=id; render(); }); barre.appendChild(bt); });
     box.appendChild(barre);
     const content = h("div",{class:"fade"});
-    if (rubriqueActive==="apercu") { content.appendChild(buildSyntheseClient(c)); content.appendChild(buildProchaineEtapeBar(c)); content.appendChild(buildFiche(c)); }
-    if (rubriqueActive==="seances") { content.appendChild(buildSuivi(c)); content.appendChild(buildRdvSection(c)); content.appendChild(buildHistoriqueSeances(c)); content.appendChild(buildTimelineClient(c)); content.appendChild(buildNotesClient(c)); }
+    if (rubriqueActive==="apercu") { content.appendChild(buildFiche(c)); }
+    if (rubriqueActive==="seances") { content.appendChild(buildSyntheseClient(c)); content.appendChild(buildProchaineEtapeBar(c)); content.appendChild(buildSuivi(c)); content.appendChild(buildRdvSection(c)); content.appendChild(buildHistoriqueSeances(c)); content.appendChild(buildTimelineClient(c)); content.appendChild(buildNotesClient(c)); }
     if (rubriqueActive==="accompagnement") { content.appendChild(buildCadre(c)); content.appendChild(buildProtocole(c)); content.appendChild(buildParcours(c)); content.appendChild(buildBilan(c)); }
     if (rubriqueActive==="administratif") { content.appendChild(buildCoordonnees(c)); content.appendChild(buildContratEtAcces(c)); content.appendChild(buildPaiements(c)); }
     box.appendChild(content);
