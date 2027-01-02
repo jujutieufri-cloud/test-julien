@@ -4,6 +4,13 @@
 <meta name="robots" content="noindex,nofollow">
 <script src="fake-firebase.js"></script>
 <script>window.__SEED_OVERRIDE={"clients/TEST1":{coachUid:"coach-test",name:"Anne Durand",email:"test@example.com",statut:"actif"}};</script>
+<style id="ui-v1">
+  body { line-height: 1.6; letter-spacing: 0.01em; }
+  [style*="text-transform:uppercase"], [style*="text-transform: uppercase"] { text-transform: none !important; letter-spacing: normal !important; }
+  :focus-visible { outline: 3px solid #2A7270; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>CoachingStudio</title>
@@ -9407,7 +9414,7 @@ function renderDashboard() {
     {label:"Clients actifs",   val:actifs,          icon:"◉", color:"#4a9e6a"},
     {label:"Séances réalisées",val:total,            icon:"◈", color:"#5aaec8"},
     {label:"Clients total",    val:clients.length,  icon:"◇", color:"#9C7A2E"},
-    {label:"CA ce mois-ci",    val:caduMoisCourant()+" €", icon:"💰", color:"#4a9e6a"},
+    {label:"CA ce mois-ci",    val:caduMoisCourant()+" €", icon:"€", color:"#4a9e6a"},
     {label:"Fiches coaching",  val:BIBLIO.length,   icon:"▣", color:"#9880d0"},
   ];
 
@@ -9482,7 +9489,7 @@ function renderDashboard() {
 
   const wrap = h("div",{class:"fade"},
     h("div",{style:"margin-bottom:32px"},
-      h("h1",{style:"font-size:38px;color:#2E2A20;font-weight:600;font-style:italic"},"Tableau de bord ✦"),
+      h("h1",{style:"font-size:34px;color:#2E2A20;font-weight:600;font-style:normal"},"Tableau de bord"),
       h("p",{style:"color:#5A5648;font-size:15px;margin-top:6px"},"Vue d'ensemble de votre pratique")
     ),
     statsRow, midRow, actions
